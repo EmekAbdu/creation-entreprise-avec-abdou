@@ -1,0 +1,827 @@
+import * as api from './api.js';
+import { esc, prix, versCentimes, depuis, moisAnnee, $, $$, message, reduirePhoto, erreurLisible } from './outils.js';
+import { ICONES } from './icones.js';
+import { SITE, PAR_PAGE, MAX_PHOTOS } from './config.js';
+
+const titre = t => { document.title = t ? `${t} — toutavendre` : 'toutavendre — petites annonces gratuites entre particuliers et professionnels'; };
+
+// ---------- Morceaux réutilisés ----------
+function vignette(a, favoris) {
+  const img = api.premierePhoto(a);
+  const fav = favoris?.has(a.id);
+  const statut = a.statut === 'vendue' ? '<span class="etiquette-statut">Vendu</span>' : '';
+  return `<article class="vignette">
+    <a href="/annonce/${a.id}">
+      <div class="image">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ICONES.photo}</div>
+      <div class="corps">
+        <div class="titre">${esc(a.titre)}</div>
+        <div class="prix">${prix(a.prix_centimes)}</div>
+        <div class="meta">${esc(a.ville)}${a.code_postal ? ' ' + esc(a.code_postal) : ''}</div>
+        <div class="meta">${depuis(a.cree_le)}${a.profils?.pro ? '<span class="badge-pro">Pro</span>' : ''}</div>
+      </div>
+    </a>${statut}
+    <button class="btn-favori" type="button" data-fav="${a.id}" aria-pressed="${fav ? 'true' : 'false'}" aria-label="${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}">${ICONES.coeur}</button>
+  </article>`;
+}
+
+function grille(annonces, favoris) {
+  return `<div class="grille">${annonces.map(a => vignette(a, favoris)).join('')}</div>`;
+}
+
+function brancherFavoris(racine, aller) {
+  $$('[data-fav]', racine).forEach(b => b.addEventListener('click', async e => {
+    e.preventDefault();
+    if (!(await api.utilisateur())) return aller('/connexion?retour=' + encodeURIComponent(location.pathname + location.search));
+    const actif = b.getAttribute('aria-pressed') === 'true';
+    try {
+      const nouveau = await api.basculerFavori(b.dataset.fav, actif);
+      b.setAttribute('aria-pressed', String(nouveau));
+      b.setAttribute('aria-label', nouveau ? 'Retirer des favoris' : 'Ajouter aux favoris');
+      message(nouveau ? 'Annonce ajoutée à vos favoris.' : 'Annonce retirée de vos favoris.');
+    } catch (err) { message(erreurLisible(err), 'erreur'); }
+  }));
+}
+
+function initiale(pseudo) { return esc((pseudo || '?').trim().charAt(0).toUpperCase()); }
+
+function retourVers(query, defaut = '/') {
+  const r = query.get('retour') || defaut;
+  return r.startsWith('/') && !r.startsWith('//') ? r : defaut;
+}
+
+function boutonOccupe(btn, occupe, texte) {
+  if (occupe) { btn.dataset.texte = btn.textContent; btn.disabled = true; btn.textContent = texte || 'Patientez…'; }
+  else { btn.disabled = false; btn.textContent = btn.dataset.texte || btn.textContent; }
+}
+
+// ---------- Accueil ----------
+export async function accueil(main, { aller }) {
+  titre('');
+  const [cats, dernieres, favs] = await Promise.all([api.categories(), api.dernieres(12), api.mesFavorisIds()]);
+  main.innerHTML = `
+  <section class="accueil-haut">
+    <div>
+      <h1>Achetez et vendez près de chez vous</h1>
+      <p>Véhicules, immobilier, multimédia, maison, mode et bien plus, entre particuliers et professionnels.</p>
+      <form class="form-accueil" id="form-accueil">
+        <label class="cache" for="q-accueil">Que recherchez-vous ?</label>
+        <input id="q-accueil" name="q" type="search" placeholder="Que recherchez-vous ?">
+        <label class="cache" for="ville-accueil">Ville ou code postal</label>
+        <input id="ville-accueil" name="ville" type="text" placeholder="Ville ou code postal">
+        <button class="btn" type="submit">${ICONES.loupe}<span>Rechercher</span></button>
+      </form>
+    </div>
+    <div class="accueil-depot">
+      <h2>Vous avez quelque chose à vendre ?</h2>
+      <p>Déposez votre annonce en quelques minutes. C'est gratuit.</p>
+      <a class="btn" href="/deposer">${ICONES.plus}<span>Déposer une annonce</span></a>
+    </div>
+  </section>
+  <h2>Catégories</h2>
+  <div class="grille-categories">${cats.map(c => `<a href="/recherche?cat=${c.id}">${ICONES[c.slug] || ICONES.divers}<span>${esc(c.nom)}</span></a>`).join('')}</div>
+  <div class="titre-section"><h2>Dernières annonces</h2><a href="/recherche">Voir toutes les annonces</a></div>
+  ${dernieres.length ? grille(dernieres, favs) : `<div class="vide carte"><p>Aucune annonce pour le moment. Soyez le premier à déposer la vôtre.</p><a class="btn" href="/deposer">Déposer une annonce</a></div>`}`;
+  $('#form-accueil').addEventListener('submit', e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const p = new URLSearchParams();
+    if (f.get('q').trim()) p.set('q', f.get('q').trim());
+    if (f.get('ville').trim()) p.set('ville', f.get('ville').trim());
+    aller('/recherche' + (p.toString() ? '?' + p : ''));
+  });
+  brancherFavoris(main, aller);
+}
+
+// ---------- Recherche ----------
+export async function recherche(main, { query, aller }) {
+  const cats = await api.categories();
+  const crit = {
+    q: query.get('q') || '',
+    cat: query.get('cat') ? Number(query.get('cat')) : null,
+    ville: query.get('ville') || '',
+    min: query.get('min') ? versCentimes(query.get('min')) : null,
+    max: query.get('max') ? versCentimes(query.get('max')) : null,
+    tri: query.get('tri') || 'recent',
+    pro: query.get('pro') || '',
+    page: Math.max(1, Number(query.get('page')) || 1),
+  };
+  const cat = cats.find(c => c.id === crit.cat);
+  titre(cat ? `${cat.nom} — annonces` : crit.q ? `${crit.q} — annonces` : 'Toutes les annonces');
+  const [{ annonces, total }, favs] = await Promise.all([api.chercher(crit), api.mesFavorisIds()]);
+  const pages = Math.max(1, Math.ceil(total / PAR_PAGE));
+  const lienPage = n => { const p = new URLSearchParams(query); p.set('page', n); return '/recherche?' + p; };
+
+  main.innerHTML = `
+  <h1>${cat ? esc(cat.nom) : crit.q ? `Annonces « ${esc(crit.q)} »` : 'Toutes les annonces'}</h1>
+  <div class="mise-en-page-recherche">
+    <button class="btn btn-second btn-filtres" type="button" id="btn-filtres" aria-expanded="false" aria-controls="filtres">Filtres et tri</button>
+    <form class="filtres carte ferme" id="filtres">
+      <div class="champ"><label for="f-q">Mots-clés</label><input id="f-q" name="q" type="search" value="${esc(crit.q)}"></div>
+      <div class="champ"><label for="f-cat">Catégorie</label>
+        <select id="f-cat" name="cat"><option value="">Toutes les catégories</option>${cats.map(c => `<option value="${c.id}" ${c.id === crit.cat ? 'selected' : ''}>${esc(c.nom)}</option>`).join('')}</select></div>
+      <div class="champ"><label for="f-ville">Ville, code postal ou département</label><input id="f-ville" name="ville" type="text" value="${esc(crit.ville)}" placeholder="Ex. Nemours, 77140 ou 77"></div>
+      <div class="champ"><span style="font-weight:600">Prix en euros</span>
+        <div class="rangee">
+          <div><label class="cache" for="f-min">Prix minimum</label><input id="f-min" name="min" type="text" inputmode="decimal" placeholder="Min" value="${esc(query.get('min') || '')}"></div>
+          <div><label class="cache" for="f-max">Prix maximum</label><input id="f-max" name="max" type="text" inputmode="decimal" placeholder="Max" value="${esc(query.get('max') || '')}"></div>
+        </div></div>
+      <div class="champ"><label for="f-pro">Vendeur</label>
+        <select id="f-pro" name="pro"><option value="">Particuliers et professionnels</option><option value="particulier" ${crit.pro === 'particulier' ? 'selected' : ''}>Particuliers</option><option value="pro" ${crit.pro === 'pro' ? 'selected' : ''}>Professionnels</option></select></div>
+      <input type="hidden" name="tri" value="${esc(crit.tri)}">
+      <button class="btn" type="submit" style="width:100%">Afficher les annonces</button>
+    </form>
+    <section>
+      <div class="barre-resultats">
+        <p class="gris" style="margin:0">${total} annonce${total > 1 ? 's' : ''}</p>
+        <label class="petit gris">Trier par
+          <select id="tri"><option value="recent">Plus récentes</option><option value="prix_asc" ${crit.tri === 'prix_asc' ? 'selected' : ''}>Prix croissant</option><option value="prix_desc" ${crit.tri === 'prix_desc' ? 'selected' : ''}>Prix décroissant</option></select>
+        </label>
+      </div>
+      ${annonces.length ? grille(annonces, favs) : `<div class="vide carte"><p>Aucune annonce ne correspond à votre recherche.</p><p class="petit">Essayez avec moins de mots ou une zone plus large.</p><a class="btn btn-second" href="/recherche">Voir toutes les annonces</a></div>`}
+      ${pages > 1 ? `<nav class="pagination" aria-label="Pages">
+        ${crit.page > 1 ? `<a class="btn btn-second" href="${lienPage(crit.page - 1)}">Page précédente</a>` : ''}
+        <span class="gris" style="align-self:center">Page ${crit.page} sur ${pages}</span>
+        ${crit.page < pages ? `<a class="btn btn-second" href="${lienPage(crit.page + 1)}">Page suivante</a>` : ''}
+      </nav>` : ''}
+      <p class="petit gris" style="margin-top:20px">Les annonces sont classées de la plus récente à la plus ancienne, sauf si vous choisissez un tri par prix. Aucune annonce n'est mise en avant contre paiement.</p>
+    </section>
+  </div>`;
+
+  const lancer = () => {
+    const f = new FormData($('#filtres'));
+    const p = new URLSearchParams();
+    for (const [k, v] of f.entries()) if (String(v).trim() && !(k === 'tri' && v === 'recent')) p.set(k, String(v).trim());
+    for (const k of ['min', 'max']) if (p.has(k) && Number.isNaN(versCentimes(p.get(k)))) { message('Le prix doit être un nombre, par exemple 150 ou 12,50.', 'erreur'); return; }
+    aller('/recherche' + (p.toString() ? '?' + p : ''));
+  };
+  $('#filtres').addEventListener('submit', e => { e.preventDefault(); lancer(); });
+  $('#btn-filtres').addEventListener('click', e => {
+    const ouvert = $('#filtres').classList.toggle('ferme') === false;
+    e.currentTarget.setAttribute('aria-expanded', String(ouvert));
+  });
+  $('#tri').addEventListener('change', e => { $('#filtres [name=tri]').value = e.target.value; lancer(); });
+  brancherFavoris(main, aller);
+}
+
+// ---------- Fiche annonce ----------
+export async function ficheAnnonce(main, { params, aller }) {
+  const [a, moi] = await Promise.all([api.annonce(params[0]), api.utilisateur()]);
+  if (!a) {
+    titre('Annonce introuvable');
+    main.innerHTML = `<div class="vide"><h1>Cette annonce n'est plus disponible</h1><p>Elle a peut-être été vendue ou supprimée.</p><a class="btn" href="/recherche">Voir les autres annonces</a></div>`;
+    return;
+  }
+  titre(a.titre);
+  const v = a.profils;
+  const proprio = moi && moi.id === a.vendeur_id;
+  const photos = (a.photos || []).slice().sort((x, y) => x.ordre - y.ordre).map(p => api.urlPhoto(p.chemin));
+  const favs = await api.mesFavorisIds();
+  const fav = favs.has(a.id);
+  let i = 0;
+
+  main.innerHTML = `
+  <nav class="fil" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/recherche?cat=${a.categorie_id}">${esc(a.categories?.nom)}</a> › ${esc(a.titre)}</nav>
+  ${a.statut !== 'en_ligne' ? `<p class="carte" style="margin-bottom:16px"><span class="statut statut-${a.statut}">${{ vendue: 'Vendu', retiree: 'Retirée', bloquee: 'Bloquée par la modération', brouillon: 'Brouillon' }[a.statut]}</span> ${a.statut === 'bloquee' ? "Cette annonce n'est plus visible par les autres utilisateurs." : ''}</p>` : ''}
+  <div class="page-annonce">
+    <div>
+      ${photos.length ? `<div class="galerie">
+        <div class="principale"><img id="photo-principale" src="${esc(photos[0])}" alt="Photo 1 de l'annonce ${esc(a.titre)}"></div>
+        ${photos.length > 1 ? `<button class="fleche g" type="button" id="prec" aria-label="Photo précédente">${ICONES.gauche}</button><button class="fleche d" type="button" id="suiv" aria-label="Photo suivante">${ICONES.droite}</button><span class="compteur" id="compteur">1 / ${photos.length}</span>` : ''}
+      </div>
+      ${photos.length > 1 ? `<div class="miniatures">${photos.map((p, n) => `<button type="button" data-n="${n}" aria-label="Voir la photo ${n + 1}" ${n === 0 ? 'aria-current="true"' : ''}><img src="${esc(p)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}`
+      : `<div class="sans-photo">${ICONES.photo}<span>Pas de photo</span></div>`}
+      <div class="bloc-titre">
+        <h1>${esc(a.titre)}</h1>
+        <p class="prix">${prix(a.prix_centimes)}</p>
+        <ul class="criteres"><li>${esc(a.ville)}${a.code_postal ? ' ' + esc(a.code_postal) : ''}</li><li>Publiée ${depuis(a.cree_le)}</li><li>${esc(a.categories?.nom)}</li></ul>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--bord);margin:20px 0">
+      <h2>Description</h2>
+      <p class="description">${esc(a.description)}</p>
+      <hr style="border:0;border-top:1px solid var(--bord);margin:20px 0">
+      <p class="petit gris">Annonce n° ${esc(a.id.slice(0, 8))}</p>
+    </div>
+    <aside class="colonne-vendeur">
+      <div class="carte">
+        <a class="vendeur" href="/vendeur/${v.id}" style="text-decoration:none">
+          <span class="avatar">${initiale(v.pseudo)}</span>
+          <span><strong>${esc(v.pseudo)}</strong>${v.pro ? '<span class="badge-pro">Pro</span>' : ''}<br><span class="petit gris">Membre depuis ${moisAnnee(v.cree_le)}</span></span>
+        </a>
+        ${v.pro ? `<p class="petit gris" style="margin-top:0">Vendeur professionnel${v.siret ? ` · SIRET ${esc(v.siret)}` : ''}</p>` : `<p class="petit gris" style="margin-top:0">Vendeur particulier : le droit de rétractation ne s'applique pas aux ventes entre particuliers.</p>`}
+        <div class="actions-annonce">
+          ${proprio ? `<a class="btn" href="/modifier/${a.id}">Modifier mon annonce</a><a class="btn btn-second" href="/mes-annonces">Gérer mes annonces</a>`
+          : a.statut === 'en_ligne' ? `<button class="btn" type="button" id="contacter">${ICONES.bulle}<span>Envoyer un message</span></button>
+            ${a.telephone ? `<button class="btn btn-second" type="button" id="voir-tel">${ICONES.tel}<span>Voir le numéro</span></button>` : ''}` : ''}
+          <button class="btn btn-second" type="button" id="fav" aria-pressed="${fav}">${ICONES.coeur}<span>${fav ? 'Dans vos favoris' : 'Ajouter aux favoris'}</span></button>
+          <button class="btn btn-second" type="button" id="partager">${ICONES.partage}<span>Partager</span></button>
+        </div>
+      </div>
+      <div class="carte securite">
+        <strong>Pour acheter en toute sécurité</strong>
+        <ul><li>Voyez l'objet avant de payer, dans un lieu public si possible.</li><li>N'envoyez jamais d'argent ni de code de carte avant d'avoir vu l'objet.</li><li>Méfiez-vous des prix trop bas et des vendeurs pressés.</li></ul>
+      </div>
+      ${!proprio ? `<button class="btn-lien petit" type="button" id="signaler">${ICONES.drapeau.replace('<svg', '<svg style="width:16px;height:16px;vertical-align:-3px"')} Signaler cette annonce</button>` : ''}
+    </aside>
+  </div>
+  <dialog id="dlg-signaler">
+    <form method="dialog" id="form-signaler">
+      <h2>Signaler l'annonce</h2>
+      <p class="petit gris">Votre signalement est envoyé à l'équipe de modération. Nous retirons les annonces contraires aux règles de diffusion ou à la loi.</p>
+      <div class="champ"><label for="motif">Motif</label>
+        <select id="motif" name="motif" required><option value="">Choisissez un motif</option><option>Arnaque ou fraude</option><option>Produit interdit ou illégal</option><option>Contrefaçon</option><option>Contenu choquant ou offensant</option><option>Mauvaise catégorie ou doublon</option><option>Annonce déjà vendue</option><option>Autre</option></select></div>
+      <div class="champ"><label for="precision">Précisions (facultatif)</label><textarea id="precision" name="precision" maxlength="1000" style="min-height:90px"></textarea></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-second" value="annuler" formnovalidate>Annuler</button><button class="btn" value="envoyer">Envoyer le signalement</button></div>
+    </form>
+  </dialog>`;
+
+  const montrer = n => {
+    i = (n + photos.length) % photos.length;
+    $('#photo-principale').src = photos[i];
+    $('#photo-principale').alt = `Photo ${i + 1} de l'annonce ${a.titre}`;
+    if ($('#compteur')) $('#compteur').textContent = `${i + 1} / ${photos.length}`;
+    $$('.miniatures button').forEach(b => b.setAttribute('aria-current', String(Number(b.dataset.n) === i)));
+  };
+  $('#prec')?.addEventListener('click', () => montrer(i - 1));
+  $('#suiv')?.addEventListener('click', () => montrer(i + 1));
+  $$('.miniatures button').forEach(b => b.addEventListener('click', () => montrer(Number(b.dataset.n))));
+  const clavier = e => { if (photos.length > 1 && !document.querySelector('dialog[open]')) { if (e.key === 'ArrowLeft') montrer(i - 1); if (e.key === 'ArrowRight') montrer(i + 1); } };
+  document.addEventListener('keydown', clavier);
+
+  const exigerCompte = async () => {
+    if (await api.utilisateur()) return true;
+    aller('/connexion?retour=' + encodeURIComponent(location.pathname));
+    return false;
+  };
+  $('#contacter')?.addEventListener('click', async () => {
+    if (!(await exigerCompte())) return;
+    try { const id = await api.ouvrirConversation(a.id); aller('/messages/' + id); }
+    catch (e) { message(erreurLisible(e), 'erreur'); }
+  });
+  $('#voir-tel')?.addEventListener('click', async e => {
+    if (!(await exigerCompte())) return;
+    e.currentTarget.outerHTML = `<a class="btn btn-second" href="tel:${esc(a.telephone.replace(/\s/g, ''))}">${ICONES.tel}<span>${esc(a.telephone)}</span></a>`;
+  });
+  $('#fav').addEventListener('click', async e => {
+    if (!(await exigerCompte())) return;
+    const b = e.currentTarget;
+    const actif = b.getAttribute('aria-pressed') === 'true';
+    try {
+      const n = await api.basculerFavori(a.id, actif);
+      b.setAttribute('aria-pressed', String(n));
+      b.querySelector('span').textContent = n ? 'Dans vos favoris' : 'Ajouter aux favoris';
+    } catch (err) { message(erreurLisible(err), 'erreur'); }
+  });
+  $('#partager').addEventListener('click', async () => {
+    const url = `https://${SITE.domaine}/annonce/${a.id}`;
+    if (navigator.share) { try { await navigator.share({ title: a.titre, url }); } catch {} }
+    else { await navigator.clipboard.writeText(url); message("Lien de l'annonce copié."); }
+  });
+  $('#signaler')?.addEventListener('click', async () => {
+    if (!(await exigerCompte())) return;
+    $('#dlg-signaler').showModal();
+  });
+  $('#form-signaler')?.addEventListener('submit', async e => {
+    if (e.submitter?.value !== 'envoyer') return;
+    e.preventDefault();
+    const f = new FormData(e.target);
+    if (!f.get('motif')) { message('Choisissez un motif.', 'erreur'); return; }
+    try {
+      await api.signaler(a.id, f.get('motif') + (f.get('precision').trim() ? ' — ' + f.get('precision').trim() : ''));
+      $('#dlg-signaler').close();
+      e.target.reset();
+      message('Merci, votre signalement a été envoyé à la modération.');
+    } catch (err) { message(erreurLisible(err), 'erreur'); }
+  });
+  return () => document.removeEventListener('keydown', clavier);
+}
+
+// ---------- Déposer / modifier une annonce ----------
+export async function deposer(main, { params, aller }) {
+  const id = params[0] || null;
+  const [cats, profil] = await Promise.all([api.categories(), api.monProfil()]);
+  let a = null;
+  if (id) {
+    a = await api.annonce(id);
+    const moi = await api.utilisateur();
+    if (!a || a.vendeur_id !== moi.id) { main.innerHTML = `<div class="vide"><h1>Annonce introuvable</h1><a class="btn" href="/mes-annonces">Mes annonces</a></div>`; return; }
+    if (a.statut === 'bloquee') { main.innerHTML = `<div class="vide"><h1>Annonce bloquée</h1><p>Cette annonce a été bloquée par la modération et ne peut plus être modifiée. Écrivez-nous depuis la page contact si vous pensez qu'il s'agit d'une erreur.</p><a class="btn" href="/contact">Nous contacter</a></div>`; return; }
+  }
+  titre(id ? 'Modifier mon annonce' : 'Déposer une annonce');
+  // Photos : existantes (déjà en ligne) + nouvelles (pas encore envoyées)
+  let photos = (a?.photos || []).slice().sort((x, y) => x.ordre - y.ordre).map(p => ({ ...p, url: api.urlPhoto(p.chemin), existante: true }));
+  const aRetirer = [];
+
+  main.innerHTML = `
+  <div class="moyen">
+    <h1>${id ? 'Modifier mon annonce' : 'Déposer une annonce'}</h1>
+    <form id="form-annonce" novalidate>
+      <section class="carte" style="margin-bottom:16px">
+        <h2>Ce que vous vendez</h2>
+        <div class="champ"><label for="titre">Titre de l'annonce</label>
+          <input id="titre" name="titre" type="text" maxlength="100" required value="${esc(a?.titre)}" placeholder="Ex. Vélo de ville 28 pouces, très bon état">
+          <span class="aide">Entre 3 et 100 caractères. Soyez précis : marque, modèle, taille.</span></div>
+        <div class="champ"><label for="categorie">Catégorie</label>
+          <select id="categorie" name="categorie" required><option value="">Choisissez une catégorie</option>${cats.map(c => `<option value="${c.id}" ${a?.categorie_id === c.id ? 'selected' : ''}>${esc(c.nom)}</option>`).join('')}</select></div>
+        <div class="champ"><label for="description">Description</label>
+          <textarea id="description" name="description" maxlength="4000" required placeholder="État, dimensions, défauts éventuels, raison de la vente, modalités de remise…">${esc(a?.description)}</textarea>
+          <span class="aide"><span id="nb-car">0</span> / 4000 caractères</span></div>
+        <div class="champ"><label for="prix">Prix en euros</label>
+          <input id="prix" name="prix" type="text" inputmode="decimal" value="${a && a.prix_centimes !== null ? (a.prix_centimes / 100).toString().replace('.', ',') : ''}" placeholder="Ex. 150">
+          <span class="aide">Mettez 0 pour un don. Laissez vide si le prix est à discuter.</span></div>
+      </section>
+      <section class="carte" style="margin-bottom:16px">
+        <h2>Photos</h2>
+        <p class="aide gris" style="margin-top:0">Jusqu'à ${MAX_PHOTOS} photos (JPG, PNG ou WebP). La première est la photo principale. Les annonces avec photos sont beaucoup plus consultées.</p>
+        <div class="zone-photos" id="zone-photos"></div>
+        <input id="fichiers" type="file" accept="image/jpeg,image/png,image/webp" multiple class="cache">
+      </section>
+      <section class="carte" style="margin-bottom:16px">
+        <h2>Où se trouve l'objet ?</h2>
+        <div class="champ" style="position:relative"><label for="ville">Ville</label>
+          <input id="ville" name="ville" type="text" required autocomplete="off" value="${esc(a?.ville || profil?.ville || '')}" placeholder="Commencez à taper le nom de la ville">
+          <div id="suggestions"></div></div>
+        <div class="champ"><label for="cp">Code postal</label>
+          <input id="cp" name="cp" type="text" inputmode="numeric" maxlength="5" value="${esc(a?.code_postal || '')}" placeholder="Ex. 77140"></div>
+      </section>
+      <section class="carte" style="margin-bottom:16px">
+        <h2>Vos coordonnées</h2>
+        <p class="petit gris" style="margin-top:0">Les acheteurs vous écrivent par la messagerie du site. Votre adresse e-mail n'est jamais affichée.</p>
+        <div class="champ"><label for="tel">Téléphone (facultatif)</label>
+          <input id="tel" name="tel" type="tel" maxlength="20" value="${esc(a?.telephone || '')}" placeholder="Ex. 06 12 34 56 78">
+          <span class="aide">S'il est rempli, il est montré aux membres connectés qui cliquent sur « Voir le numéro ».</span></div>
+      </section>
+      <p class="petit gris">En publiant, vous acceptez les <a href="/cgu" target="_blank">conditions générales d'utilisation</a> et les <a href="/regles-de-diffusion" target="_blank">règles de diffusion</a>.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" type="submit" id="publier">${id ? 'Enregistrer les modifications' : 'Publier mon annonce'}</button>
+        <a class="btn btn-second" href="${id ? '/annonce/' + id : '/'}">Annuler</a>
+      </div>
+      <p id="etat-envoi" class="gris petit" role="status"></p>
+    </form>
+  </div>`;
+
+  const desc = $('#description');
+  const compter = () => { $('#nb-car').textContent = desc.value.length; };
+  desc.addEventListener('input', compter); compter();
+
+  const dessinerPhotos = () => {
+    $('#zone-photos').innerHTML = photos.map((p, n) => `<div class="ph"><img src="${esc(p.url)}" alt="Photo ${n + 1}">
+      ${n === 0 ? '<span class="principale-tag">Principale</span>' : `<button type="button" class="monter" data-monter="${n}">Mettre en premier</button>`}
+      <button type="button" class="retirer" data-retirer="${n}" aria-label="Retirer la photo ${n + 1}">✕</button></div>`).join('')
+      + (photos.length < MAX_PHOTOS ? `<label class="ajout-photo" for="fichiers">${ICONES.photo}<span>Ajouter des photos</span></label>` : '');
+    $$('[data-retirer]').forEach(b => b.addEventListener('click', () => {
+      const [p] = photos.splice(Number(b.dataset.retirer), 1);
+      if (p.existante) aRetirer.push(p); else URL.revokeObjectURL(p.url);
+      dessinerPhotos();
+    }));
+    $$('[data-monter]').forEach(b => b.addEventListener('click', () => {
+      const [p] = photos.splice(Number(b.dataset.monter), 1);
+      photos.unshift(p); dessinerPhotos();
+    }));
+  };
+  dessinerPhotos();
+  $('#fichiers').addEventListener('change', e => {
+    const place = MAX_PHOTOS - photos.length;
+    const choisis = [...e.target.files];
+    for (const f of choisis.slice(0, place)) {
+      if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { message(`« ${f.name} » n'est pas une photo JPG, PNG ou WebP.`, 'erreur'); continue; }
+      if (f.size > 20 * 1024 * 1024) { message(`« ${f.name} » est trop lourde (plus de 20 Mo).`, 'erreur'); continue; }
+      photos.push({ fichier: f, url: URL.createObjectURL(f), existante: false });
+    }
+    if (choisis.length > place) message(`${MAX_PHOTOS} photos maximum : ${choisis.length - place} photo(s) non ajoutée(s).`, 'erreur');
+    e.target.value = '';
+    dessinerPhotos();
+  });
+
+  // Suggestions de communes (service public geo.api.gouv.fr)
+  let minuteur;
+  const villeInput = $('#ville');
+  villeInput.addEventListener('input', () => {
+    clearTimeout(minuteur);
+    const t = villeInput.value.trim();
+    if (t.length < 2) { $('#suggestions').innerHTML = ''; return; }
+    minuteur = setTimeout(async () => {
+      try {
+        const champ = /^\d+$/.test(t) ? 'codePostal' : 'nom';
+        if (champ === 'codePostal' && t.length < 5) return;
+        const r = await fetch(`https://geo.api.gouv.fr/communes?${champ}=${encodeURIComponent(t)}&fields=nom,codesPostaux&boost=population&limit=6`);
+        const liste = await r.json();
+        $('#suggestions').innerHTML = liste.length ? `<div class="suggestions">${liste.flatMap(c => c.codesPostaux.slice(0, 2).map(cp => `<button type="button" data-ville="${esc(c.nom)}" data-cp="${cp}">${esc(c.nom)} (${cp})</button>`)).join('')}</div>` : '';
+        $$('#suggestions button').forEach(b => b.addEventListener('click', () => {
+          villeInput.value = b.dataset.ville; $('#cp').value = b.dataset.cp; $('#suggestions').innerHTML = '';
+        }));
+      } catch { /* sans suggestions, la saisie libre reste possible */ }
+    }, 250);
+  });
+
+  $('#form-annonce').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const champs = {
+      titre: f.get('titre').trim(),
+      categorie_id: Number(f.get('categorie')),
+      description: f.get('description').trim(),
+      prix_centimes: versCentimes(f.get('prix')),
+      ville: f.get('ville').trim(),
+      code_postal: f.get('cp').trim() || null,
+      telephone: f.get('tel').trim() || null,
+    };
+    const erreurs = [];
+    if (champs.titre.length < 3) erreurs.push('Le titre doit contenir au moins 3 caractères.');
+    if (!champs.categorie_id) erreurs.push('Choisissez une catégorie.');
+    if (champs.description.length < 10) erreurs.push('La description doit contenir au moins 10 caractères.');
+    if (Number.isNaN(champs.prix_centimes)) erreurs.push('Le prix doit être un nombre, par exemple 150 ou 12,50.');
+    if (!champs.ville) erreurs.push('Indiquez la ville.');
+    if (champs.code_postal && !/^\d{5}$/.test(champs.code_postal)) erreurs.push('Le code postal doit contenir 5 chiffres.');
+    if (erreurs.length) { message(erreurs[0], 'erreur'); return; }
+
+    const btn = $('#publier');
+    const etat = $('#etat-envoi');
+    boutonOccupe(btn, true, 'Envoi en cours…');
+    try {
+      const enreg = await api.enregistrerAnnonce(champs, id);
+      for (const p of aRetirer) await api.retirerPhoto(p);
+      const nouvelles = photos.filter(p => !p.existante);
+      let n = 0;
+      for (const [ordre, p] of photos.entries()) {
+        if (p.existante) continue;
+        n++; etat.textContent = `Envoi de la photo ${n} sur ${nouvelles.length}…`;
+        const blob = await reduirePhoto(p.fichier);
+        const ph = await api.ajouterPhoto(enreg.id, blob, ordre);
+        Object.assign(p, ph, { existante: true });
+      }
+      await api.reordonnerPhotos(photos);
+      message(id ? 'Annonce modifiée.' : 'Votre annonce est en ligne.');
+      aller('/annonce/' + enreg.id);
+    } catch (err) {
+      console.error(err);
+      message(erreurLisible(err), 'erreur');
+      boutonOccupe(btn, false);
+      etat.textContent = '';
+    }
+  });
+}
+
+// ---------- Connexion / inscription ----------
+export async function connexion(main, { query, aller }) {
+  titre('Se connecter');
+  if (await api.utilisateur()) return aller(retourVers(query, '/profil'), true);
+  main.innerHTML = `
+  <div class="etroit carte">
+    <h1>Bonjour !</h1>
+    <p class="gris">Connectez-vous pour déposer une annonce, écrire aux vendeurs et retrouver vos favoris.</p>
+    <form id="form-connexion">
+      <div class="champ"><label for="email">Adresse e-mail</label><input id="email" name="email" type="email" required autocomplete="email"></div>
+      <div class="champ"><label for="mdp">Mot de passe</label><input id="mdp" name="mdp" type="password" required autocomplete="current-password"></div>
+      <button class="btn" type="submit" style="width:100%">Se connecter</button>
+    </form>
+    <p class="petit"><a href="/mot-de-passe-oublie">Mot de passe oublié ?</a></p>
+    <hr style="border:0;border-top:1px solid var(--bord);margin:18px 0">
+    <p style="margin:0">Pas encore de compte ? <a href="/inscription${query.get('retour') ? '?retour=' + encodeURIComponent(query.get('retour')) : ''}">Créer un compte</a></p>
+  </div>`;
+  $('#form-connexion').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const btn = e.target.querySelector('button');
+    boutonOccupe(btn, true, 'Connexion…');
+    try {
+      await api.connecter(f.get('email').trim(), f.get('mdp'));
+      message('Vous êtes connecté.');
+      aller(retourVers(query, '/'), true);
+    } catch (err) { message(erreurLisible(err), 'erreur'); boutonOccupe(btn, false); }
+  });
+}
+
+export async function inscription(main, { query, aller }) {
+  titre('Créer un compte');
+  if (await api.utilisateur()) return aller(retourVers(query, '/profil'), true);
+  main.innerHTML = `
+  <div class="etroit carte">
+    <h1>Créer un compte</h1>
+    <form id="form-inscription" novalidate>
+      <div class="champ"><label for="pseudo">Nom affiché sur vos annonces</label><input id="pseudo" name="pseudo" type="text" required minlength="2" maxlength="40" autocomplete="nickname"><span class="aide">Par exemple votre prénom. Il est visible par les autres membres.</span></div>
+      <div class="champ"><label for="email">Adresse e-mail</label><input id="email" name="email" type="email" required autocomplete="email"><span class="aide">Elle n'est jamais affichée sur le site.</span></div>
+      <div class="champ"><label for="mdp">Mot de passe</label><input id="mdp" name="mdp" type="password" required minlength="8" autocomplete="new-password"><span class="aide">8 caractères minimum.</span></div>
+      <div class="champ"><label for="ville">Ville (facultatif)</label><input id="ville" name="ville" type="text" maxlength="80" autocomplete="address-level2"></div>
+      <label class="petit" style="display:flex;gap:8px;align-items:flex-start;margin-bottom:16px"><input type="checkbox" name="cgu" required style="margin-top:4px"> <span>J'accepte les <a href="/cgu" target="_blank">conditions générales d'utilisation</a> et j'ai lu la page <a href="/confidentialite" target="_blank">données personnelles</a>.</span></label>
+      <button class="btn" type="submit" style="width:100%">Créer mon compte</button>
+    </form>
+    <p style="margin:16px 0 0">Déjà un compte ? <a href="/connexion">Se connecter</a></p>
+  </div>`;
+  $('#form-inscription').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const pseudo = f.get('pseudo').trim(), email = f.get('email').trim(), mdp = f.get('mdp');
+    if (pseudo.length < 2) return message('Le nom affiché doit contenir au moins 2 caractères.', 'erreur');
+    if (!/^\S+@\S+\.\S+$/.test(email)) return message("L'adresse e-mail n'est pas valide.", 'erreur');
+    if (mdp.length < 8) return message('Le mot de passe doit contenir au moins 8 caractères.', 'erreur');
+    if (!f.get('cgu')) return message("Cochez la case pour accepter les conditions d'utilisation.", 'erreur');
+    const btn = e.target.querySelector('button');
+    boutonOccupe(btn, true, 'Création du compte…');
+    try {
+      const r = await api.inscrire({ email, motDePasse: mdp, pseudo, ville: f.get('ville').trim() });
+      if (r.confirmer) {
+        main.innerHTML = `<div class="etroit carte"><h1>Vérifiez votre boîte mail</h1><p>Nous avons envoyé un lien à <strong>${esc(email)}</strong>. Cliquez dessus pour activer votre compte, puis connectez-vous.</p><a class="btn" href="/connexion">Se connecter</a></div>`;
+        return;
+      }
+      message('Votre compte est créé. Bienvenue !');
+      aller(retourVers(query, '/'), true);
+    } catch (err) { message(erreurLisible(err), 'erreur'); boutonOccupe(btn, false); }
+  });
+}
+
+export async function motDePasseOublie(main) {
+  titre('Mot de passe oublié');
+  main.innerHTML = `
+  <div class="etroit carte">
+    <h1>Mot de passe oublié</h1>
+    <p class="gris">Indiquez l'adresse e-mail de votre compte. Vous recevrez un lien pour choisir un nouveau mot de passe.</p>
+    <form id="form-oubli">
+      <div class="champ"><label for="email">Adresse e-mail</label><input id="email" name="email" type="email" required autocomplete="email"></div>
+      <button class="btn" type="submit" style="width:100%">Recevoir le lien</button>
+    </form>
+    <p class="petit"><a href="/connexion">Retour à la connexion</a></p>
+  </div>`;
+  $('#form-oubli').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = e.target.querySelector('button');
+    boutonOccupe(btn, true, 'Envoi…');
+    try {
+      await api.motDePasseOublie(new FormData(e.target).get('email').trim());
+      main.querySelector('.carte').innerHTML = `<h1>E-mail envoyé</h1><p>Si un compte existe avec cette adresse, vous allez recevoir un lien. Pensez à regarder dans les courriers indésirables.</p><a class="btn" href="/connexion">Retour à la connexion</a>`;
+    } catch (err) { message(erreurLisible(err), 'erreur'); boutonOccupe(btn, false); }
+  });
+}
+
+export async function nouveauMotDePasse(main, { aller }) {
+  titre('Nouveau mot de passe');
+  main.innerHTML = `
+  <div class="etroit carte">
+    <h1>Choisir un nouveau mot de passe</h1>
+    <form id="form-nouveau">
+      <div class="champ"><label for="mdp">Nouveau mot de passe</label><input id="mdp" name="mdp" type="password" required minlength="8" autocomplete="new-password"><span class="aide">8 caractères minimum.</span></div>
+      <button class="btn" type="submit" style="width:100%">Enregistrer</button>
+    </form>
+  </div>`;
+  $('#form-nouveau').addEventListener('submit', async e => {
+    e.preventDefault();
+    const mdp = new FormData(e.target).get('mdp');
+    if (mdp.length < 8) return message('Le mot de passe doit contenir au moins 8 caractères.', 'erreur');
+    if (!(await api.utilisateur())) return message('Le lien a expiré. Demandez un nouveau lien depuis « Mot de passe oublié ».', 'erreur');
+    try { await api.changerMotDePasse(mdp); message('Mot de passe modifié.'); aller('/profil', true); }
+    catch (err) { message(erreurLisible(err), 'erreur'); }
+  });
+}
+
+// ---------- Mon compte ----------
+export async function profil(main, { aller }) {
+  titre('Mon compte');
+  const [p, u, admin] = await Promise.all([api.monProfil(), api.utilisateur(), api.estAdmin()]);
+  main.innerHTML = `
+  <div class="moyen">
+    <h1>Mon compte</h1>
+    <div class="carte" style="margin-bottom:16px">
+      <div class="vendeur"><span class="avatar">${initiale(p?.pseudo)}</span><span><strong>${esc(p?.pseudo)}</strong><br><span class="petit gris">${esc(u.email)}</span></span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn btn-second" href="/mes-annonces">Mes annonces</a>
+        <a class="btn btn-second" href="/messages">Mes messages</a>
+        <a class="btn btn-second" href="/favoris">Mes favoris</a>
+        ${p ? `<a class="btn btn-second" href="/vendeur/${p.id}">Voir ma page vendeur</a>` : ''}
+        ${admin ? '<a class="btn" href="/moderation">Modération</a>' : ''}
+      </div>
+    </div>
+    <form class="carte" id="form-profil" style="margin-bottom:16px" novalidate>
+      <h2>Mes informations</h2>
+      <div class="champ"><label for="pseudo">Nom affiché</label><input id="pseudo" name="pseudo" type="text" required minlength="2" maxlength="40" value="${esc(p?.pseudo)}"></div>
+      <div class="champ"><label for="ville">Ville</label><input id="ville" name="ville" type="text" maxlength="80" value="${esc(p?.ville || '')}"></div>
+      <fieldset class="champ" style="border:0;padding:0;margin:0 0 16px"><legend style="font-weight:600;margin-bottom:6px">Je vends en tant que</legend>
+        <div class="choix">
+          <label><input type="radio" name="pro" value="non" ${!p?.pro ? 'checked' : ''}><span>Particulier</span></label>
+          <label><input type="radio" name="pro" value="oui" ${p?.pro ? 'checked' : ''}><span>Professionnel</span></label>
+        </div>
+        <span class="aide">Un professionnel doit l'indiquer : c'est une obligation légale. Son SIRET est alors affiché sur ses annonces.</span>
+      </fieldset>
+      <div class="champ" id="bloc-siret" ${p?.pro ? '' : 'hidden'}><label for="siret">SIRET (14 chiffres)</label><input id="siret" name="siret" type="text" inputmode="numeric" maxlength="17" value="${esc(p?.siret || '')}"></div>
+      <button class="btn" type="submit">Enregistrer</button>
+    </form>
+    <div class="carte">
+      <h2>Sécurité</h2>
+      <p class="gris" style="margin-top:0">Pour changer de mot de passe, nous vous envoyons un lien par e-mail.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-second" type="button" id="changer-mdp">Changer mon mot de passe</button>
+        <button class="btn btn-danger" type="button" id="deconnexion">Se déconnecter</button>
+      </div>
+      <p class="petit gris" style="margin-bottom:0">Pour supprimer votre compte et vos données, écrivez-nous depuis la <a href="/contact">page contact</a>.</p>
+    </div>
+  </div>`;
+  $$('[name=pro]').forEach(r => r.addEventListener('change', () => { $('#bloc-siret').hidden = $('[name=pro]:checked').value !== 'oui'; }));
+  $('#form-profil').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const pro = f.get('pro') === 'oui';
+    const siret = (f.get('siret') || '').replace(/\s/g, '');
+    const pseudo = f.get('pseudo').trim();
+    if (pseudo.length < 2) return message('Le nom affiché doit contenir au moins 2 caractères.', 'erreur');
+    if (pro && !/^\d{14}$/.test(siret)) return message('Le SIRET doit contenir 14 chiffres.', 'erreur');
+    try {
+      await api.majProfil({ pseudo, ville: f.get('ville').trim() || null, pro, siret: pro ? siret : null });
+      message('Informations enregistrées.');
+    } catch (err) { message(erreurLisible(err), 'erreur'); }
+  });
+  $('#changer-mdp').addEventListener('click', async () => {
+    try { await api.motDePasseOublie(u.email); message(`Lien envoyé à ${u.email}.`); }
+    catch (err) { message(erreurLisible(err), 'erreur'); }
+  });
+  $('#deconnexion').addEventListener('click', async () => { await api.deconnecter(); message('Vous êtes déconnecté.'); aller('/', true); });
+}
+
+// ---------- Mes annonces ----------
+export async function mesAnnonces(main, { aller }) {
+  titre('Mes annonces');
+  const liste = await api.mesAnnonces();
+  const LIB = { en_ligne: 'En ligne', vendue: 'Vendu', retiree: 'Retirée', bloquee: 'Bloquée', brouillon: 'Brouillon' };
+  main.innerHTML = `
+  <div class="titre-section"><h1>Mes annonces</h1><a class="btn" href="/deposer">${ICONES.plus}<span>Déposer une annonce</span></a></div>
+  ${liste.length ? `<div class="liste-lignes">${liste.map(a => {
+    const img = api.premierePhoto(a);
+    return `<div class="ligne">
+      <a class="image" href="/annonce/${a.id}">${img ? `<img src="${esc(img)}" alt="">` : 'Pas de photo'}</a>
+      <div><a href="/annonce/${a.id}" style="font-weight:600;text-decoration:none">${esc(a.titre)}</a><br>
+        <span>${prix(a.prix_centimes)}</span> · <span class="statut statut-${a.statut}">${LIB[a.statut]}</span><br>
+        <span class="petit gris">Publiée ${depuis(a.cree_le)}</span></div>
+      <div class="boutons">
+        ${a.statut !== 'bloquee' ? `<a class="btn btn-second" href="/modifier/${a.id}">Modifier</a>` : ''}
+        ${a.statut === 'en_ligne' ? `<button class="btn btn-second" data-statut="vendue" data-id="${a.id}">Marquer vendu</button><button class="btn btn-second" data-statut="retiree" data-id="${a.id}">Retirer</button>` : ''}
+        ${a.statut === 'vendue' || a.statut === 'retiree' ? `<button class="btn btn-second" data-statut="en_ligne" data-id="${a.id}">Remettre en ligne</button>` : ''}
+        <button class="btn btn-danger" data-suppr="${a.id}">Supprimer</button>
+      </div>
+    </div>`;
+  }).join('')}</div>` : `<div class="vide carte"><p>Vous n'avez pas encore d'annonce.</p><a class="btn" href="/deposer">Déposer ma première annonce</a></div>`}`;
+  $$('[data-statut]').forEach(b => b.addEventListener('click', async () => {
+    try { await api.changerStatut(b.dataset.id, b.dataset.statut); message('Annonce mise à jour.'); aller('/mes-annonces', true); }
+    catch (err) { message(erreurLisible(err), 'erreur'); }
+  }));
+  $$('[data-suppr]').forEach(b => b.addEventListener('click', async () => {
+    if (!confirm('Supprimer définitivement cette annonce et ses photos ?')) return;
+    try { await api.supprimerAnnonce(b.dataset.suppr); message('Annonce supprimée.'); aller('/mes-annonces', true); }
+    catch (err) { message(erreurLisible(err), 'erreur'); }
+  }));
+}
+
+// ---------- Favoris ----------
+export async function favoris(main, { aller }) {
+  titre('Mes favoris');
+  const liste = await api.mesFavoris();
+  const favs = new Set(liste.map(a => a.id));
+  main.innerHTML = `<h1>Mes favoris</h1>
+  ${liste.length ? grille(liste, favs) : `<div class="vide carte"><p>Vous n'avez pas encore de favori. Touchez le cœur sur une annonce pour la retrouver ici.</p><a class="btn" href="/recherche">Parcourir les annonces</a></div>`}`;
+  brancherFavoris(main, aller);
+}
+
+// ---------- Messagerie ----------
+export async function messagerie(main, { params, aller }) {
+  titre('Mes messages');
+  const moi = await api.utilisateur();
+  const convs = await api.mesConversations();
+  const actuelle = params[0] || null;
+  const autre = c => (moi.id === c.acheteur_id ? c.annonces.profils?.pseudo : c.profils?.pseudo) || 'Membre';
+
+  main.innerHTML = `
+  <h1>Mes messages</h1>
+  <div class="messagerie ${actuelle ? 'avec-fil' : ''}">
+    <div class="liste-conv">
+      ${convs.length ? convs.map(c => {
+        const img = api.premierePhoto(c.annonces);
+        const nonLu = c.messages.some(m => !m.lu && m.auteur_id !== moi.id);
+        return `<a href="/messages/${c.id}" class="${nonLu ? 'non-lu' : ''}" ${c.id === actuelle ? 'aria-current="page"' : ''}>
+          <span class="mini">${img ? `<img src="${esc(img)}" alt="">` : ''}</span>
+          <span style="min-width:0"><strong>${esc(autre(c))}</strong><br><span class="petit">${esc(c.annonces.titre)}</span>
+          <span class="apercu" style="display:block">${c.dernier ? (c.dernier.auteur_id === moi.id ? 'Vous : ' : '') + esc(c.dernier.texte) : 'Pas encore de message'}</span></span></a>`;
+      }).join('') : `<div class="vide"><p>Aucune conversation. Pour écrire à un vendeur, ouvrez une annonce et touchez « Envoyer un message ».</p></div>`}
+    </div>
+    <div class="fil-conv" id="fil-conv">${actuelle ? '<p class="chargement">Chargement…</p>' : '<div class="vide" style="margin:auto"><p>Choisissez une conversation.</p></div>'}</div>
+  </div>`;
+  if (!actuelle) return;
+
+  const c = await api.conversation(actuelle);
+  if (!c || !c.annonces) { $('#fil-conv').innerHTML = '<div class="vide" style="margin:auto"><p>Conversation introuvable.</p></div>'; return; }
+  const img = api.premierePhoto(c.annonces);
+  const interlocuteur = moi.id === c.acheteur_id ? c.annonces.profils?.pseudo : c.profils?.pseudo;
+  $('#fil-conv').innerHTML = `
+    <div class="tete">
+      <a href="/messages" class="btn btn-second" style="padding:6px 10px;min-height:36px" aria-label="Retour aux conversations">${ICONES.gauche}</a>
+      <span class="mini" style="width:56px;height:42px;border-radius:6px;overflow:hidden;background:#eceef0;flex:none">${img ? `<img src="${esc(img)}" alt="" style="width:100%;height:100%;object-fit:cover">` : ''}</span>
+      <span style="min-width:0"><strong>${esc(interlocuteur || 'Membre')}</strong><br><a class="petit" href="/annonce/${c.annonces.id}">${esc(c.annonces.titre)} · ${prix(c.annonces.prix_centimes)}</a></span>
+    </div>
+    <div class="bulles" id="bulles" aria-live="polite"></div>
+    <form id="form-msg">
+      <label class="cache" for="texte">Votre message</label>
+      <textarea id="texte" name="texte" maxlength="2000" placeholder="Écrivez votre message" required></textarea>
+      <button class="btn" type="submit">Envoyer</button>
+    </form>`;
+
+  let dernierNb = -1;
+  const charger = async () => {
+    const msgs = await api.messagesDe(actuelle);
+    if (msgs.length === dernierNb) return;
+    dernierNb = msgs.length;
+    const zone = $('#bulles');
+    if (!zone) return;
+    zone.innerHTML = msgs.length ? msgs.map(m => `<div class="bulle ${m.auteur_id === moi.id ? 'moi' : ''}">${esc(m.texte)}<span class="heure">${depuis(m.cree_le)}${m.auteur_id === moi.id && m.lu ? ' · lu' : ''}</span></div>`).join('')
+      : `<p class="gris petit" style="text-align:center">Présentez-vous et posez vos questions sur l'annonce. Ne communiquez jamais vos codes bancaires.</p>`;
+    zone.scrollTop = zone.scrollHeight;
+    if (msgs.some(m => !m.lu && m.auteur_id !== moi.id)) await api.marquerLus(actuelle);
+  };
+  await charger();
+  const minuterie = setInterval(() => { if (document.visibilityState === 'visible') charger().catch(() => {}); }, 8000);
+
+  const form = $('#form-msg');
+  const zoneTexte = $('#texte');
+  zoneTexte.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const texte = zoneTexte.value.trim();
+    if (!texte) return;
+    const btn = form.querySelector('button');
+    btn.disabled = true;
+    try { await api.envoyerMessage(actuelle, texte); zoneTexte.value = ''; dernierNb = -1; await charger(); }
+    catch (err) { message(erreurLisible(err), 'erreur'); }
+    btn.disabled = false; zoneTexte.focus();
+  });
+  return () => clearInterval(minuterie);
+}
+
+// ---------- Page vendeur ----------
+export async function vendeur(main, { params, aller }) {
+  const [v, liste, favs] = await Promise.all([api.profilPublic(params[0]), api.annoncesDuVendeur(params[0]), api.mesFavorisIds()]);
+  if (!v) { main.innerHTML = `<div class="vide"><h1>Membre introuvable</h1><a class="btn" href="/">Accueil</a></div>`; return; }
+  titre(`Annonces de ${v.pseudo}`);
+  main.innerHTML = `
+  <div class="carte" style="margin-bottom:20px">
+    <div class="vendeur" style="margin:0"><span class="avatar">${initiale(v.pseudo)}</span>
+    <span><strong style="font-size:1.2rem">${esc(v.pseudo)}</strong>${v.pro ? '<span class="badge-pro">Pro</span>' : ''}<br>
+    <span class="petit gris">${v.ville ? esc(v.ville) + ' · ' : ''}Membre depuis ${moisAnnee(v.cree_le)}${v.pro && v.siret ? ' · SIRET ' + esc(v.siret) : ''}</span></span></div>
+  </div>
+  <h2>${liste.length} annonce${liste.length > 1 ? 's' : ''} en ligne</h2>
+  ${liste.length ? grille(liste, favs) : '<div class="vide carte"><p>Aucune annonce en ligne pour le moment.</p></div>'}`;
+  brancherFavoris(main, aller);
+}
+
+// ---------- Contact ----------
+export async function contact(main) {
+  titre('Nous contacter');
+  const u = await api.utilisateur();
+  main.innerHTML = `
+  <div class="moyen carte">
+    <h1>Nous contacter</h1>
+    <p class="gris">Une question, un problème avec une annonce ou une demande sur vos données ? Écrivez-nous. Pour signaler une annonce précise, utilisez plutôt le lien « Signaler cette annonce » en bas de l'annonce.</p>
+    <form id="form-contact" novalidate>
+      <div class="champ"><label for="nom">Votre nom</label><input id="nom" name="nom" type="text" maxlength="100" required></div>
+      <div class="champ"><label for="email">Votre adresse e-mail</label><input id="email" name="email" type="email" maxlength="200" required value="${esc(u?.email || '')}"><span class="aide">Pour pouvoir vous répondre.</span></div>
+      <div class="champ"><label for="msg">Votre message</label><textarea id="msg" name="msg" maxlength="4000" required></textarea></div>
+      <button class="btn" type="submit">Envoyer</button>
+    </form>
+  </div>`;
+  $('#form-contact').addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const d = { nom: f.get('nom').trim(), email: f.get('email').trim(), message: f.get('msg').trim() };
+    if (!d.nom || !/^\S+@\S+\.\S+$/.test(d.email) || !d.message) return message('Remplissez votre nom, une adresse e-mail valide et votre message.', 'erreur');
+    try {
+      await api.envoyerContact(d);
+      main.querySelector('.carte').innerHTML = '<h1>Message envoyé</h1><p>Merci. Nous vous répondrons par e-mail.</p><a class="btn" href="/">Retour à l\'accueil</a>';
+    } catch (err) { message(erreurLisible(err), 'erreur'); }
+  });
+}
+
+// ---------- Modération (réservée à l'administrateur) ----------
+export async function moderation(main, { aller }) {
+  titre('Modération');
+  if (!(await api.estAdmin())) { main.innerHTML = `<div class="vide"><h1>Accès réservé</h1><p>Cette page est réservée à l'équipe de modération.</p></div>`; return; }
+  const [sig, contacts] = await Promise.all([api.signalementsATraiter(), api.contactsATraiter()]);
+  main.innerHTML = `
+  <h1>Modération</h1>
+  <h2>Signalements à traiter (${sig.length})</h2>
+  ${sig.length ? `<div class="liste-lignes">${sig.map(s => `<div class="ligne" style="grid-template-columns:1fr auto">
+    <div><a href="/annonce/${s.annonces?.id}" target="_blank" style="font-weight:600">${esc(s.annonces?.titre || 'Annonce supprimée')}</a>
+      ${s.annonces ? `<span class="statut statut-${s.annonces.statut}">${esc(s.annonces.statut)}</span>` : ''}<br>
+      <span>${esc(s.motif)}</span><br><span class="petit gris">${depuis(s.cree_le)}</span></div>
+    <div class="boutons">
+      ${s.annonces && s.annonces.statut !== 'bloquee' ? `<button class="btn btn-danger" data-bloquer="${s.annonces.id}" data-sig="${s.id}">Bloquer l'annonce</button>` : ''}
+      <button class="btn btn-second" data-classer="${s.id}">Classer sans suite</button>
+    </div></div>`).join('')}</div>` : '<p class="gris">Aucun signalement en attente.</p>'}
+  <h2 style="margin-top:28px">Messages reçus (${contacts.length})</h2>
+  ${contacts.length ? `<div class="liste-lignes">${contacts.map(c => `<div class="ligne" style="grid-template-columns:1fr auto">
+    <div><strong>${esc(c.nom)}</strong> · <a href="mailto:${esc(c.email)}">${esc(c.email)}</a><br><span class="description">${esc(c.message)}</span><br><span class="petit gris">${depuis(c.cree_le)}</span></div>
+    <div class="boutons"><button class="btn btn-second" data-contact="${c.id}">Marquer comme traité</button></div></div>`).join('')}</div>` : '<p class="gris">Aucun message en attente.</p>'}`;
+  $$('[data-bloquer]').forEach(b => b.addEventListener('click', async () => {
+    if (!confirm("Bloquer cette annonce ? Elle ne sera plus visible et son auteur ne pourra plus la modifier.")) return;
+    try { await api.changerStatut(b.dataset.bloquer, 'bloquee'); await api.traiterSignalement(b.dataset.sig); message('Annonce bloquée.'); aller('/moderation', true); }
+    catch (err) { message(erreurLisible(err), 'erreur'); }
+  }));
+  $$('[data-classer]').forEach(b => b.addEventListener('click', async () => {
+    try { await api.traiterSignalement(b.dataset.classer); aller('/moderation', true); } catch (err) { message(erreurLisible(err), 'erreur'); }
+  }));
+  $$('[data-contact]').forEach(b => b.addEventListener('click', async () => {
+    try { await api.traiterContact(b.dataset.contact); aller('/moderation', true); } catch (err) { message(erreurLisible(err), 'erreur'); }
+  }));
+}
