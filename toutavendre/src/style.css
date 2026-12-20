@@ -100,6 +100,12 @@ input:focus, select:focus, textarea:focus, .btn:focus-visible, a:focus-visible, 
 .vignette .prix { font-weight: 700; margin: 4px 0; }
 .vignette .meta { font-size: .82rem; color: var(--gris); }
 .badge-pro { display: inline-block; font-size: .72rem; font-weight: 700; color: var(--gris); border: 1px solid var(--bord); border-radius: 6px; padding: 0 6px; margin-left: 4px; vertical-align: middle; }
+.etiquette-urgent { background: #c62828; }
+.badge-une { display: inline-block; font-size: .72rem; font-weight: 700; color: var(--orange-fonce); background: var(--orange-clair); border-radius: 6px; padding: 0 6px; margin-left: 4px; vertical-align: middle; }
+.liste-options { display: grid; gap: 10px; }
+.option-payante { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; border: 1px solid var(--bord); border-radius: 10px; padding: 12px 14px; cursor: pointer; }
+.option-payante:has(input:checked) { border-color: var(--orange); background: var(--orange-clair); }
+.prix-option { font-weight: 700; white-space: nowrap; }
 .btn-favori { position: absolute; top: 8px; right: 8px; width: 38px; height: 38px; border-radius: 999px; border: 0; background: rgba(255,255,255,.92); display: grid; place-items: center; cursor: pointer; color: var(--texte); }
 .btn-favori svg { width: 20px; height: 20px; }
 .btn-favori[aria-pressed="true"] { color: var(--orange); }

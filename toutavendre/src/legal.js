@@ -20,7 +20,8 @@ export function mentions(main) {
   Contact : par le <a href="/contact">formulaire de contact</a> ou par WhatsApp au ${esc(E.whatsapp)}.</p>
   <h2>Hébergement</h2>
   <p>Site : Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis.<br>
-  Base de données et photos : Supabase Inc., serveurs situés à Francfort (Allemagne).</p>
+  Base de données et photos : Supabase Inc., serveurs situés à Francfort (Allemagne).<br>
+  Paiements des options : Stripe Payments Europe, Ltd. (Irlande).</p>
   <h2>Contenus publiés par les utilisateurs</h2>
   <p>Les annonces, photos et messages sont publiés sous la seule responsabilité de leurs auteurs. Pour ces contenus, toutavendre agit en qualité d'hébergeur : nous retirons promptement tout contenu manifestement illicite qui nous est signalé. Pour signaler une annonce, utilisez le lien « Signaler cette annonce » présent sur chaque annonce, ou le <a href="/contact">formulaire de contact</a>.</p>
   <h2>Propriété intellectuelle</h2>
@@ -32,7 +33,7 @@ export function cgu(main) {
   <h1>Conditions générales d'utilisation</h1>
   <p>Ces conditions s'appliquent à toute personne qui utilise le site ${esc(SITE.domaine)} (ci-après « le site »), édité par ${esc(E.nom)}. En créant un compte ou en publiant une annonce, vous les acceptez.</p>
   <h2>1. Ce que propose le site</h2>
-  <p>Le site permet de publier et de consulter des petites annonces, et d'échanger avec les autres membres par une messagerie. La consultation des annonces, la création d'un compte et le dépôt d'annonce sont gratuits.</p>
+  <p>Le site permet de publier et de consulter des petites annonces, et d'échanger avec les autres membres par une messagerie. La consultation des annonces, la création d'un compte et le dépôt d'annonce sont gratuits. Des options payantes, facultatives, permettent de donner plus de visibilité à une annonce (article 6).</p>
   <p>toutavendre n'est ni vendeur ni acheteur : les ventes se concluent directement entre les membres, qui fixent librement le prix et les conditions. Le site n'encaisse aucun paiement et ne garantit pas les objets ou services proposés.</p>
   <h2>2. Votre compte</h2>
   <p>Il faut avoir au moins 18 ans pour créer un compte. Vous devez donner une adresse e-mail valide et garder votre mot de passe secret. Vous êtes responsable de ce qui est fait avec votre compte.</p>
@@ -47,20 +48,27 @@ export function cgu(main) {
     <li>Une annonce reste en ligne jusqu'à ce que vous la marquiez vendue, la retiriez ou la supprimiez.</li>
   </ul>
   <h2>5. Classement des annonces</h2>
-  <p>Les résultats sont classés de l'annonce la plus récente à la plus ancienne, sauf si vous choisissez un tri par prix. Aucune annonce n'est mise en avant contre paiement.</p>
-  <h2>6. Messagerie</h2>
+  <p>Les résultats sont classés de l'annonce la plus récente à la plus ancienne, selon la date de publication ou de la dernière remontée payante, sauf si vous choisissez un tri par prix. Les annonces « À la une » sont affichées dans des emplacements réservés grâce à une option payante et portent la mention « À la une ».</p>
+  <h2>6. Options payantes</h2>
+  <ul>
+    <li>Remontée en tête de liste : 3,49 €, appliquée une fois, immédiatement.</li>
+    <li>Logo « Urgent » : 1,99 € pour 30 jours.</li>
+    <li>À la une : 4,49 € pour 7 jours ou 10,90 € pour 30 jours, avec une remontée en tête de liste.</li>
+  </ul>
+  <p>Les prix sont indiqués en euros, taxes comprises le cas échéant. Le paiement se fait par carte bancaire via Stripe ; toutavendre n'a jamais accès à vos données bancaires. L'option est appliquée dès la confirmation du paiement. En la commandant, vous demandez son exécution immédiate et reconnaissez perdre votre droit de rétractation une fois l'option appliquée (article L221-28 du Code de la consommation). Une option ne garantit pas la vente. Si l'annonce est supprimée par son auteur ou retirée pour non-respect des règles, l'option n'est pas remboursée. En cas de problème de paiement, contactez-nous par le <a href="/contact">formulaire de contact</a>.</p>
+  <h2>7. Messagerie</h2>
   <p>La messagerie sert uniquement à échanger au sujet d'une annonce. Sont interdits : la publicité, les messages en masse, les insultes, les demandes de paiement hors de toute vente réelle et les tentatives d'arnaque.</p>
-  <h2>7. Signalement et modération</h2>
+  <h2>8. Signalement et modération</h2>
   <p>Chaque annonce comporte un lien « Signaler cette annonce ». Nous examinons les signalements et pouvons retirer ou bloquer une annonce, ou suspendre un compte, en cas de non-respect de ces conditions, des règles de diffusion ou de la loi. Une annonce bloquée est indiquée comme telle dans « Mes annonces ». Vous pouvez nous demander les raisons d'une décision, ou la contester, par le <a href="/contact">formulaire de contact</a>.</p>
-  <h2>8. Responsabilité</h2>
+  <h2>9. Responsabilité</h2>
   <p>Pour les contenus publiés par les membres, toutavendre est hébergeur : il n'en vérifie pas le contenu avant publication, mais retire promptement les contenus manifestement illicites qui lui sont signalés. toutavendre ne peut pas être tenu responsable des ventes conclues entre membres, ni de la qualité, de la conformité ou de la livraison des biens. Nous faisons le nécessaire pour que le site fonctionne, sans pouvoir garantir l'absence d'interruption.</p>
-  <h2>9. Données personnelles</h2>
+  <h2>10. Données personnelles</h2>
   <p>Voir la page <a href="/confidentialite">Données personnelles</a>.</p>
-  <h2>10. Fermeture du compte</h2>
+  <h2>11. Fermeture du compte</h2>
   <p>Vous pouvez demander la suppression de votre compte à tout moment par le <a href="/contact">formulaire de contact</a>. Vos annonces, photos et messages sont alors supprimés, sous réserve des données que la loi nous oblige à conserver.</p>
-  <h2>11. Modification des conditions</h2>
+  <h2>12. Modification des conditions</h2>
   <p>Ces conditions peuvent évoluer. La date de mise à jour figure en bas de page. Les nouvelles conditions s'appliquent dès leur publication.</p>
-  <h2>12. Droit applicable</h2>
+  <h2>13. Droit applicable</h2>
   <p>Ces conditions sont soumises au droit français. En cas de désaccord, contactez-nous d'abord pour trouver une solution amiable.</p>`);
 }
 
@@ -110,13 +118,14 @@ export function confidentialite(main) {
     <li><strong>Messages</strong> : pour permettre les échanges entre membres (exécution du contrat). Seuls les deux membres de la conversation peuvent les lire sur le site. Ils peuvent être communiqués aux autorités si la loi l'exige.</li>
     <li><strong>Téléphone</strong> : seulement si vous le donnez dans une annonce, pour être montré aux membres connectés.</li>
     <li><strong>Signalements et messages de contact</strong> : pour la modération et pour vous répondre (intérêt légitime et obligations légales).</li>
+    <li><strong>Paiements des options</strong> : option achetée, montant, date et identifiant du paiement Stripe, pour appliquer l'option et pour la comptabilité (obligation légale, conservation 10 ans).</li>
     <li><strong>Données techniques de connexion</strong> : pour la sécurité du site et pour répondre aux obligations légales des hébergeurs.</li>
   </ul>
   <p>Votre adresse e-mail n'est jamais affichée sur le site. Nous ne vendons pas vos données et nous n'utilisons pas de publicité ciblée.</p>
   <h2>Combien de temps ?</h2>
   <p>Les données du compte sont conservées tant que le compte existe. Une annonce supprimée est effacée avec ses photos. Les données permettant d'identifier l'auteur d'un contenu sont conservées un an après sa publication, comme la loi l'impose aux hébergeurs.</p>
   <h2>Qui les reçoit ?</h2>
-  <p>Seuls nos prestataires techniques, pour faire fonctionner le site : Supabase (base de données et photos, serveurs en Allemagne) et Vercel (affichage du site, société américaine ; les transferts hors de l'Union européenne sont encadrés par les garanties prévues par le RGPD). Lorsque vous saisissez une ville dans une annonce, le texte tapé est envoyé au service public geo.api.gouv.fr pour proposer les communes.</p>
+  <p>Seuls nos prestataires techniques, pour faire fonctionner le site : Supabase (base de données et photos, serveurs en Allemagne), Vercel (affichage du site, société américaine ; les transferts hors de l'Union européenne sont encadrés par les garanties prévues par le RGPD) et Stripe (paiement des options payantes : Stripe reçoit directement vos données de carte, toutavendre n'y a pas accès). Lorsque vous saisissez une ville dans une annonce, le texte tapé est envoyé au service public geo.api.gouv.fr pour proposer les communes.</p>
   <h2>Cookies</h2>
   <p>Le site n'utilise ni cookie publicitaire ni outil de mesure d'audience. Il enregistre seulement dans votre navigateur les informations nécessaires pour vous garder connecté. Ces informations sont indispensables au service et ne demandent pas de consentement.</p>
   <h2>Vos droits</h2>

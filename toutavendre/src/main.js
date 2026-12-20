@@ -23,6 +23,8 @@ const ROUTES = [
   [/^\/profil$/, P.profil, true],
   [/^\/vendeur\/([0-9a-f-]{36})$/, P.vendeur],
   [/^\/moderation$/, P.moderation, true],
+  [/^\/booster\/([0-9a-f-]{36})$/, P.booster, true],
+  [/^\/paiement\/retour$/, P.retourPaiement, true],
   [/^\/contact$/, P.contact],
   [/^\/cgu$/, L.cgu],
   [/^\/regles-de-diffusion$/, L.regles],

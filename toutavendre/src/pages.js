@@ -9,7 +9,10 @@ const titre = t => { document.title = t ? `${t} — toutavendre` : 'toutavendre 
 function vignette(a, favoris) {
   const img = api.premierePhoto(a);
   const fav = favoris?.has(a.id);
-  const statut = a.statut === 'vendue' ? '<span class="etiquette-statut">Vendu</span>' : '';
+  const maintenant = new Date().toISOString();
+  const statut = a.statut === 'vendue' ? '<span class="etiquette-statut">Vendu</span>'
+    : a.urgent_jusqu && a.urgent_jusqu > maintenant ? '<span class="etiquette-statut etiquette-urgent">Urgent</span>' : '';
+  const une = a.a_la_une_jusqu && a.a_la_une_jusqu > maintenant;
   return `<article class="vignette">
     <a href="/annonce/${a.id}">
       <div class="image">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ICONES.photo}</div>
@@ -17,7 +20,7 @@ function vignette(a, favoris) {
         <div class="titre">${esc(a.titre)}</div>
         <div class="prix">${prix(a.prix_centimes)}</div>
         <div class="meta">${esc(a.ville)}${a.code_postal ? ' ' + esc(a.code_postal) : ''}</div>
-        <div class="meta">${depuis(a.cree_le)}${a.profils?.pro ? '<span class="badge-pro">Pro</span>' : ''}</div>
+        <div class="meta">${depuis(a.remontee_le || a.cree_le)}${a.profils?.pro ? '<span class="badge-pro">Pro</span>' : ''}${une ? '<span class="badge-une" title="Annonce mise en avant grâce à une option payante">À la une</span>' : ''}</div>
       </div>
     </a>${statut}
     <button class="btn-favori" type="button" data-fav="${a.id}" aria-pressed="${fav ? 'true' : 'false'}" aria-label="${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}">${ICONES.coeur}</button>
@@ -57,7 +60,7 @@ function boutonOccupe(btn, occupe, texte) {
 // ---------- Accueil ----------
 export async function accueil(main, { aller }) {
   titre('');
-  const [cats, dernieres, favs] = await Promise.all([api.categories(), api.dernieres(12), api.mesFavorisIds()]);
+  const [cats, dernieres, favs, une] = await Promise.all([api.categories(), api.dernieres(12), api.mesFavorisIds(), api.aLaUne({ n: 4 }).catch(() => [])]);
   main.innerHTML = `
   <section class="accueil-haut">
     <div>
@@ -79,6 +82,7 @@ export async function accueil(main, { aller }) {
   </section>
   <h2>Catégories</h2>
   <div class="grille-categories">${cats.map(c => `<a href="/recherche?cat=${c.id}">${ICONES[c.slug] || ICONES.divers}<span>${esc(c.nom)}</span></a>`).join('')}</div>
+  ${une.length ? `<div class="titre-section"><h2>À la une</h2><span class="petit gris">Annonces mises en avant (option payante)</span></div>${grille(une, favs)}<div style="height:24px"></div>` : ''}
   <div class="titre-section"><h2>Dernières annonces</h2><a href="/recherche">Voir toutes les annonces</a></div>
   ${dernieres.length ? grille(dernieres, favs) : `<div class="vide carte"><p>Aucune annonce pour le moment. Soyez le premier à déposer la vôtre.</p><a class="btn" href="/deposer">Déposer une annonce</a></div>`}`;
   $('#form-accueil').addEventListener('submit', e => {
@@ -107,7 +111,8 @@ export async function recherche(main, { query, aller }) {
   };
   const cat = cats.find(c => c.id === crit.cat);
   titre(cat ? `${cat.nom} — annonces` : crit.q ? `${crit.q} — annonces` : 'Toutes les annonces');
-  const [{ annonces, total }, favs] = await Promise.all([api.chercher(crit), api.mesFavorisIds()]);
+  const [{ annonces, total }, favs, une] = await Promise.all([api.chercher(crit), api.mesFavorisIds(),
+    crit.page === 1 && !crit.q ? api.aLaUne({ cat: crit.cat, n: 3 }).catch(() => []) : Promise.resolve([])]);
   const pages = Math.max(1, Math.ceil(total / PAR_PAGE));
   const lienPage = n => { const p = new URLSearchParams(query); p.set('page', n); return '/recherche?' + p; };
 
@@ -137,13 +142,14 @@ export async function recherche(main, { query, aller }) {
           <select id="tri"><option value="recent">Plus récentes</option><option value="prix_asc" ${crit.tri === 'prix_asc' ? 'selected' : ''}>Prix croissant</option><option value="prix_desc" ${crit.tri === 'prix_desc' ? 'selected' : ''}>Prix décroissant</option></select>
         </label>
       </div>
+      ${une.length ? `<p class="petit gris" style="margin:0 0 8px">À la une · annonces mises en avant (option payante)</p>${grille(une, favs)}<hr style="border:0;border-top:1px solid var(--bord);margin:18px 0">` : ''}
       ${annonces.length ? grille(annonces, favs) : `<div class="vide carte"><p>Aucune annonce ne correspond à votre recherche.</p><p class="petit">Essayez avec moins de mots ou une zone plus large.</p><a class="btn btn-second" href="/recherche">Voir toutes les annonces</a></div>`}
       ${pages > 1 ? `<nav class="pagination" aria-label="Pages">
         ${crit.page > 1 ? `<a class="btn btn-second" href="${lienPage(crit.page - 1)}">Page précédente</a>` : ''}
         <span class="gris" style="align-self:center">Page ${crit.page} sur ${pages}</span>
         ${crit.page < pages ? `<a class="btn btn-second" href="${lienPage(crit.page + 1)}">Page suivante</a>` : ''}
       </nav>` : ''}
-      <p class="petit gris" style="margin-top:20px">Les annonces sont classées de la plus récente à la plus ancienne, sauf si vous choisissez un tri par prix. Aucune annonce n'est mise en avant contre paiement.</p>
+      <p class="petit gris" style="margin-top:20px">Les annonces sont classées de la plus récente à la plus ancienne (date de publication ou de remontée payante), sauf si vous choisissez un tri par prix. Les annonces « À la une » sont mises en avant grâce à une option payante et sont signalées comme telles.</p>
     </section>
   </div>`;
 
@@ -209,7 +215,7 @@ export async function ficheAnnonce(main, { params, aller }) {
         </a>
         ${v.pro ? `<p class="petit gris" style="margin-top:0">Vendeur professionnel${v.siret ? ` · SIRET ${esc(v.siret)}` : ''}</p>` : `<p class="petit gris" style="margin-top:0">Vendeur particulier : le droit de rétractation ne s'applique pas aux ventes entre particuliers.</p>`}
         <div class="actions-annonce">
-          ${proprio ? `<a class="btn" href="/modifier/${a.id}">Modifier mon annonce</a><a class="btn btn-second" href="/mes-annonces">Gérer mes annonces</a>`
+          ${proprio ? `<a class="btn" href="/modifier/${a.id}">Modifier mon annonce</a>${a.statut === 'en_ligne' ? `<a class="btn btn-second" href="/booster/${a.id}">Booster mon annonce</a>` : ''}<a class="btn btn-second" href="/mes-annonces">Gérer mes annonces</a>`
           : a.statut === 'en_ligne' ? `<button class="btn" type="button" id="contacter">${ICONES.bulle}<span>Envoyer un message</span></button>
             ${a.telephone ? `<button class="btn btn-second" type="button" id="voir-tel">${ICONES.tel}<span>Voir le numéro</span></button>` : ''}` : ''}
           <button class="btn btn-second" type="button" id="fav" aria-pressed="${fav}">${ICONES.coeur}<span>${fav ? 'Dans vos favoris' : 'Ajouter aux favoris'}</span></button>
@@ -637,6 +643,8 @@ export async function profil(main, { aller }) {
 // ---------- Mes annonces ----------
 export async function mesAnnonces(main, { aller }) {
   titre('Mes annonces');
+  // Paiements commencés mais pas encore vérifiés (fenêtre fermée trop tôt) : on les vérifie
+  try { for (const sid of await api.paiementsEnAttente()) await api.verifierPaiement(sid).catch(() => {}); } catch {}
   const liste = await api.mesAnnonces();
   const LIB = { en_ligne: 'En ligne', vendue: 'Vendu', retiree: 'Retirée', bloquee: 'Bloquée', brouillon: 'Brouillon' };
   main.innerHTML = `
@@ -650,7 +658,7 @@ export async function mesAnnonces(main, { aller }) {
         <span class="petit gris">Publiée ${depuis(a.cree_le)}</span></div>
       <div class="boutons">
         ${a.statut !== 'bloquee' ? `<a class="btn btn-second" href="/modifier/${a.id}">Modifier</a>` : ''}
-        ${a.statut === 'en_ligne' ? `<button class="btn btn-second" data-statut="vendue" data-id="${a.id}">Marquer vendu</button><button class="btn btn-second" data-statut="retiree" data-id="${a.id}">Retirer</button>` : ''}
+        ${a.statut === 'en_ligne' ? `<a class="btn btn-second" href="/booster/${a.id}">Booster</a><button class="btn btn-second" data-statut="vendue" data-id="${a.id}">Marquer vendu</button><button class="btn btn-second" data-statut="retiree" data-id="${a.id}">Retirer</button>` : ''}
         ${a.statut === 'vendue' || a.statut === 'retiree' ? `<button class="btn btn-second" data-statut="en_ligne" data-id="${a.id}">Remettre en ligne</button>` : ''}
         <button class="btn btn-danger" data-suppr="${a.id}">Supprimer</button>
       </div>
@@ -824,4 +832,81 @@ export async function moderation(main, { aller }) {
   $$('[data-contact]').forEach(b => b.addEventListener('click', async () => {
     try { await api.traiterContact(b.dataset.contact); aller('/moderation', true); } catch (err) { message(erreurLisible(err), 'erreur'); }
   }));
+}
+
+
+// ---------- Options payantes ----------
+const LIB_OPTIONS = {
+  remontee: "Votre annonce repasse en tête de liste, comme si elle venait d'être publiée.",
+  urgent: 'Un logo « Urgent » s’affiche sur votre annonce pendant 30 jours.',
+  une_7j: 'Votre annonce s’affiche dans les emplacements « À la une » de l’accueil et de sa catégorie pendant 7 jours, et remonte en tête de liste.',
+  une_30j: 'Votre annonce s’affiche dans les emplacements « À la une » de l’accueil et de sa catégorie pendant 30 jours, et remonte en tête de liste.',
+};
+
+export async function booster(main, { params, query, aller }) {
+  titre('Booster mon annonce');
+  const [a, moi] = await Promise.all([api.annonce(params[0]), api.utilisateur()]);
+  if (!a || a.vendeur_id !== moi.id) { main.innerHTML = `<div class="vide"><h1>Annonce introuvable</h1><a class="btn" href="/mes-annonces">Mes annonces</a></div>`; return; }
+  let conf = { actif: false, options: {} };
+  try { conf = await api.optionsPayantes(); } catch {}
+  const maintenant = new Date().toISOString();
+  const encours = [
+    a.a_la_une_jusqu > maintenant ? `À la une jusqu'au ${new Date(a.a_la_une_jusqu).toLocaleDateString('fr-FR')}` : '',
+    a.urgent_jusqu > maintenant ? `Logo Urgent jusqu'au ${new Date(a.urgent_jusqu).toLocaleDateString('fr-FR')}` : '',
+  ].filter(Boolean);
+  main.innerHTML = `
+  <div class="moyen">
+    <h1>Booster mon annonce</h1>
+    <p class="gris">« ${esc(a.titre)} » · ${prix(a.prix_centimes)}</p>
+    ${query.get('annule') ? '<p class="carte" style="margin-bottom:16px">Paiement annulé : rien n’a été débité.</p>' : ''}
+    ${encours.length ? `<p class="carte" style="margin-bottom:16px">Options en cours : ${encours.map(esc).join(' · ')}</p>` : ''}
+    ${a.statut !== 'en_ligne' ? '<p class="carte">Seule une annonce en ligne peut être boostée.</p>' : `
+    <form id="form-booster" class="carte">
+      <fieldset style="border:0;padding:0;margin:0"><legend class="cache">Choisissez une option</legend>
+      <div class="liste-options">
+        ${Object.entries(conf.options).map(([cle, o], i) => `<label class="option-payante">
+          <input type="radio" name="option" value="${cle}" ${i === 0 ? 'checked' : ''}>
+          <span><strong>${esc(o.nom)}</strong><br><span class="petit gris">${esc(LIB_OPTIONS[cle] || '')}</span></span>
+          <span class="prix-option">${prix(o.centimes)}</span>
+        </label>`).join('')}
+      </div></fieldset>
+      <label class="petit" style="display:flex;gap:8px;align-items:flex-start;margin:16px 0"><input type="checkbox" name="accord" style="margin-top:4px">
+        <span>Je demande que l’option s’applique immédiatement après le paiement et je reconnais perdre mon droit de rétractation une fois l’option appliquée.</span></label>
+      <button class="btn" type="submit" id="payer" ${conf.actif ? '' : 'disabled'}>Payer par carte</button>
+      ${conf.actif ? '' : '<p class="petit gris">Le paiement en ligne ouvre très bientôt.</p>'}
+      <p class="petit gris" style="margin-bottom:0">Paiement sécurisé par Stripe : vos données bancaires ne passent jamais par toutavendre. Prix en euros, taxes comprises le cas échéant. Voir les <a href="/cgu" target="_blank">conditions</a>.</p>
+    </form>`}
+  </div>`;
+  $('#form-booster')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    if (!f.get('accord')) return message("Cochez la case d'accord pour continuer.", 'erreur');
+    const btn = $('#payer');
+    boutonOccupe(btn, true, 'Ouverture du paiement…');
+    try {
+      const { url } = await api.payerOption(a.id, f.get('option'), true);
+      if (!/^https:\/\/checkout\.stripe\.com\//.test(url)) throw new Error('Adresse de paiement inattendue.');
+      location.href = url;
+    } catch (err) { message(err.message, 'erreur'); boutonOccupe(btn, false); }
+  });
+}
+
+export async function retourPaiement(main, { query, aller }) {
+  titre('Paiement');
+  const sid = query.get('session_id') || '';
+  main.innerHTML = '<div class="etroit carte"><h1>Vérification du paiement…</h1><p class="gris">Merci de patienter quelques secondes.</p></div>';
+  for (let essai = 0; essai < 6; essai++) {
+    try {
+      const r = await api.verifierPaiement(sid);
+      if (r.statut === 'applique') {
+        main.innerHTML = `<div class="etroit carte"><h1>Paiement reçu, merci !</h1><p>Votre option est appliquée. Vous allez recevoir le reçu de Stripe par e-mail.</p><a class="btn" href="/annonce/${r.annonceId}">Voir mon annonce</a></div>`;
+        return;
+      }
+    } catch (err) {
+      main.innerHTML = `<div class="etroit carte"><h1>Vérification impossible</h1><p>${esc(err.message)}</p><p class="petit gris">Si vous avez été débité, l’option sera appliquée automatiquement à votre prochaine visite de « Mes annonces ».</p><a class="btn" href="/mes-annonces">Mes annonces</a></div>`;
+      return;
+    }
+    await new Promise(r => setTimeout(r, 2500));
+  }
+  main.innerHTML = `<div class="etroit carte"><h1>Paiement en cours de confirmation</h1><p>Stripe n’a pas encore confirmé votre paiement. L’option sera appliquée dès la confirmation, à votre prochaine visite de « Mes annonces ».</p><a class="btn" href="/mes-annonces">Mes annonces</a></div>`;
 }

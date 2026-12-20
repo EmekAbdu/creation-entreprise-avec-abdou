@@ -71,7 +71,7 @@ export async function categories() {
 }
 
 // ---------- Annonces ----------
-const CHAMPS_LISTE = 'id,titre,prix_centimes,ville,code_postal,cree_le,statut,categorie_id,vendeur_id,photos(chemin,ordre),profils!annonces_vendeur_id_fkey(pseudo,pro)';
+const CHAMPS_LISTE = 'id,titre,prix_centimes,ville,code_postal,cree_le,remontee_le,a_la_une_jusqu,urgent_jusqu,statut,categorie_id,vendeur_id,photos(chemin,ordre),profils!annonces_vendeur_id_fkey(pseudo,pro)';
 
 export function urlPhoto(chemin) {
   return sb.storage.from('photos').getPublicUrl(chemin).data.publicUrl;
@@ -107,7 +107,7 @@ export async function chercher({ q, cat, ville, min, max, tri = 'recent', page =
   if (max !== null && max !== undefined && !Number.isNaN(max)) req = req.lte('prix_centimes', max);
   if (tri === 'prix_asc') req = req.order('prix_centimes', { ascending: true, nullsFirst: false });
   else if (tri === 'prix_desc') req = req.order('prix_centimes', { ascending: false, nullsFirst: false });
-  req = req.order('cree_le', { ascending: false });
+  req = req.order('remontee_le', { ascending: false });
   const debut = (page - 1) * PAR_PAGE;
   const { data, count, error } = await req.range(debut, debut + PAR_PAGE - 1);
   if (error) throw error;
@@ -116,7 +116,39 @@ export async function chercher({ q, cat, ville, min, max, tri = 'recent', page =
 
 export async function dernieres(n = 12) {
   return ok(await sb.from('annonces').select(CHAMPS_LISTE).eq('site', SITE.code).eq('statut', 'en_ligne')
-    .order('cree_le', { ascending: false }).limit(n));
+    .order('remontee_le', { ascending: false }).limit(n));
+}
+
+// Annonces « À la une » (option payante en cours), éventuellement d'une catégorie
+export async function aLaUne({ cat = null, n = 4 } = {}) {
+  let req = sb.from('annonces').select(CHAMPS_LISTE).eq('site', SITE.code).eq('statut', 'en_ligne')
+    .gt('a_la_une_jusqu', new Date().toISOString());
+  if (cat) req = req.eq('categorie_id', cat);
+  const data = ok(await req.order('remontee_le', { ascending: false }).limit(20));
+  return data.sort(() => Math.random() - 0.5).slice(0, n);
+}
+
+// ---------- Options payantes (paiement par Stripe, côté serveur) ----------
+async function appelServeur(chemin, corps) {
+  const { data } = await sb.auth.getSession();
+  const r = await fetch(chemin, {
+    method: corps ? 'POST' : 'GET',
+    headers: { 'Content-Type': 'application/json', ...(data.session ? { Authorization: `Bearer ${data.session.access_token}` } : {}) },
+    body: corps ? JSON.stringify(corps) : undefined,
+  });
+  const json = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(json.erreur || 'Erreur ' + r.status);
+  return json;
+}
+export const optionsPayantes = () => appelServeur('/api/options');
+export const payerOption = (annonceId, option, accordExecution) => appelServeur('/api/paiement', { annonceId, option, accordExecution });
+export const verifierPaiement = sessionId => appelServeur('/api/paiement-verifier', { sessionId });
+export async function paiementsEnAttente() {
+  const u = await utilisateur();
+  if (!u) return [];
+  const { data } = await sb.from('paiements').select('stripe_session_id').eq('user_id', u.id).eq('statut', 'en_attente')
+    .gt('cree_le', new Date(Date.now() - 2 * 86400000).toISOString());
+  return (data || []).map(p => p.stripe_session_id).filter(Boolean);
 }
 
 export async function annonce(id) {
