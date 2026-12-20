@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:title" content="Papier OK — Aide administrative et écrivain public à distance">
+<meta property="og:description" content="On s'occupe de vos papiers administratifs : CAF, impôts, loyer, retraite, France Travail… par WhatsApp. Devis gratuit.">
+<meta property="og:image" content="https://papierok.fr/og-image.png">
+<meta property="og:url" content="https://papierok.fr/">
+<meta property="og:type" content="website">
 <title>Papier OK — Aide administrative et écrivain public à distance | Aide papiers administratifs</title>
 <link rel="canonical" href="https://papierok.fr/">
 <meta name="description" content="Aide administrative pour les particuliers, à distance par WhatsApp : écrivain public, aide pour vos papiers administratifs, courriers CAF, impôts, loyer, retraite, France Travail, SATD. Devis gratuit.">
@@ -56,12 +64,9 @@ header{
 }
 .bar{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
 .brand{display:flex;align-items:center;gap:11px;font-family:var(--display);font-weight:800;font-size:1.15rem;letter-spacing:-.02em}
-.brand .mark{
-  width:34px;height:34px;border-radius:9px;flex:none;
-  background:var(--encre);color:var(--papier-pur);
-  display:grid;place-items:center;font-size:1.05rem;
-  box-shadow:0 0 0 4px rgba(20,48,74,.08);
-}
+.brand .mark{width:34px;height:34px;flex:none;display:grid;place-items:center}
+.brand .ok{color:var(--resolu)}
+a.brand{text-decoration:none;color:inherit}
 nav.links{display:flex;gap:28px;align-items:center}
 nav.links a{text-decoration:none;font-weight:500;color:var(--encre-doux);font-size:.95rem}
 nav.links a:hover{color:var(--encre)}
@@ -208,7 +213,7 @@ nav.links a:hover{color:var(--encre)}
 footer{background:var(--encre);color:rgba(251,250,246,.78);padding:54px 0 30px;margin-top:0}
 .foot-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:34px;padding-bottom:34px;border-bottom:1px solid rgba(251,250,246,.16)}
 footer .brand{color:var(--papier-pur)}
-footer .brand .mark{background:var(--papier-pur);color:var(--encre);box-shadow:none}
+footer .brand .ok{color:#7FD3A6}
 .foot-blurb{margin-top:14px;font-size:.94rem;max-width:36ch}
 .foot-col h4{font-family:var(--display);color:var(--papier-pur);font-size:.95rem;margin-bottom:14px;font-weight:600}
 .foot-col a,.foot-col p{display:block;text-decoration:none;font-size:.92rem;margin-bottom:9px;color:rgba(251,250,246,.78)}
@@ -230,7 +235,7 @@ footer .brand .mark{background:var(--papier-pur);color:var(--encre);box-shadow:n
 
 <header>
   <div class="wrap bar">
-    <a href="#" class="brand" aria-label="Papier OK, accueil"><span class="mark">OK</span>Papier OK</a>
+    <a href="#" class="brand" aria-label="Papier OK, accueil"><span class="mark"><svg width="34" height="34" viewBox="0 0 96 96" aria-hidden="true"><path d="M22 8h36l18 18v58a6 6 0 0 1-6 6H22a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6z" fill="#14304A"/><path d="M58 8v12a6 6 0 0 0 6 6h12z" fill="#536676"/><circle cx="62" cy="70" r="22" fill="#2C7A57" stroke="#FBFAF6" stroke-width="5"/><path d="M51 70.5l7.5 7.5L74 62.5" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="26" y="30" width="26" height="5" rx="2.5" fill="#FBFAF6" opacity=".85"/><rect x="26" y="41" width="20" height="5" rx="2.5" fill="#FBFAF6" opacity=".55"/></svg></span><span>Papier <span class="ok">OK</span></span></a>
     <nav class="links" aria-label="Navigation principale">
       <a href="#services">Domaines traités</a>
       <a href="#methode">Comment ça marche</a>
@@ -538,12 +543,13 @@ footer .brand .mark{background:var(--papier-pur);color:var(--encre);box-shadow:n
   <div class="wrap">
     <div class="foot-grid">
       <div>
-        <div class="brand"><span class="mark">OK</span>Papier OK</div>
+        <div class="brand"><span class="mark"><svg width="34" height="34" viewBox="0 0 96 96" aria-hidden="true"><path d="M22 8h36l18 18v58a6 6 0 0 1-6 6H22a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6z" fill="#FBFAF6"/><path d="M58 8v12a6 6 0 0 0 6 6h12z" fill="#C9CFD6"/><circle cx="62" cy="70" r="22" fill="#2C7A57" stroke="#14304A" stroke-width="5"/><path d="M51 70.5l7.5 7.5L74 62.5" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="26" y="30" width="26" height="5" rx="2.5" fill="#14304A" opacity=".85"/><rect x="26" y="41" width="20" height="5" rx="2.5" fill="#14304A" opacity=".55"/></svg></span><span>Papier <span class="ok">OK</span></span></div>
         <p class="foot-blurb">Aide administrative dans tous les domaines. On reprend la main sur vos démarches, vous retrouvez la tête tranquille.</p>
       </div>
       <div class="foot-col">
         <h4>Contact</h4>
         <a href="https://wa.me/33745281828" target="_blank" rel="noopener">WhatsApp : 07 45 28 18 28</a>
+        <a href="mailto:contact@papierok.fr">contact@papierok.fr</a>
         <p>Sur rendez-vous · à distance ou sur place</p>
       </div>
       <div class="foot-col">
@@ -555,7 +561,7 @@ footer .brand .mark{background:var(--papier-pur);color:var(--encre);box-shadow:n
       </div>
     </div>
     <p class="foot-scope">Papier OK propose une aide administrative (constitution de dossiers, rédaction de courriers, suivi). Ce service ne constitue pas un conseil juridique : pour une question relevant du droit, nous vous orientons vers un professionnel compétent (avocat, juriste, point-justice).</p>
-    <p class="foot-scope" id="mentions"><strong>Mentions légales</strong> — Éditeur : Abdurrahman CAKIR, entrepreneur individuel (TOUTAVENDRE), 23 square Beauregard, 77140 Nemours. SIRET 903 341 949 00019, RCS Melun. Contact : WhatsApp 07 45 28 18 28. Hébergement : Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis.</p>
+    <p class="foot-scope" id="mentions"><strong>Mentions légales</strong> — Éditeur : Abdurrahman CAKIR, entrepreneur individuel (TOUTAVENDRE), 23 square Beauregard, 77140 Nemours. SIRET 903 341 949 00019, RCS Melun. Contact : WhatsApp 07 45 28 18 28, contact@papierok.fr. Hébergement : Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis.</p>
     <div class="foot-base">
       <span>© 2026 Papier OK — Tous droits réservés.</span>
       <span>SIRET 903 341 949 00019 · Devis gratuit</span>
