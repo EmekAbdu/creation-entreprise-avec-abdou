@@ -1,0 +1,276 @@
+import { createClient } from '@supabase/supabase-js';
+import { SUPABASE_URL, SUPABASE_KEY, SITE, PAR_PAGE } from './config.js';
+
+export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+});
+
+function ok({ data, error, count }) {
+  if (error) throw error;
+  return count !== undefined && count !== null ? { data, count } : data;
+}
+
+// ---------- Compte ----------
+export async function utilisateur() {
+  const { data } = await sb.auth.getSession();
+  return data.session?.user || null;
+}
+
+export async function monProfil() {
+  const u = await utilisateur();
+  if (!u) return null;
+  const { data } = await sb.from('profils').select('*').eq('id', u.id).maybeSingle();
+  return data;
+}
+
+export async function inscrire({ email, motDePasse, pseudo, ville }) {
+  const r = await sb.auth.signUp({ email, password: motDePasse, options: { data: { pseudo, site: SITE.code } } });
+  if (r.error) throw r.error;
+  if (!r.data.session) return { confirmer: true };
+  const { error } = await sb.from('profils').insert({ id: r.data.user.id, site: SITE.code, pseudo, ville: ville || null });
+  if (error) throw error;
+  return { confirmer: false };
+}
+
+export async function connecter(email, motDePasse) {
+  const { error } = await sb.auth.signInWithPassword({ email, password: motDePasse });
+  if (error) throw error;
+  // Profil manquant (cas d'une inscription confirmée plus tard) : on le crée
+  const u = await utilisateur();
+  const p = await monProfil();
+  if (!p) {
+    const pseudo = u.user_metadata?.pseudo || u.email.split('@')[0].slice(0, 40);
+    await sb.from('profils').insert({ id: u.id, site: SITE.code, pseudo: pseudo.length >= 2 ? pseudo : 'Membre' });
+  }
+}
+
+export async function deconnecter() { await sb.auth.signOut(); }
+
+export async function motDePasseOublie(email) {
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/nouveau-mot-de-passe` });
+  if (error) throw error;
+}
+
+export async function changerMotDePasse(motDePasse) {
+  const { error } = await sb.auth.updateUser({ password: motDePasse });
+  if (error) throw error;
+}
+
+export async function majProfil(champs) {
+  const u = await utilisateur();
+  return ok(await sb.from('profils').update(champs).eq('id', u.id).select().single());
+}
+
+// ---------- Catégories ----------
+let cacheCategories = null;
+export async function categories() {
+  if (!cacheCategories) {
+    cacheCategories = ok(await sb.from('categories').select('*').eq('site', SITE.code).order('ordre'));
+  }
+  return cacheCategories;
+}
+
+// ---------- Annonces ----------
+const CHAMPS_LISTE = 'id,titre,prix_centimes,ville,code_postal,cree_le,statut,categorie_id,vendeur_id,photos(chemin,ordre),profils!annonces_vendeur_id_fkey(pseudo,pro)';
+
+export function urlPhoto(chemin) {
+  return sb.storage.from('photos').getPublicUrl(chemin).data.publicUrl;
+}
+
+export function premierePhoto(a) {
+  const p = (a.photos || []).slice().sort((x, y) => x.ordre - y.ordre)[0];
+  return p ? urlPhoto(p.chemin) : null;
+}
+
+function nettoyerRecherche(q) {
+  // Retire les caractères qui ont un sens particulier pour le filtre
+  return q.replace(/[%,()*\\]/g, ' ').trim().slice(0, 80);
+}
+
+export async function chercher({ q, cat, ville, min, max, tri = 'recent', page = 1, pro }) {
+  const champs = pro ? CHAMPS_LISTE.replace('profils!annonces_vendeur_id_fkey(', 'profils!annonces_vendeur_id_fkey!inner(') : CHAMPS_LISTE;
+  let req = sb.from('annonces').select(champs, { count: 'exact' })
+    .eq('site', SITE.code).eq('statut', 'en_ligne');
+  if (pro === 'pro') req = req.eq('profils.pro', true);
+  if (pro === 'particulier') req = req.eq('profils.pro', false);
+  if (q) {
+    const mots = nettoyerRecherche(q).split(/\s+/).filter(Boolean);
+    for (const m of mots) req = req.or(`titre.ilike.%${m}%,description.ilike.%${m}%`);
+  }
+  if (cat) req = req.eq('categorie_id', cat);
+  if (ville) {
+    const v = nettoyerRecherche(ville);
+    if (/^\d{2,5}$/.test(v)) req = req.like('code_postal', `${v}%`);
+    else if (v) req = req.ilike('ville', `%${v}%`);
+  }
+  if (min !== null && min !== undefined && !Number.isNaN(min)) req = req.gte('prix_centimes', min);
+  if (max !== null && max !== undefined && !Number.isNaN(max)) req = req.lte('prix_centimes', max);
+  if (tri === 'prix_asc') req = req.order('prix_centimes', { ascending: true, nullsFirst: false });
+  else if (tri === 'prix_desc') req = req.order('prix_centimes', { ascending: false, nullsFirst: false });
+  req = req.order('cree_le', { ascending: false });
+  const debut = (page - 1) * PAR_PAGE;
+  const { data, count, error } = await req.range(debut, debut + PAR_PAGE - 1);
+  if (error) throw error;
+  return { annonces: data || [], total: count ?? (data || []).length };
+}
+
+export async function dernieres(n = 12) {
+  return ok(await sb.from('annonces').select(CHAMPS_LISTE).eq('site', SITE.code).eq('statut', 'en_ligne')
+    .order('cree_le', { ascending: false }).limit(n));
+}
+
+export async function annonce(id) {
+  return ok(await sb.from('annonces')
+    .select('*,photos(id,chemin,ordre),categories(nom,slug),profils!annonces_vendeur_id_fkey(id,pseudo,ville,pro,siret,cree_le)')
+    .eq('id', id).maybeSingle());
+}
+
+export async function annoncesDuVendeur(vendeurId) {
+  return ok(await sb.from('annonces').select(CHAMPS_LISTE).eq('vendeur_id', vendeurId).eq('statut', 'en_ligne')
+    .order('cree_le', { ascending: false }).limit(60));
+}
+
+export async function profilPublic(id) {
+  return ok(await sb.from('profils').select('id,pseudo,ville,pro,siret,cree_le').eq('id', id).maybeSingle());
+}
+
+export async function mesAnnonces() {
+  const u = await utilisateur();
+  return ok(await sb.from('annonces').select(CHAMPS_LISTE).eq('vendeur_id', u.id).order('cree_le', { ascending: false }));
+}
+
+export async function enregistrerAnnonce(champs, id = null) {
+  const u = await utilisateur();
+  if (id) return ok(await sb.from('annonces').update(champs).eq('id', id).select().single());
+  return ok(await sb.from('annonces').insert({ ...champs, site: SITE.code, vendeur_id: u.id }).select().single());
+}
+
+export async function changerStatut(id, statut) {
+  return ok(await sb.from('annonces').update({ statut }).eq('id', id).select().single());
+}
+
+export async function supprimerAnnonce(id) {
+  const a = await annonce(id);
+  const chemins = (a?.photos || []).map(p => p.chemin);
+  if (chemins.length) await sb.storage.from('photos').remove(chemins);
+  ok(await sb.from('annonces').delete().eq('id', id));
+}
+
+export async function ajouterPhoto(annonceId, blob, ordre) {
+  const u = await utilisateur();
+  const chemin = `${u.id}/${annonceId}/${crypto.randomUUID()}.webp`;
+  const { error } = await sb.storage.from('photos').upload(chemin, blob, { contentType: blob.type || 'image/webp', upsert: false });
+  if (error) throw error;
+  return ok(await sb.from('photos').insert({ annonce_id: annonceId, chemin, ordre }).select().single());
+}
+
+export async function retirerPhoto(photo) {
+  await sb.storage.from('photos').remove([photo.chemin]);
+  ok(await sb.from('photos').delete().eq('id', photo.id));
+}
+
+export async function reordonnerPhotos(liste) {
+  for (const [i, p] of liste.entries()) {
+    if (p.ordre !== i) ok(await sb.from('photos').update({ ordre: i }).eq('id', p.id));
+  }
+}
+
+// ---------- Favoris ----------
+export async function mesFavorisIds() {
+  const u = await utilisateur();
+  if (!u) return new Set();
+  const data = ok(await sb.from('favoris').select('annonce_id').eq('user_id', u.id));
+  return new Set(data.map(f => f.annonce_id));
+}
+
+export async function basculerFavori(annonceId, actif) {
+  const u = await utilisateur();
+  if (actif) ok(await sb.from('favoris').delete().eq('user_id', u.id).eq('annonce_id', annonceId));
+  else ok(await sb.from('favoris').insert({ user_id: u.id, annonce_id: annonceId }));
+  return !actif;
+}
+
+export async function mesFavoris() {
+  const u = await utilisateur();
+  const data = ok(await sb.from('favoris').select(`cree_le,annonces(${CHAMPS_LISTE})`).eq('user_id', u.id).order('cree_le', { ascending: false }));
+  return data.map(f => f.annonces).filter(a => a && (a.statut === 'en_ligne' || a.statut === 'vendue'));
+}
+
+// ---------- Messagerie ----------
+export async function ouvrirConversation(annonceId) {
+  const u = await utilisateur();
+  const existe = ok(await sb.from('conversations').select('id').eq('annonce_id', annonceId).eq('acheteur_id', u.id).maybeSingle());
+  if (existe) return existe.id;
+  return ok(await sb.from('conversations').insert({ annonce_id: annonceId, acheteur_id: u.id }).select('id').single()).id;
+}
+
+export async function mesConversations() {
+  const data = ok(await sb.from('conversations')
+    .select('id,cree_le,acheteur_id,annonces(id,titre,prix_centimes,vendeur_id,statut,photos(chemin,ordre),profils!annonces_vendeur_id_fkey(pseudo)),profils!conversations_acheteur_id_fkey(pseudo),messages(texte,cree_le,auteur_id,lu)')
+    .order('cree_le', { ascending: false }));
+  return data.map(c => {
+    const msgs = (c.messages || []).slice().sort((a, b) => a.cree_le.localeCompare(b.cree_le));
+    return { ...c, dernier: msgs[msgs.length - 1] || null, messages: msgs };
+  }).filter(c => c.annonces)
+    .sort((a, b) => (b.dernier?.cree_le || b.cree_le).localeCompare(a.dernier?.cree_le || a.cree_le));
+}
+
+export async function conversation(id) {
+  return ok(await sb.from('conversations')
+    .select('id,acheteur_id,annonces(id,titre,prix_centimes,vendeur_id,statut,photos(chemin,ordre),profils!annonces_vendeur_id_fkey(id,pseudo)),profils!conversations_acheteur_id_fkey(id,pseudo)')
+    .eq('id', id).maybeSingle());
+}
+
+export async function messagesDe(conversationId) {
+  return ok(await sb.from('messages').select('*').eq('conversation_id', conversationId).order('cree_le'));
+}
+
+export async function envoyerMessage(conversationId, texte) {
+  const u = await utilisateur();
+  return ok(await sb.from('messages').insert({ conversation_id: conversationId, auteur_id: u.id, texte }).select().single());
+}
+
+export async function marquerLus(conversationId) {
+  const u = await utilisateur();
+  await sb.from('messages').update({ lu: true }).eq('conversation_id', conversationId).neq('auteur_id', u.id).eq('lu', false);
+}
+
+export async function nombreNonLus() {
+  const u = await utilisateur();
+  if (!u) return 0;
+  const { count } = await sb.from('messages').select('id', { count: 'exact', head: true }).eq('lu', false).neq('auteur_id', u.id);
+  return count || 0;
+}
+
+// ---------- Signalements, contact, modération ----------
+export async function signaler(annonceId, motif) {
+  const u = await utilisateur();
+  ok(await sb.from('signalements').insert({ annonce_id: annonceId, auteur_id: u.id, motif }));
+}
+
+export async function envoyerContact({ nom, email, message }) {
+  ok(await sb.from('contacts').insert({ site: SITE.code, nom, email, message }));
+}
+
+export async function estAdmin() {
+  const u = await utilisateur();
+  if (!u) return false;
+  const { data } = await sb.rpc('is_admin');
+  return data === true;
+}
+
+export async function signalementsATraiter() {
+  return ok(await sb.from('signalements').select('*,annonces(id,titre,statut,vendeur_id)').eq('traite', false).order('cree_le', { ascending: false }));
+}
+
+export async function traiterSignalement(id) {
+  ok(await sb.from('signalements').update({ traite: true }).eq('id', id));
+}
+
+export async function contactsATraiter() {
+  return ok(await sb.from('contacts').select('*').eq('site', SITE.code).eq('traite', false).order('cree_le', { ascending: false }));
+}
+
+export async function traiterContact(id) {
+  ok(await sb.from('contacts').update({ traite: true }).eq('id', id));
+}

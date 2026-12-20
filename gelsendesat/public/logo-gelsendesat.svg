@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 40" role="img" aria-label="GelSendeSat">
+  <rect x="0" y="2" width="36" height="36" rx="9" fill="#0F766E"/>
+  <path d="M10 13h11l6 7-6 7H10z" fill="#fff"/>
+  <circle cx="14.5" cy="20" r="2.4" fill="#0F766E"/>
+  <text x="44" y="29" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="24" font-weight="800" letter-spacing="-0.5" fill="#1f2328">Gel<tspan fill="#0F766E">Sende</tspan>Sat</text>
+</svg>

@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /moderation
+Disallow: /messages
+Disallow: /mes-annonces
+Disallow: /favoris
+Disallow: /profil
+Sitemap: https://gelsendesat.vercel.app/sitemap.xml

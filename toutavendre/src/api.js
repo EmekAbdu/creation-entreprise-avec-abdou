@@ -24,7 +24,7 @@ export async function monProfil() {
 }
 
 export async function inscrire({ email, motDePasse, pseudo, ville }) {
-  const r = await sb.auth.signUp({ email, password: motDePasse, options: { data: { pseudo } } });
+  const r = await sb.auth.signUp({ email, password: motDePasse, options: { data: { pseudo, site: SITE.code } } });
   if (r.error) throw r.error;
   if (!r.data.session) return { confirmer: true };
   const { error } = await sb.from('profils').insert({ id: r.data.user.id, site: SITE.code, pseudo, ville: ville || null });
