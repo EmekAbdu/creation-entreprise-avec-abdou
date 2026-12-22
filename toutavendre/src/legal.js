@@ -2,7 +2,7 @@ import { SITE } from './config.js';
 import { esc } from './outils.js';
 
 const E = SITE.editeur;
-const MAJ = '21 décembre 2026';
+const MAJ = '23 décembre 2026';
 
 function page(main, titreDoc, html) {
   document.title = `${titreDoc} — toutavendre`;
@@ -43,6 +43,8 @@ export function cgu(main) {
   <ul>
     <li>L'annonce doit décrire un bien ou un service réel, que vous avez le droit de vendre, avec un prix réel.</li>
     <li>Les photos doivent être les vôtres ou libres de droits, et montrer l'objet proposé.</li>
+    <li>Le nombre de photos gratuites par annonce est de 5 pour un particulier et de 8 pour un professionnel.</li>
+    <li>Une annonce avec photos est visible par les autres seulement quand toutes ses photos ont été vérifiées (article 8).</li>
     <li>L'annonce doit respecter les <a href="/regles-de-diffusion">règles de diffusion</a> et la loi.</li>
     <li>Vous restez propriétaire de vos textes et photos. Vous autorisez toutavendre à les afficher sur le site et à les partager pour faire connaître votre annonce, tant qu'elle est en ligne.</li>
     <li>Une annonce reste en ligne jusqu'à ce que vous la marquiez vendue, la retiriez ou la supprimiez.</li>
@@ -58,10 +60,11 @@ export function cgu(main) {
   <p>Les prix sont indiqués en euros, taxes comprises le cas échéant. Le paiement se fait par carte bancaire via Stripe ; toutavendre n'a jamais accès à vos données bancaires. L'option est appliquée dès la confirmation du paiement. En la commandant, vous demandez son exécution immédiate et reconnaissez perdre votre droit de rétractation une fois l'option appliquée (article L221-28 du Code de la consommation). Une option ne garantit pas la vente. Si l'annonce est supprimée par son auteur ou retirée pour non-respect des règles, l'option n'est pas remboursée. En cas de problème de paiement, contactez-nous par le <a href="/contact">formulaire de contact</a>.</p>
   <h2>7. Messagerie</h2>
   <p>La messagerie sert uniquement à échanger au sujet d'une annonce. Sont interdits : la publicité, les messages en masse, les insultes, les demandes de paiement hors de toute vente réelle et les tentatives d'arnaque.</p>
-  <h2>8. Signalement et modération</h2>
+  <h2>8. Vérification des photos, signalement et modération</h2>
+  <p>Les photos sont vérifiées avant la publication de l'annonce. Un outil automatique recherche les contenus interdits (nudité, violence, armes, produits interdits, symboles haineux, documents personnels). Si le contrôle est bon, l'annonce est publiée aussitôt. En cas de doute, une personne de notre équipe regarde la photo et décide. Une photo dont le caractère sexuel ou violent ne fait presque aucun doute est refusée automatiquement. La raison d'un refus est indiquée dans « Mes annonces » : vous pouvez remplacer la photo, ou demander qu'une personne réexamine la décision par le <a href="/contact">formulaire de contact</a>.</p>
   <p>Chaque annonce comporte un lien « Signaler cette annonce ». Nous examinons les signalements et pouvons retirer ou bloquer une annonce, ou suspendre un compte, en cas de non-respect de ces conditions, des règles de diffusion ou de la loi. Une annonce bloquée est indiquée comme telle dans « Mes annonces ». Vous pouvez nous demander les raisons d'une décision, ou la contester, par le <a href="/contact">formulaire de contact</a>.</p>
   <h2>9. Responsabilité</h2>
-  <p>Pour les contenus publiés par les membres, toutavendre est hébergeur : il n'en vérifie pas le contenu avant publication, mais retire promptement les contenus manifestement illicites qui lui sont signalés. toutavendre ne peut pas être tenu responsable des ventes conclues entre membres, ni de la qualité, de la conformité ou de la livraison des biens. Nous faisons le nécessaire pour que le site fonctionne, sans pouvoir garantir l'absence d'interruption.</p>
+  <p>Pour les contenus publiés par les membres, toutavendre est hébergeur. La vérification des photos avant publication sert à écarter les contenus interdits : elle ne garantit ni l'exactitude des annonces, ni la qualité ou l'origine des objets. toutavendre retire promptement les contenus manifestement illicites qui lui sont signalés. toutavendre ne peut pas être tenu responsable des ventes conclues entre membres, ni de la qualité, de la conformité ou de la livraison des biens. Nous faisons le nécessaire pour que le site fonctionne, sans pouvoir garantir l'absence d'interruption.</p>
   <h2>10. Données personnelles</h2>
   <p>Voir la page <a href="/confidentialite">Données personnelles</a>.</p>
   <h2>11. Fermeture du compte</h2>
@@ -76,6 +79,7 @@ export function regles(main) {
   page(main, 'Règles de diffusion', `
   <h1>Règles de diffusion des annonces</h1>
   <p>Ces règles protègent les acheteurs et les vendeurs. Une annonce qui ne les respecte pas peut être retirée sans préavis.</p>
+  <p>Les photos sont vérifiées avant la publication. Tant qu'une photo n'est pas validée, l'annonce n'est pas visible par les autres.</p>
   <h2>Une annonce = un objet réel</h2>
   <ul>
     <li>Un seul objet ou un seul lot par annonce, dans la bonne catégorie.</li>
@@ -115,6 +119,7 @@ export function confidentialite(main) {
   <ul>
     <li><strong>Compte</strong> : adresse e-mail, mot de passe (enregistré sous forme chiffrée), nom affiché, ville, statut particulier ou professionnel et SIRET. Pour créer et gérer votre compte (exécution du contrat).</li>
     <li><strong>Annonces et photos</strong> : pour les publier (exécution du contrat). Elles sont visibles par tous tant qu'elles sont en ligne.</li>
+    <li><strong>Vérification des photos</strong> : chaque photo est analysée automatiquement avant la publication pour écarter les contenus interdits, puis regardée par une personne en cas de doute (intérêt légitime : protéger les visiteurs du site). Nous gardons le résultat du contrôle, pas une copie de la photo. L'analyse ne sert pas à reconnaître les personnes.</li>
     <li><strong>Messages</strong> : pour permettre les échanges entre membres (exécution du contrat). Seuls les deux membres de la conversation peuvent les lire sur le site. Ils peuvent être communiqués aux autorités si la loi l'exige.</li>
     <li><strong>Téléphone</strong> : seulement si vous le donnez dans une annonce, pour être montré aux membres connectés.</li>
     <li><strong>Signalements et messages de contact</strong> : pour la modération et pour vous répondre (intérêt légitime et obligations légales).</li>
@@ -125,7 +130,7 @@ export function confidentialite(main) {
   <h2>Combien de temps ?</h2>
   <p>Les données du compte sont conservées tant que le compte existe. Une annonce supprimée est effacée avec ses photos. Les données permettant d'identifier l'auteur d'un contenu sont conservées un an après sa publication, comme la loi l'impose aux hébergeurs.</p>
   <h2>Qui les reçoit ?</h2>
-  <p>Seuls nos prestataires techniques, pour faire fonctionner le site : Supabase (base de données et photos, serveurs en Allemagne), Vercel (affichage du site, société américaine ; les transferts hors de l'Union européenne sont encadrés par les garanties prévues par le RGPD) et Stripe (paiement des options payantes : Stripe reçoit directement vos données de carte, toutavendre n'y a pas accès). Lorsque vous saisissez une ville dans une annonce, le texte tapé est envoyé au service public geo.api.gouv.fr pour proposer les communes.</p>
+  <p>Seuls nos prestataires techniques, pour faire fonctionner le site : Supabase (base de données et photos, serveurs en Allemagne), Vercel (affichage du site, société américaine ; les transferts hors de l'Union européenne sont encadrés par les garanties prévues par le RGPD), OpenAI (analyse automatique des photos, par l'intermédiaire de Vercel, société américaine ; seule la photo est transmise, sans votre nom ni votre annonce, et nous demandons qu'elle ne soit pas conservée après l'analyse), Hostinger (e-mails du site) et Stripe (paiement des options payantes : Stripe reçoit directement vos données de carte, toutavendre n'y a pas accès). Lorsque vous saisissez une ville dans une annonce, le texte tapé est envoyé au service public geo.api.gouv.fr pour proposer les communes.</p>
   <h2>Cookies</h2>
   <p>Le site n'utilise ni cookie publicitaire ni outil de mesure d'audience. Il enregistre seulement dans votre navigateur les informations nécessaires pour vous garder connecté. Ces informations sont indispensables au service et ne demandent pas de consentement.</p>
   <h2>Vos droits</h2>

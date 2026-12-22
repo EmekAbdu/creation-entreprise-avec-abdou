@@ -32,6 +32,24 @@ export async function base(chemin, options = {}) {
   return texte ? JSON.parse(texte) : null;
 }
 
+// Fichiers (stockage Supabase), avec la clé du serveur
+const cheminFichier = (espace, chemin) => `${SUPABASE_URL}/storage/v1/object/${espace}/${chemin.split('/').map(encodeURIComponent).join('/')}`;
+const enTetes = () => ({ apikey: cleServeur(), Authorization: `Bearer ${cleServeur()}` });
+
+export async function lireFichier(espace, chemin) {
+  const r = await fetch(cheminFichier(espace, chemin), { headers: enTetes() });
+  if (!r.ok) throw new Error(`Lecture photo ${r.status}`);
+  return Buffer.from(await r.arrayBuffer());
+}
+export async function ecrireFichier(espace, chemin, octets, type) {
+  const r = await fetch(cheminFichier(espace, chemin), { method: 'POST', headers: { ...enTetes(), 'Content-Type': type, 'x-upsert': 'true', 'cache-control': 'max-age=31536000' }, body: octets });
+  if (!r.ok) throw new Error(`Écriture photo ${r.status}: ${(await r.text()).slice(0, 150)}`);
+}
+export async function supprimerFichier(espace, chemin) {
+  const r = await fetch(cheminFichier(espace, chemin), { method: 'DELETE', headers: enTetes() });
+  if (!r.ok) console.error('Suppression photo', r.status);
+}
+
 export async function stripe(chemin, params = null) {
   const r = await fetch(`https://api.stripe.com/v1/${chemin}`, {
     method: params ? 'POST' : 'GET',

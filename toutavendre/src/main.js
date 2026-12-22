@@ -1,5 +1,5 @@
 import './style.css';
-import { sb, utilisateur, categories, nombreNonLus } from './api.js';
+import { sb, utilisateur, categories, nombreNonLus, estAdmin, nombreAVerifier } from './api.js';
 import { esc, $ } from './outils.js';
 import { ICONES } from './icones.js';
 import { SITE } from './config.js';
@@ -17,6 +17,7 @@ const ROUTES = [
   [/^\/mot-de-passe-oublie$/, P.motDePasseOublie],
   [/^\/nouveau-mot-de-passe$/, P.nouveauMotDePasse],
   [/^\/mes-annonces$/, P.mesAnnonces, true],
+  [/^\/importer$/, P.importer, true],
   [/^\/favoris$/, P.favoris, true],
   [/^\/messages$/, P.messagerie, true],
   [/^\/messages\/([0-9a-f-]{36})$/, P.messagerie, true],
@@ -88,7 +89,12 @@ async function majEntete() {
     const lm = $('#lien-messages');
     lm.querySelector('.pastille')?.remove();
     if (n > 0) lm.insertAdjacentHTML('beforeend', `<span class="pastille" aria-label="${n} message(s) non lu(s)">${n > 99 ? '99+' : n}</span>`);
+    // Pour l'administrateur : nombre de photos qui attendent sa décision
+    const v = await estAdmin().then(oui => (oui ? nombreAVerifier() : 0)).catch(() => 0);
+    lien.querySelector('.pastille')?.remove();
+    if (v > 0) { lien.href = '/moderation'; lien.insertAdjacentHTML('beforeend', `<span class="pastille" aria-label="${v} photo(s) à vérifier">${v}</span>`); }
   } else {
+    lien.querySelector('.pastille')?.remove();
     lien.href = '/connexion';
     lien.querySelector('.libelle').textContent = 'Se connecter';
     $('#lien-messages .pastille')?.remove();
