@@ -20,7 +20,7 @@ export const SITE = {
 };
 
 export const PAR_PAGE = 30;
-// Limites aussi appliquées par la base de données (migration 5)
-export const MAX_PHOTOS = 5;
-export const MAX_PHOTOS_PRO = 8;
+// Limites aussi appliquées par la base de données (migration 6)
+export const PHOTOS_GRATUITES = 5; // particulier, dans les catégories où le pack est payant
+export const MAX_PHOTOS = 15;
 export const MAX_IMPORT = 200;

@@ -21,7 +21,7 @@ export function mentions(main) {
   <h2>Hébergement</h2>
   <p>Site : Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis.<br>
   Base de données et photos : Supabase Inc., serveurs situés à Francfort (Allemagne).<br>
-  Paiements des options : Stripe Payments Europe, Ltd. (Irlande).</p>
+  Paiements : Stripe Payments Europe, Ltd. (Irlande).</p>
   <h2>Contenus publiés par les utilisateurs</h2>
   <p>Les annonces, photos et messages sont publiés sous la seule responsabilité de leurs auteurs. Pour ces contenus, toutavendre agit en qualité d'hébergeur : nous retirons promptement tout contenu manifestement illicite qui nous est signalé. Pour signaler une annonce, utilisez le lien « Signaler cette annonce » présent sur chaque annonce, ou le <a href="/contact">formulaire de contact</a>.</p>
   <h2>Propriété intellectuelle</h2>
@@ -33,7 +33,7 @@ export function cgu(main) {
   <h1>Conditions générales d'utilisation</h1>
   <p>Ces conditions s'appliquent à toute personne qui utilise le site ${esc(SITE.domaine)} (ci-après « le site »), édité par ${esc(E.nom)}. En créant un compte ou en publiant une annonce, vous les acceptez.</p>
   <h2>1. Ce que propose le site</h2>
-  <p>Le site permet de publier et de consulter des petites annonces, et d'échanger avec les autres membres par une messagerie. La consultation des annonces, la création d'un compte et le dépôt d'annonce sont gratuits. Des options payantes, facultatives, permettent de donner plus de visibilité à une annonce (article 6).</p>
+  <p>Le site permet de publier et de consulter des petites annonces, et d'échanger avec les autres membres par une messagerie. La consultation des annonces, la création d'un compte et le dépôt d'annonce par un particulier sont gratuits. Sont payants : la publication des annonces des professionnels, les photos supplémentaires dans certaines catégories et les options de visibilité (article 6).</p>
   <p>toutavendre n'est ni vendeur ni acheteur : les ventes se concluent directement entre les membres, qui fixent librement le prix et les conditions. Le site n'encaisse aucun paiement et ne garantit pas les objets ou services proposés.</p>
   <h2>2. Votre compte</h2>
   <p>Il faut avoir au moins 18 ans pour créer un compte. Vous devez donner une adresse e-mail valide et garder votre mot de passe secret. Vous êtes responsable de ce qui est fait avec votre compte.</p>
@@ -43,21 +43,26 @@ export function cgu(main) {
   <ul>
     <li>L'annonce doit décrire un bien ou un service réel, que vous avez le droit de vendre, avec un prix réel.</li>
     <li>Les photos doivent être les vôtres ou libres de droits, et montrer l'objet proposé.</li>
-    <li>Le nombre de photos gratuites par annonce est de 5 pour un particulier et de 8 pour un professionnel.</li>
+    <li>Une annonce de particulier comprend 5 photos gratuites. Selon la catégorie, 10 photos de plus sont gratuites ou payantes (voir les <a href="/tarifs">tarifs</a>). Les photos ajoutées mais non payées ne sont pas publiées et sont effacées après 30 jours.</li>
+    <li>Une annonce de professionnel comprend 15 photos.</li>
     <li>Une annonce avec photos est visible par les autres seulement quand toutes ses photos ont été vérifiées (article 8).</li>
     <li>L'annonce doit respecter les <a href="/regles-de-diffusion">règles de diffusion</a> et la loi.</li>
     <li>Vous restez propriétaire de vos textes et photos. Vous autorisez toutavendre à les afficher sur le site et à les partager pour faire connaître votre annonce, tant qu'elle est en ligne.</li>
-    <li>Une annonce reste en ligne jusqu'à ce que vous la marquiez vendue, la retiriez ou la supprimiez.</li>
+    <li>L'annonce d'un particulier reste en ligne jusqu'à ce qu'il la marque vendue, la retire ou la supprime. L'annonce d'un professionnel reste en ligne 60 jours, ou tant que son forfait est en cours. Elle peut ensuite être renouvelée.</li>
+    <li>Une annonce payée ne peut pas être déplacée vers une catégorie plus chère.</li>
   </ul>
   <h2>5. Classement des annonces</h2>
   <p>Les résultats sont classés de l'annonce la plus récente à la plus ancienne, selon la date de publication ou de la dernière remontée payante, sauf si vous choisissez un tri par prix. Les annonces « À la une » sont affichées dans des emplacements réservés grâce à une option payante et portent la mention « À la une ».</p>
-  <h2>6. Options payantes</h2>
+  <h2>6. Services payants</h2>
+  <p>Les prix sont ceux de la page <a href="/tarifs">Tarifs</a> au jour de la commande. Ils sont en euros ; la TVA n'est pas applicable (article 293 B du Code général des impôts). Le prix exact est toujours affiché avant le paiement.</p>
   <ul>
-    <li>Remontée en tête de liste : 3,49 €, appliquée une fois, immédiatement.</li>
-    <li>Logo « Urgent » : 1,99 € pour 30 jours.</li>
-    <li>À la une : 4,49 € pour 7 jours ou 10,90 € pour 30 jours, avec une remontée en tête de liste.</li>
+    <li><strong>Photos supplémentaires</strong> (particuliers) : un seul paiement par annonce, pour 10 photos de plus. Le pack est lié à la catégorie de l'annonce.</li>
+    <li><strong>Annonce professionnelle</strong> : 60 jours de publication, sans renouvellement automatique.</li>
+    <li><strong>Forfait Pro</strong> (professionnels) : jusqu'à 200 annonces en ligne en même temps. Il est payé d'avance chaque mois et se renouvelle chaque mois jusqu'à ce que vous l'arrêtiez. Vous pouvez l'arrêter à tout moment dans « Mon compte » : il reste valable jusqu'à la fin du mois payé, et les annonces publiées avec le forfait ne sont ensuite plus visibles. Si un paiement est refusé, les annonces cessent d'être visibles quelques jours après la fin du dernier mois payé. Un changement de prix vous est annoncé par e-mail au moins 30 jours avant ; vous pouvez alors arrêter le forfait.</li>
+    <li><strong>Options de visibilité</strong> : remontée en tête de liste (appliquée une fois, immédiatement), logo « Urgent » pendant 30 jours, « À la une » pendant 7 ou 30 jours avec une remontée en tête de liste.</li>
   </ul>
-  <p>Les prix sont indiqués en euros, taxes comprises le cas échéant. Le paiement se fait par carte bancaire via Stripe ; toutavendre n'a jamais accès à vos données bancaires. L'option est appliquée dès la confirmation du paiement. En la commandant, vous demandez son exécution immédiate et reconnaissez perdre votre droit de rétractation une fois l'option appliquée (article L221-28 du Code de la consommation). Une option ne garantit pas la vente. Si l'annonce est supprimée par son auteur ou retirée pour non-respect des règles, l'option n'est pas remboursée. En cas de problème de paiement, contactez-nous par le <a href="/contact">formulaire de contact</a>.</p>
+  <p><strong>Offre de lancement.</strong> Pendant le lancement du site, la publication des annonces professionnelles est offerte pour 60 jours. L'offre prend fin quand le nombre d'annonces en ligne prévu est atteint, ou plus tôt sur décision de l'éditeur ; la page Tarifs indique si elle est en cours. Les annonces déjà publiées gratuitement vont au bout de leurs 60 jours. Leur première prolongation payante à l'unité bénéficie de la remise affichée sur la page de publication. Rien n'est débité automatiquement à la fin de la période offerte.</p>
+  <p>Le paiement se fait par carte bancaire via Stripe ; toutavendre n'a jamais accès à vos données bancaires. Le service commence dès la confirmation du paiement et une facture est disponible dans « Mon compte ». En commandant, vous demandez son exécution immédiate. Pour un service rendu en une fois, vous reconnaissez perdre votre droit de rétractation une fois le service rendu (article L221-28 du Code de la consommation). Aucun service payant ne garantit la vente. Si l'annonce est supprimée par son auteur ou retirée pour non-respect des règles, le service n'est pas remboursé. Si toutes les photos d'un pack sont refusées par erreur, ou en cas de problème de paiement, contactez-nous par le <a href="/contact">formulaire de contact</a>.</p>
   <h2>7. Messagerie</h2>
   <p>La messagerie sert uniquement à échanger au sujet d'une annonce. Sont interdits : la publicité, les messages en masse, les insultes, les demandes de paiement hors de toute vente réelle et les tentatives d'arnaque.</p>
   <h2>8. Vérification des photos, signalement et modération</h2>
@@ -122,15 +127,16 @@ export function confidentialite(main) {
     <li><strong>Vérification des photos</strong> : chaque photo est analysée automatiquement avant la publication pour écarter les contenus interdits, puis regardée par une personne en cas de doute (intérêt légitime : protéger les visiteurs du site). Nous gardons le résultat du contrôle, pas une copie de la photo. L'analyse ne sert pas à reconnaître les personnes.</li>
     <li><strong>Messages</strong> : pour permettre les échanges entre membres (exécution du contrat). Seuls les deux membres de la conversation peuvent les lire sur le site. Ils peuvent être communiqués aux autorités si la loi l'exige.</li>
     <li><strong>Téléphone</strong> : seulement si vous le donnez dans une annonce, pour être montré aux membres connectés.</li>
-    <li><strong>Signalements et messages de contact</strong> : pour la modération et pour vous répondre (intérêt légitime et obligations légales).</li>
-    <li><strong>Paiements des options</strong> : option achetée, montant, date et identifiant du paiement Stripe, pour appliquer l'option et pour la comptabilité (obligation légale, conservation 10 ans).</li>
+    <li><strong>Signalements, messages de contact et demandes des professionnels</strong> : pour la modération et pour vous répondre (intérêt légitime et obligations légales). Une demande de contact sans suite est effacée au plus tard un an après.</li>
+    <li><strong>E-mails de service</strong> : pour prévenir un professionnel que ses annonces arrivent à échéance (exécution du contrat).</li>
+    <li><strong>Paiements</strong> : service acheté, montant, date, identifiant du paiement Stripe, nom et adresse de facturation, SIRET pour un professionnel, pour rendre le service et pour la comptabilité (obligation légale, conservation 10 ans, même après la fermeture du compte).</li>
     <li><strong>Données techniques de connexion</strong> : pour la sécurité du site et pour répondre aux obligations légales des hébergeurs.</li>
   </ul>
   <p>Votre adresse e-mail n'est jamais affichée sur le site. Nous ne vendons pas vos données et nous n'utilisons pas de publicité ciblée.</p>
   <h2>Combien de temps ?</h2>
   <p>Les données du compte sont conservées tant que le compte existe. Une annonce supprimée est effacée avec ses photos. Les données permettant d'identifier l'auteur d'un contenu sont conservées un an après sa publication, comme la loi l'impose aux hébergeurs.</p>
   <h2>Qui les reçoit ?</h2>
-  <p>Seuls nos prestataires techniques, pour faire fonctionner le site : Supabase (base de données et photos, serveurs en Allemagne), Vercel (affichage du site, société américaine ; les transferts hors de l'Union européenne sont encadrés par les garanties prévues par le RGPD), OpenAI (analyse automatique des photos, par l'intermédiaire de Vercel, société américaine ; seule la photo est transmise, sans votre nom ni votre annonce, et nous demandons qu'elle ne soit pas conservée après l'analyse), Hostinger (e-mails du site) et Stripe (paiement des options payantes : Stripe reçoit directement vos données de carte, toutavendre n'y a pas accès). Lorsque vous saisissez une ville dans une annonce, le texte tapé est envoyé au service public geo.api.gouv.fr pour proposer les communes.</p>
+  <p>Seuls nos prestataires techniques, pour faire fonctionner le site : Supabase (base de données et photos, serveurs en Allemagne), Vercel (affichage du site, société américaine ; les transferts hors de l'Union européenne sont encadrés par les garanties prévues par le RGPD), OpenAI (analyse automatique des photos, par l'intermédiaire de Vercel, société américaine ; seule la photo est transmise, sans votre nom ni votre annonce, et nous demandons qu'elle ne soit pas conservée après l'analyse), Hostinger (e-mails du site) et Stripe (paiement des services payants : Stripe reçoit directement vos données de carte, toutavendre n'y a pas accès). Lorsque vous saisissez une ville dans une annonce, le texte tapé est envoyé au service public geo.api.gouv.fr pour proposer les communes.</p>
   <h2>Cookies</h2>
   <p>Le site n'utilise ni cookie publicitaire ni outil de mesure d'audience. Il enregistre seulement dans votre navigateur les informations nécessaires pour vous garder connecté. Ces informations sont indispensables au service et ne demandent pas de consentement.</p>
   <h2>Vos droits</h2>

@@ -5,11 +5,13 @@ export const SITE_URL = 'https://toutavendre.fr';
 
 // Options payantes : prix en centimes, toujours sous le minimum relevé chez leboncoin (décembre 2026)
 export const OPTIONS = {
-  remontee: { centimes: 349, nom: 'Remontée en tête de liste', jours: 0 },
-  urgent: { centimes: 199, nom: 'Logo « Urgent » pendant 30 jours', jours: 30 },
-  une_7j: { centimes: 449, nom: 'À la une pendant 7 jours', jours: 7 },
-  une_30j: { centimes: 1090, nom: 'À la une pendant 30 jours', jours: 30 },
+  remontee: { centimes: 79, nom: 'Remontée en tête de liste' },
+  urgent: { centimes: 199, nom: 'Logo « Urgent » pendant 30 jours' },
+  une_7j: { centimes: 449, nom: 'À la une pendant 7 jours' },
+  une_30j: { centimes: 1090, nom: 'À la une pendant 30 jours' },
 };
+// Les prix des photos supplémentaires et des annonces professionnelles sont dans la base (table categories)
+export const FORFAIT = { centimes: 2990, nom: 'Forfait Pro mensuel' };
 
 export function cleServeur() { return process.env.SUPABASE_SECRET_KEY || ''; }
 export function cleStripe() { return process.env.STRIPE_SECRET_KEY || ''; }

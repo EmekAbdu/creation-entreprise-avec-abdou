@@ -17,6 +17,7 @@ export default async function handler(req, res) {
     if (p.verif === 'validee') return repondre(res, 200, { etat: 'validee' });
 
     // Une photo encore « en attente » peut être remplacée par son auteur : elle passe d'abord par la vérification
+    if (p.verif === 'a_payer') return repondre(res, 409, { erreur: 'Cette photo attend le paiement de son auteur.' });
     if (accepter && p.verif === 'attente') return repondre(res, 409, { erreur: 'Lancez d’abord la vérification de cette photo.' });
 
     let maj = { verif: 'refusee', motif: p.motif || 'Photo contraire aux règles de diffusion', verif_le: new Date().toISOString() };

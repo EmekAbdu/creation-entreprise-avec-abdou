@@ -19,7 +19,9 @@ export default async function handler(req, res) {
     const admin = a && a.vendeur_id !== user.id ? (await base(`admins?user_id=eq.${user.id}&select=user_id`)).length > 0 : false;
     if (!a || a.site !== 'toutavendre' || (a.vendeur_id !== user.id && !admin)) return repondre(res, 403, { erreur: 'Cette annonce ne vous appartient pas.' });
 
-    const photos = await base(`photos?annonce_id=eq.${a.id}&verif=eq.attente&select=id,chemin&order=ordre&limit=8`);
+    // Photos qui attendaient un paiement ou une place : on prend celles qui sont maintenant permises
+    await base('rpc/liberer_photos', { method: 'POST', body: JSON.stringify({ p_annonce: a.id }) });
+    const photos = await base(`photos?annonce_id=eq.${a.id}&verif=eq.attente&select=id,chemin&order=ordre&limit=15`);
     const hier = new Date(Date.now() - 86400000).toISOString();
     const recentes = await base(`photo_verifs?user_id=eq.${a.vendeur_id}&cree_le=gt.${hier}&par=eq.auto&select=id&limit=${MAX_PAR_JOUR}`);
     // Sur Vercel, ce jeton est fourni à chaque appel : aucune clé d'IA à conserver

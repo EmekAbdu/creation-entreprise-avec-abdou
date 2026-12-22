@@ -1,7 +1,7 @@
 import * as api from './api.js';
 import { esc, prix, versCentimes, depuis, moisAnnee, siretValide, $, $$, message, reduirePhoto, erreurLisible } from './outils.js';
 import { ICONES } from './icones.js';
-import { SITE, PAR_PAGE, MAX_PHOTOS, MAX_PHOTOS_PRO, MAX_IMPORT } from './config.js';
+import { SITE, PAR_PAGE, MAX_PHOTOS, PHOTOS_GRATUITES, MAX_IMPORT } from './config.js';
 
 const titre = t => { document.title = t ? `${t} — toutavendre` : 'toutavendre — petites annonces gratuites entre particuliers et professionnels'; };
 
@@ -55,8 +55,10 @@ const VERIF = {
 };
 function etiquetteStatut(a, LIB) {
   if (a.statut === 'en_ligne' && VERIF[a.verif]) return `<span class="statut statut-verif-${a.verif}">${VERIF[a.verif][0]}</span>`;
+  if (a.statut === 'en_ligne' && !api.estActive(a)) return `<span class="statut statut-verif-doute">${api.jamaisPubliee(a) ? 'Pas encore publiée' : 'Expirée'}</span>`;
   return `<span class="statut statut-${a.statut}">${LIB[a.statut]}</span>`;
 }
+export const jour = d => new Date(d).toLocaleDateString('fr-FR');
 function messageVerif(etat) {
   if (etat === 'validee') message('Votre annonce est en ligne.');
   else message(VERIF[etat]?.[1] || VERIF.attente[1], etat === 'refusee' ? 'erreur' : 'ok');
@@ -67,7 +69,7 @@ function retourVers(query, defaut = '/') {
   return r.startsWith('/') && !r.startsWith('//') ? r : defaut;
 }
 
-function boutonOccupe(btn, occupe, texte) {
+export function boutonOccupe(btn, occupe, texte) {
   if (occupe) { btn.dataset.texte = btn.textContent; btn.disabled = true; btn.textContent = texte || 'Patientez…'; }
   else { btn.disabled = false; btn.textContent = btn.dataset.texte || btn.textContent; }
 }
@@ -195,7 +197,9 @@ export async function ficheAnnonce(main, { params, aller }) {
   titre(a.titre);
   const v = a.profils;
   const proprio = moi && moi.id === a.vendeur_id;
-  const photos = (await api.avecAdresses(a.photos)).map(p => p.url).filter(Boolean);
+  const enPlus = (a.photos || []).filter(p => p.verif === 'a_payer').length;
+  const active = api.estActive(a);
+  const photos = (await api.avecAdresses((a.photos || []).filter(p => p.verif !== 'a_payer'))).map(p => p.url).filter(Boolean);
   const favs = await api.mesFavorisIds();
   const fav = favs.has(a.id);
   let i = 0;
@@ -204,6 +208,8 @@ export async function ficheAnnonce(main, { params, aller }) {
   <nav class="fil" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/recherche?cat=${a.categorie_id}">${esc(a.categories?.nom)}</a> › ${esc(a.titre)}</nav>
   ${a.statut !== 'en_ligne' ? `<p class="carte" style="margin-bottom:16px"><span class="statut statut-${a.statut}">${{ vendue: 'Vendu', retiree: 'Retirée', bloquee: 'Bloquée par la modération', brouillon: 'Brouillon' }[a.statut]}</span> ${a.statut === 'bloquee' ? "Cette annonce n'est plus visible par les autres utilisateurs." : ''}</p>` : ''}
   ${a.statut === 'en_ligne' && VERIF[a.verif] ? `<p class="carte" style="margin-bottom:16px"><span class="statut statut-verif-${a.verif}">${VERIF[a.verif][0]}</span> ${VERIF[a.verif][1]} Pour l'instant, vous seul la voyez.</p>` : ''}
+  ${proprio && a.statut === 'en_ligne' && !active ? `<p class="carte" style="margin-bottom:16px"><span class="statut statut-verif-doute">${api.jamaisPubliee(a) ? 'Pas encore publiée' : 'Expirée'}</span> ${api.jamaisPubliee(a) ? "Cette annonce n'est pas encore visible par les autres." : `Cette annonce n'est plus visible depuis le ${jour(a.expire_le)}.`} <a href="/publier">${api.jamaisPubliee(a) ? 'La publier' : 'La renouveler'}</a></p>` : ''}
+  ${proprio && enPlus ? `<p class="carte" style="margin-bottom:16px">${enPlus} photo${enPlus > 1 ? 's' : ''} en plus ${enPlus > 1 ? 'attendent' : 'attend'} le pack de photos (${prix(a.categories?.prix_photos)}). Vous seul le${enPlus > 1 ? 's' : ''} voyez dans « Modifier mon annonce ». <a href="/photos-plus/${a.id}">Ajouter ces photos</a></p>` : ''}
   <div class="page-annonce">
     <div>
       ${photos.length ? `<div class="galerie">
@@ -231,7 +237,7 @@ export async function ficheAnnonce(main, { params, aller }) {
         </a>
         ${v.pro ? `<p class="petit gris" style="margin-top:0">Vendeur professionnel${v.siret ? ` · SIRET ${esc(v.siret)}` : ''}</p>` : `<p class="petit gris" style="margin-top:0">Vendeur particulier : le droit de rétractation ne s'applique pas aux ventes entre particuliers.</p>`}
         <div class="actions-annonce">
-          ${proprio ? `<a class="btn" href="/modifier/${a.id}">Modifier mon annonce</a>${a.statut === 'en_ligne' && a.verif === 'validee' ? `<a class="btn btn-second" href="/booster/${a.id}">Booster mon annonce</a>` : ''}<a class="btn btn-second" href="/mes-annonces">Gérer mes annonces</a>`
+          ${proprio ? `<a class="btn" href="/modifier/${a.id}">Modifier mon annonce</a>${a.statut === 'en_ligne' && a.verif === 'validee' && active ? `<a class="btn btn-second" href="/booster/${a.id}">Booster mon annonce</a>` : ''}<a class="btn btn-second" href="/mes-annonces">Gérer mes annonces</a>`
           : a.statut === 'en_ligne' ? `<button class="btn" type="button" id="contacter">${ICONES.bulle}<span>Envoyer un message</span></button>
             ${a.telephone ? `<button class="btn btn-second" type="button" id="voir-tel">${ICONES.tel}<span>Voir le numéro</span></button>` : ''}` : ''}
           <button class="btn btn-second" type="button" id="fav" aria-pressed="${fav}">${ICONES.coeur}<span>${fav ? 'Dans vos favoris' : 'Ajouter aux favoris'}</span></button>
@@ -331,7 +337,15 @@ export async function deposer(main, { params, aller }) {
   titre(id ? 'Modifier mon annonce' : 'Déposer une annonce');
   // Photos : existantes (déjà en ligne) + nouvelles (pas encore envoyées)
   let photos = (await api.avecAdresses(a?.photos)).map(p => ({ ...p, existante: true }));
-  const maxPhotos = profil?.pro ? MAX_PHOTOS_PRO : MAX_PHOTOS;
+  const pro = a ? a.expire_le !== null : Boolean(profil?.pro);
+  const [conf, regl] = await Promise.all([api.optionsPayantes().catch(() => ({ actif: false })), pro ? api.reglages().catch(() => null) : null]);
+  // Photos permises selon la catégorie : comprises, puis éventuellement 10 de plus avec le pack
+  const droit = () => {
+    const c = cats.find(x => x.id === Number($('#categorie')?.value || a?.categorie_id));
+    const pack = c?.prix_photos || 0;
+    const incluses = pro || (c && (pack === 0 || (a?.photos_payees || 0) >= pack)) ? MAX_PHOTOS : PHOTOS_GRATUITES;
+    return { c, pack, incluses, max: incluses === MAX_PHOTOS || (conf.actif && (pack || !c)) ? MAX_PHOTOS : incluses };
+  };
   const aRetirer = [];
 
   main.innerHTML = `
@@ -354,8 +368,9 @@ export async function deposer(main, { params, aller }) {
       </section>
       <section class="carte" style="margin-bottom:16px">
         <h2>Photos</h2>
-        <p class="aide gris" style="margin-top:0">Jusqu'à ${maxPhotos} photos gratuites (JPG, PNG ou WebP). La première est la photo principale. Chaque photo est vérifiée avant la mise en ligne de l'annonce.</p>
+        <p class="aide gris" style="margin-top:0"><strong id="regle-photos"></strong> Formats JPG, PNG ou WebP. La première est la photo principale. Chaque photo est vérifiée avant la mise en ligne de l'annonce.</p>
         <div class="zone-photos" id="zone-photos"></div>
+        <p id="photos-en-plus" class="petit" style="margin:10px 0 0" role="status"></p>
         ${(a?.photos || []).filter(p => p.verif === 'refusee').map(p => `<p class="petit" style="color:var(--rouge);margin-bottom:0">Photo refusée : ${esc(p.motif || 'contraire aux règles de diffusion')}. Retirez-la pour que votre annonce soit visible. Si c'est une erreur, <a href="/contact">écrivez-nous</a>.</p>`).slice(0, 1).join('')}
         <input id="fichiers" type="file" accept="image/jpeg,image/png,image/webp" multiple class="cache">
       </section>
@@ -374,6 +389,7 @@ export async function deposer(main, { params, aller }) {
           <input id="tel" name="tel" type="tel" maxlength="20" value="${esc(a?.telephone || '')}" placeholder="Ex. 06 12 34 56 78">
           <span class="aide">S'il est rempli, il est montré aux membres connectés qui cliquent sur « Voir le numéro ».</span></div>
       </section>
+      ${pro && !id && regl ? `<p class="carte" style="margin-bottom:16px">${regl.lancement ? '<strong>Publication offerte pendant le lancement du site</strong>, pour 60 jours.' : 'Annonce professionnelle en ligne 60 jours. Le prix dépend de la catégorie, et rien n\'est débité avant votre accord.'} <a href="/tarifs" target="_blank">Voir les tarifs</a></p>` : ''}
       <p class="petit gris">En publiant, vous acceptez les <a href="/cgu" target="_blank">conditions générales d'utilisation</a> et les <a href="/regles-de-diffusion" target="_blank">règles de diffusion</a>.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn" type="submit" id="publier">${id ? 'Enregistrer les modifications' : 'Publier mon annonce'}</button>
@@ -388,11 +404,19 @@ export async function deposer(main, { params, aller }) {
   desc.addEventListener('input', compter); compter();
 
   const dessinerPhotos = () => {
+    const d = droit(), plus = photos.length - d.incluses;
+    $('#regle-photos').textContent = pro ? `Jusqu'à ${MAX_PHOTOS} photos comprises.`
+      : !d.c ? `${PHOTOS_GRATUITES} photos gratuites, ou ${MAX_PHOTOS} selon la catégorie.`
+      : d.incluses === MAX_PHOTOS ? `Jusqu'à ${MAX_PHOTOS} photos${d.pack ? ' (pack payé).' : ' gratuites dans cette catégorie.'}`
+      : `${PHOTOS_GRATUITES} photos gratuites.${conf.actif ? ` Jusqu'à 10 de plus pour ${prix(d.pack)}.` : ''}`;
+    $('#photos-en-plus').textContent = d.c && plus > 0 ? (d.max > d.incluses
+      ? `${plus} photo${plus > 1 ? 's' : ''} en plus : pack à ${prix(d.pack)}, à payer après l'envoi. Sans paiement, seules les ${d.incluses} premières sont publiées.`
+      : `Cette catégorie accepte ${d.max} photos : retirez-en ${photos.length - d.max}.`) : '';
     $('#zone-photos').innerHTML = photos.map((p, n) => `<div class="ph"><img src="${esc(p.url)}" alt="Photo ${n + 1}">
-      ${p.verif === 'refusee' ? `<span class="tag-refus" title="${esc(p.motif || '')}">Refusée</span>` : p.verif === 'doute' ? '<span class="tag-refus tag-doute">À valider</span>' : ''}
+      ${p.verif === 'refusee' ? `<span class="tag-refus" title="${esc(p.motif || '')}">Refusée</span>` : p.verif === 'doute' ? '<span class="tag-refus tag-doute">À valider</span>' : d.c && n >= d.incluses ? '<span class="tag-refus tag-doute">En plus</span>' : ''}
       ${n === 0 ? '<span class="principale-tag">Principale</span>' : `<button type="button" class="monter" data-monter="${n}">Mettre en premier</button>`}
       <button type="button" class="retirer" data-retirer="${n}" aria-label="Retirer la photo ${n + 1}">✕</button></div>`).join('')
-      + (photos.length < maxPhotos ? `<label class="ajout-photo" for="fichiers">${ICONES.photo}<span>Ajouter des photos</span></label>` : '');
+      + (photos.length < d.max ? `<label class="ajout-photo" for="fichiers">${ICONES.photo}<span>Ajouter des photos</span></label>` : '');
     $$('[data-retirer]').forEach(b => b.addEventListener('click', () => {
       const [p] = photos.splice(Number(b.dataset.retirer), 1);
       if (p.existante) aRetirer.push(p); else URL.revokeObjectURL(p.url);
@@ -404,8 +428,9 @@ export async function deposer(main, { params, aller }) {
     }));
   };
   dessinerPhotos();
+  $('#categorie').addEventListener('change', dessinerPhotos);
   $('#fichiers').addEventListener('change', e => {
-    const place = maxPhotos - photos.length;
+    const maxPhotos = droit().max, place = Math.max(0, maxPhotos - photos.length);
     const choisis = [...e.target.files];
     for (const f of choisis.slice(0, place)) {
       if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { message(`« ${f.name} » n'est pas une photo JPG, PNG ou WebP.`, 'erreur'); continue; }
@@ -458,6 +483,7 @@ export async function deposer(main, { params, aller }) {
     if (Number.isNaN(champs.prix_centimes)) erreurs.push('Le prix doit être un nombre, par exemple 150 ou 12,50.');
     if (!champs.ville) erreurs.push('Indiquez la ville.');
     if (champs.code_postal && !/^\d{5}$/.test(champs.code_postal)) erreurs.push('Le code postal doit contenir 5 chiffres.');
+    if (photos.length > droit().max) erreurs.push(`Cette catégorie accepte ${droit().max} photos. Retirez-en ${photos.length - droit().max}.`);
     if (erreurs.length) { message(erreurs[0], 'erreur'); return; }
 
     const btn = $('#publier');
@@ -465,9 +491,9 @@ export async function deposer(main, { params, aller }) {
     boutonOccupe(btn, true, 'Envoi en cours…');
     let enreg = null;
     try {
+      while (aRetirer.length) { await api.retirerPhoto(aRetirer[0]); aRetirer.shift(); }
       enreg = await api.enregistrerAnnonce(champs, id || cree);
       cree = enreg.id; // si l'envoi d'une photo échoue, un nouvel essai ne crée pas une deuxième annonce
-      for (const p of aRetirer.splice(0)) await api.retirerPhoto(p);
       const nouvelles = photos.filter(p => !p.existante);
       let n = 0;
       for (const [ordre, p] of photos.entries()) {
@@ -481,8 +507,13 @@ export async function deposer(main, { params, aller }) {
       etat.textContent = 'Vérification des photos…';
       // Si la vérification est indisponible, l'annonce reste cachée et sera revérifiée depuis « Mes annonces »
       const v = await api.verifierPhotos(enreg.id).catch(err => { console.error(err); return { etat: 'attente' }; });
+      // Nouvelle annonce de professionnel : on la publie (une annonce expirée se renouvelle depuis « Mes annonces »)
+      const etatPro = pro && (!a || (a.statut === 'en_ligne' && !api.estActive(a) && api.jamaisPubliee(a))) ? await api.mettreEnLigne(enreg.id) : 'gratuite';
+      if (v.etat === 'refusee') { messageVerif(v.etat); aller('/modifier/' + enreg.id); return; }
+      if (etatPro === 'a_payer' || etatPro === 'forfait_plein') { message('Annonce enregistrée. Il reste à la publier.'); aller('/publier'); return; }
+      const reste = pro ? 0 : ((await api.annonce(enreg.id))?.photos || []).filter(p => p.verif === 'a_payer').length;
       if (id && v.etat === 'validee') message('Annonce modifiée.'); else messageVerif(v.etat);
-      aller(v.etat === 'refusee' ? '/modifier/' + enreg.id : '/annonce/' + enreg.id);
+      aller(reste ? '/photos-plus/' + enreg.id : '/annonce/' + enreg.id);
     } catch (err) {
       console.error(err);
       message(erreurLisible(err), 'erreur');
@@ -545,11 +576,13 @@ export async function inscription(main, { query, aller }) {
     </form>
     <p style="margin:16px 0 0">Déjà un compte ? <a href="/connexion">Se connecter</a></p>
   </div>`;
-  $$('[name=pro]').forEach(x => x.addEventListener('change', () => {
+  const majPro = () => {
     const pro = $('[name=pro]:checked').value === 'oui';
     $('#bloc-siret').hidden = !pro;
     $('#aide-pseudo').textContent = pro ? 'Le nom de votre entreprise ou de votre magasin.' : 'Par exemple votre prénom. Il est visible par les autres membres.';
-  }));
+  };
+  if (query.get('pro')) { $('[name=pro][value=oui]').checked = true; majPro(); }
+  $$('[name=pro]').forEach(x => x.addEventListener('change', majPro));
   $('#form-inscription').addEventListener('submit', async e => {
     e.preventDefault();
     const f = new FormData(e.target);
@@ -620,7 +653,7 @@ export async function nouveauMotDePasse(main, { aller }) {
 // ---------- Mon compte ----------
 export async function profil(main, { aller }) {
   titre('Mon compte');
-  const [p, u, admin] = await Promise.all([api.monProfil(), api.utilisateur(), api.estAdmin()]);
+  const [p, u, admin, forfait, factures] = await Promise.all([api.monProfil(), api.utilisateur(), api.estAdmin(), api.monForfait().catch(() => null), api.mesFactures().catch(() => [])]);
   main.innerHTML = `
   <div class="moyen">
     <h1>Mon compte</h1>
@@ -649,6 +682,13 @@ export async function profil(main, { aller }) {
       <div class="champ" id="bloc-siret" ${p?.pro ? '' : 'hidden'}><label for="siret">SIRET (14 chiffres)</label><input id="siret" name="siret" type="text" inputmode="numeric" maxlength="17" value="${esc(p?.siret || '')}"></div>
       <button class="btn" type="submit">Enregistrer</button>
     </form>
+    ${forfait || factures.length || p?.pro ? `<div class="carte" style="margin-bottom:16px">
+      <h2>${p?.pro ? 'Forfait et factures' : 'Factures'}</h2>
+      ${forfait ? `<p style="margin-top:0"><strong>Forfait Pro ${forfait.arret_prevu ? 'arrêté' : 'actif'}</strong><br><span class="gris">${forfait.arret_prevu ? `Il reste valable jusqu'au ${jour(forfait.fin)}. Ensuite, vos annonces ne seront plus visibles.` : forfait.statut === 'impaye' ? 'Le dernier paiement a été refusé. Une nouvelle tentative aura lieu ces prochains jours.' : 'Renouvelé chaque mois. Vous pouvez l\'arrêter à tout moment : il reste valable jusqu\'à la fin du mois payé.'}</span></p>
+        <button class="btn btn-second" type="button" id="action-forfait" data-action="${forfait.arret_prevu ? 'reprendre' : 'arreter'}">${forfait.arret_prevu ? 'Garder mon forfait' : 'Arrêter mon forfait'}</button>`
+      : p?.pro ? '<p class="gris" style="margin-top:0">Pas de forfait en cours. <a href="/tarifs">Voir les tarifs</a></p>' : ''}
+      ${factures.length ? `<ul class="liste-factures">${factures.map(x => `<li><a href="/facture/${x.id}">${esc(x.facture_no)}</a><span class="gris petit">${jour(x.applique_le)}</span><strong>${prix(x.montant_centimes)}</strong></li>`).join('')}</ul>` : ''}
+    </div>` : ''}
     <div class="carte">
       <h2>Sécurité</h2>
       <p class="gris" style="margin-top:0">Pour changer de mot de passe, nous vous envoyons un lien par e-mail.</p>
@@ -672,6 +712,13 @@ export async function profil(main, { aller }) {
       await api.majProfil({ pseudo, ville: f.get('ville').trim() || null, pro, siret: pro ? siret : null });
       message('Informations enregistrées.');
     } catch (err) { message(erreurLisible(err), 'erreur'); }
+  });
+  $('#action-forfait')?.addEventListener('click', async e => {
+    const b = e.currentTarget, action = b.dataset.action;
+    if (action === 'arreter' && !confirm("Arrêter votre forfait ? Vous ne serez plus débité. Vos annonces restent en ligne jusqu'à la fin du mois déjà payé.")) return;
+    boutonOccupe(b, true);
+    try { await api.actionForfait(action); message(action === 'arreter' ? 'Forfait arrêté. Vous ne serez plus débité.' : 'Votre forfait continue.'); aller('/profil', true); }
+    catch (err) { message(err.message, 'erreur'); boutonOccupe(b, false); }
   });
   $('#changer-mdp').addEventListener('click', async () => {
     try { await api.motDePasseOublie(u.email); message(`Lien envoyé à ${u.email}.`); }
@@ -701,10 +748,10 @@ export async function mesAnnonces(main, { aller }) {
       <a class="image" href="/annonce/${a.id}">${img ? `<img src="${esc(img)}" alt="">` : (a.photos?.length ? 'Photo en vérification' : 'Pas de photo')}</a>
       <div><a href="/annonce/${a.id}" style="font-weight:600;text-decoration:none">${esc(a.titre)}</a><br>
         <span>${prix(a.prix_centimes)}</span> · ${etiquetteStatut(a, LIB)}<br>
-        <span class="petit gris">${a.statut === 'en_ligne' && VERIF[a.verif] ? VERIF[a.verif][1] : 'Publiée ' + depuis(a.cree_le)}</span></div>
+        <span class="petit gris">${a.statut === 'en_ligne' && VERIF[a.verif] ? VERIF[a.verif][1] : a.statut === 'en_ligne' && !api.estActive(a) ? (api.jamaisPubliee(a) ? 'Elle sera visible après sa publication.' : 'En ligne jusqu\'au ' + jour(a.expire_le) + '.') : 'Publiée ' + depuis(a.cree_le) + (a.expire_le && a.statut === 'en_ligne' ? ` · en ligne jusqu'au ${jour(a.expire_le)}` : '')}</span></div>
       <div class="boutons">
         ${a.statut !== 'bloquee' ? `<a class="btn btn-second" href="/modifier/${a.id}">Modifier</a>` : ''}
-        ${a.statut === 'en_ligne' ? `${a.verif === 'validee' ? `<a class="btn btn-second" href="/booster/${a.id}">Booster</a>` : ''}<button class="btn btn-second" data-statut="vendue" data-id="${a.id}">Marquer vendu</button><button class="btn btn-second" data-statut="retiree" data-id="${a.id}">Retirer</button>` : ''}
+        ${a.statut === 'en_ligne' ? `${!api.estActive(a) || api.bientotFinie(a) ? `<a class="btn" href="/publier">${api.jamaisPubliee(a) ? 'Publier' : 'Renouveler'}</a>` : ''}${api.estActive(a) && a.verif === 'validee' ? `<a class="btn btn-second" href="/booster/${a.id}">Booster</a>` : ''}<button class="btn btn-second" data-statut="vendue" data-id="${a.id}">Marquer vendu</button><button class="btn btn-second" data-statut="retiree" data-id="${a.id}">Retirer</button>` : ''}
         ${a.statut === 'vendue' || a.statut === 'retiree' ? `<button class="btn btn-second" data-statut="en_ligne" data-id="${a.id}">Remettre en ligne</button>` : ''}
         <button class="btn btn-danger" data-suppr="${a.id}">Supprimer</button>
       </div>
@@ -851,7 +898,7 @@ export async function contact(main) {
 export async function moderation(main, { aller }) {
   titre('Modération');
   if (!(await api.estAdmin())) { main.innerHTML = `<div class="vide"><h1>Accès réservé</h1><p>Cette page est réservée à l'équipe de modération.</p></div>`; return; }
-  const [sig, contacts, photos] = await Promise.all([api.signalementsATraiter(), api.contactsATraiter(), api.photosAVerifier()]);
+  const [sig, contacts, photos, regl, nb] = await Promise.all([api.signalementsATraiter(), api.contactsATraiter(), api.photosAVerifier(), api.reglages(), api.nombreEnLigne()]);
   main.innerHTML = `
   <h1>Modération</h1>
   <h2>Photos à vérifier (${photos.length})</h2>
@@ -875,7 +922,16 @@ export async function moderation(main, { aller }) {
   <h2 style="margin-top:28px">Messages reçus (${contacts.length})</h2>
   ${contacts.length ? `<div class="liste-lignes">${contacts.map(c => `<div class="ligne" style="grid-template-columns:1fr auto">
     <div><strong>${esc(c.nom)}</strong> · <a href="mailto:${esc(c.email)}">${esc(c.email)}</a><br><span class="description">${esc(c.message)}</span><br><span class="petit gris">${depuis(c.cree_le)}</span></div>
-    <div class="boutons"><button class="btn btn-second" data-contact="${c.id}">Marquer comme traité</button></div></div>`).join('')}</div>` : '<p class="gris">Aucun message en attente.</p>'}`;
+    <div class="boutons"><button class="btn btn-second" data-contact="${c.id}">Marquer comme traité</button></div></div>`).join('')}</div>` : '<p class="gris">Aucun message en attente.</p>'}
+  <h2 style="margin-top:28px">Offre de lancement des professionnels</h2>
+  <form class="carte" id="form-lancement" style="max-width:560px">
+    <p style="margin-top:0"><strong>${regl.lancement ? `Active : les professionnels publient gratuitement.` : 'Terminée : les professionnels paient leurs annonces.'}</strong><br><span class="gris">${nb} annonce${nb > 1 ? 's' : ''} en ligne sur le site. L'offre s'arrête seule quand le seuil est atteint.</span></p>
+    <div class="champ"><label for="seuil">Seuil (nombre d'annonces en ligne)</label><input id="seuil" name="seuil" type="number" min="0" max="1000000" step="1" value="${regl.lancement_seuil}" style="max-width:160px"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">Enregistrer le seuil</button><button class="btn btn-second" type="button" id="bascule-lancement">${regl.lancement ? "Arrêter l'offre maintenant" : "Rouvrir l'offre"}</button></div>
+  </form>`;
+  const regler = async (champs, texte) => { try { await api.changerReglages(champs); message(texte); aller('/moderation', true); } catch (err) { message(erreurLisible(err), 'erreur'); } };
+  $('#form-lancement').addEventListener('submit', e => { e.preventDefault(); const n = Number($('#seuil').value); if (Number.isInteger(n) && n >= 0) regler({ lancement_seuil: n }, 'Seuil enregistré.'); else message('Le seuil doit être un nombre entier.', 'erreur'); });
+  $('#bascule-lancement').addEventListener('click', () => { if (confirm(regl.lancement ? "Arrêter l'offre ? Les professionnels devront payer leurs prochaines annonces." : "Rouvrir l'offre ? Les professionnels publieront de nouveau gratuitement.")) regler({ lancement: !regl.lancement }, 'Offre mise à jour.'); });
   $$('[data-voir]').forEach(b => b.addEventListener('click', () => b.classList.toggle('vue')));
   const decision = (sel, action, texte) => $$(sel).forEach(b => b.addEventListener('click', async () => {
     boutonOccupe(b, true);
@@ -924,7 +980,7 @@ export async function booster(main, { params, query, aller }) {
     <p class="gris">« ${esc(a.titre)} » · ${prix(a.prix_centimes)}</p>
     ${query.get('annule') ? '<p class="carte" style="margin-bottom:16px">Paiement annulé : rien n’a été débité.</p>' : ''}
     ${encours.length ? `<p class="carte" style="margin-bottom:16px">Options en cours : ${encours.map(esc).join(' · ')}</p>` : ''}
-    ${a.statut !== 'en_ligne' || a.verif !== 'validee' ? '<p class="carte">Seule une annonce en ligne peut être boostée.</p>' : `
+    ${a.statut !== 'en_ligne' || a.verif !== 'validee' || !api.estActive(a) ? '<p class="carte">Seule une annonce en ligne peut être boostée.</p>' : `
     <form id="form-booster" class="carte">
       <fieldset style="border:0;padding:0;margin:0"><legend class="cache">Choisissez une option</legend>
       <div class="liste-options">
@@ -948,7 +1004,7 @@ export async function booster(main, { params, query, aller }) {
     const btn = $('#payer');
     boutonOccupe(btn, true, 'Ouverture du paiement…');
     try {
-      const { url } = await api.payerOption(a.id, f.get('option'), true);
+      const { url } = await api.payer({ option: f.get('option'), annonceId: a.id });
       if (!/^https:\/\/checkout\.stripe\.com\//.test(url)) throw new Error('Adresse de paiement inattendue.');
       location.href = url;
     } catch (err) { message(err.message, 'erreur'); boutonOccupe(btn, false); }
@@ -963,16 +1019,27 @@ export async function retourPaiement(main, { query, aller }) {
     try {
       const r = await api.verifierPaiement(sid);
       if (r.statut === 'applique') {
-        main.innerHTML = `<div class="etroit carte"><h1>Paiement reçu, merci !</h1><p>Votre option est appliquée. Vous allez recevoir le reçu de Stripe par e-mail.</p><a class="btn" href="/annonce/${r.annonceId}">Voir mon annonce</a></div>`;
+        let texte = 'Votre option est appliquée.', lien = r.annonceId ? ['/annonce/' + r.annonceId, 'Voir mon annonce'] : ['/mes-annonces', 'Voir mes annonces'];
+        if (r.option === 'insertion') texte = 'Votre commande est enregistrée : vos annonces sont en ligne pour 60 jours.';
+        if (r.option === 'photos') {
+          const v = await api.verifierPhotos(r.annonceId).catch(() => ({ etat: 'attente' }));
+          texte = v.etat === 'validee' ? 'Vos photos supplémentaires sont en ligne.' : VERIF[v.etat]?.[1] || VERIF.attente[1];
+        }
+        if (r.option === 'forfait') {
+          let n = 0;
+          for (const x of (await api.annoncesAPublier()).filter(api.jamaisPubliee)) { if (await api.mettreEnLigne(x.id).catch(() => '') !== 'forfait') break; n++; }
+          texte = `Votre forfait est actif.${n ? ` ${n} annonce${n > 1 ? 's ont été publiées' : ' a été publiée'}.` : ''}`;
+        }
+        main.innerHTML = `<div class="etroit carte"><h1>Paiement reçu, merci !</h1><p>${esc(texte)}</p><p><a href="/facture/${r.paiementId}">Voir ma facture</a></p><a class="btn" href="${lien[0]}">${lien[1]}</a></div>`;
         return;
       }
     } catch (err) {
-      main.innerHTML = `<div class="etroit carte"><h1>Vérification impossible</h1><p>${esc(err.message)}</p><p class="petit gris">Si vous avez été débité, l’option sera appliquée automatiquement à votre prochaine visite de « Mes annonces ».</p><a class="btn" href="/mes-annonces">Mes annonces</a></div>`;
+      main.innerHTML = `<div class="etroit carte"><h1>Vérification impossible</h1><p>${esc(err.message)}</p><p class="petit gris">Si vous avez été débité, votre achat sera appliqué automatiquement à votre prochaine visite de « Mes annonces ».</p><a class="btn" href="/mes-annonces">Mes annonces</a></div>`;
       return;
     }
     await new Promise(r => setTimeout(r, 2500));
   }
-  main.innerHTML = `<div class="etroit carte"><h1>Paiement en cours de confirmation</h1><p>Stripe n’a pas encore confirmé votre paiement. L’option sera appliquée dès la confirmation, à votre prochaine visite de « Mes annonces ».</p><a class="btn" href="/mes-annonces">Mes annonces</a></div>`;
+  main.innerHTML = `<div class="etroit carte"><h1>Paiement en cours de confirmation</h1><p>Stripe n’a pas encore confirmé votre paiement. Votre achat sera appliqué dès la confirmation, à votre prochaine visite de « Mes annonces ».</p><a class="btn" href="/mes-annonces">Mes annonces</a></div>`;
 }
 
 // ---------- Import de plusieurs annonces depuis Excel (professionnels) ----------
@@ -1010,19 +1077,27 @@ export async function importer(main, { aller }) {
       <p style="margin-top:0"><strong>${bonnes.length}</strong> annonce${bonnes.length > 1 ? 's' : ''} prête${bonnes.length > 1 ? 's' : ''}${mauvaises.length ? `, <strong>${mauvaises.length}</strong> à corriger dans le fichier` : ''}.</p>
       ${mauvaises.length ? `<ul class="petit" style="color:var(--rouge)">${mauvaises.map(l => `<li>Ligne ${l.ligne} : ${esc(l.erreur)}</li>`).join('')}</ul>` : ''}
       ${bonnes.length ? `<div class="liste-import">${bonnes.map(l => `<div><strong>${esc(l.champs.titre)}</strong><span>${prix(l.champs.prix_centimes)} · ${esc(l.champs.ville)}</span></div>`).join('')}</div>
-      <p class="petit gris">Vous ajouterez les photos ensuite, annonce par annonce, depuis « Mes annonces ». En publiant, vous acceptez les <a href="/regles-de-diffusion" target="_blank">règles de diffusion</a>.</p>
+      <p class="petit gris">Vous ajouterez les photos ensuite, annonce par annonce, depuis « Mes annonces ». En publiant, vous acceptez les <a href="/cgu" target="_blank">conditions</a> et les <a href="/regles-de-diffusion" target="_blank">règles de diffusion</a>. <a href="/tarifs" target="_blank">Tarifs des professionnels</a>.</p>
       <button class="btn" type="button" id="publier-tout">Publier ${bonnes.length} annonce${bonnes.length > 1 ? 's' : ''}</button><p id="avance" class="gris petit" role="status"></p>` : ''}
     </section>`;
     $('#publier-tout')?.addEventListener('click', async ev => {
       const b = ev.currentTarget;
       boutonOccupe(b, true, 'Publication…');
       const echecs = [];
-      for (const [n, l] of bonnes.entries()) {
-        $('#avance').textContent = `${n + 1} sur ${bonnes.length}`;
-        try { await api.importerAnnonce(l.champs); } catch (err) { echecs.push(`Ligne ${l.ligne} : ${erreurLisible(err)}`); }
+      let aPayer = 0, faites = 0;
+      const file = bonnes.slice();
+      // Trois envois à la fois : assez rapide pour 200 annonces, sans surcharger le site
+      await Promise.all([0, 1, 2].map(async () => { for (let l; (l = file.shift());) {
+        try { const e = await api.importerAnnonce(l.champs); if (e === 'a_payer' || e === 'forfait_plein') aPayer++; }
+        catch (err) { echecs.push(`Ligne ${l.ligne} : ${erreurLisible(err)}`); }
+        $('#avance').textContent = `${++faites} sur ${bonnes.length}`;
+      } }));
+      if (!echecs.length) {
+        if (aPayer) { message(`Annonces enregistrées. Il reste à en publier ${aPayer}.`); aller('/publier'); }
+        else { message(`${bonnes.length} annonce(s) publiée(s).`); aller('/mes-annonces'); }
+        return;
       }
-      if (!echecs.length) { message(`${bonnes.length} annonce(s) publiée(s).`); aller('/mes-annonces'); return; }
-      zone.innerHTML = `<section class="carte"><h2>${bonnes.length - echecs.length} annonce(s) publiée(s), ${echecs.length} en échec</h2><ul class="petit">${echecs.map(x => `<li>${esc(x)}</li>`).join('')}</ul><a class="btn" href="/mes-annonces">Mes annonces</a></section>`;
+      zone.innerHTML = `<section class="carte"><h2>${bonnes.length - echecs.length} annonce(s) enregistrée(s), ${echecs.length} en échec</h2><ul class="petit">${echecs.map(x => `<li>${esc(x)}</li>`).join('')}</ul><a class="btn" href="/mes-annonces">Mes annonces</a></section>`;
     });
   });
 }

@@ -73,7 +73,12 @@ export async function categories() {
 }
 
 // ---------- Annonces ----------
-const CHAMPS_LISTE = 'id,titre,prix_centimes,ville,code_postal,cree_le,remontee_le,a_la_une_jusqu,urgent_jusqu,statut,verif,categorie_id,vendeur_id,photos(chemin,ordre,verif),profils!annonces_vendeur_id_fkey(pseudo,pro)';
+const CHAMPS_LISTE = 'id,titre,prix_centimes,ville,code_postal,cree_le,remontee_le,a_la_une_jusqu,urgent_jusqu,statut,verif,expire_le,forfait,categorie_id,vendeur_id,photos(chemin,ordre,verif),profils!annonces_vendeur_id_fkey(pseudo,pro)';
+
+// Annonces visibles de tous : en ligne, photos vérifiées, et pas expirées (professionnels)
+const enLigne = req => req.eq('site', SITE.code).eq('statut', 'en_ligne').eq('verif', 'validee')
+  .or(`expire_le.is.null,expire_le.gt.${new Date().toISOString()}`);
+export const estActive = a => !a.expire_le || new Date(a.expire_le) > new Date();
 
 export function urlPhoto(chemin) {
   return sb.storage.from('photos').getPublicUrl(chemin).data.publicUrl;
@@ -104,8 +109,7 @@ function nettoyerRecherche(q) {
 
 export async function chercher({ q, cat, ville, min, max, tri = 'recent', page = 1, pro }) {
   const champs = pro ? CHAMPS_LISTE.replace('profils!annonces_vendeur_id_fkey(', 'profils!annonces_vendeur_id_fkey!inner(') : CHAMPS_LISTE;
-  let req = sb.from('annonces').select(champs, { count: 'exact' })
-    .eq('site', SITE.code).eq('statut', 'en_ligne').eq('verif', 'validee');
+  let req = enLigne(sb.from('annonces').select(champs, { count: 'exact' }));
   if (pro === 'pro') req = req.eq('profils.pro', true);
   if (pro === 'particulier') req = req.eq('profils.pro', false);
   if (q) {
@@ -130,13 +134,13 @@ export async function chercher({ q, cat, ville, min, max, tri = 'recent', page =
 }
 
 export async function dernieres(n = 12) {
-  return ok(await sb.from('annonces').select(CHAMPS_LISTE).eq('site', SITE.code).eq('statut', 'en_ligne').eq('verif', 'validee')
+  return ok(await enLigne(sb.from('annonces').select(CHAMPS_LISTE))
     .order('remontee_le', { ascending: false }).limit(n));
 }
 
 // Annonces « À la une » (option payante en cours), éventuellement d'une catégorie
 export async function aLaUne({ cat = null, n = 4 } = {}) {
-  let req = sb.from('annonces').select(CHAMPS_LISTE).eq('site', SITE.code).eq('statut', 'en_ligne').eq('verif', 'validee')
+  let req = enLigne(sb.from('annonces').select(CHAMPS_LISTE))
     .gt('a_la_une_jusqu', new Date().toISOString());
   if (cat) req = req.eq('categorie_id', cat);
   const data = ok(await req.order('remontee_le', { ascending: false }).limit(20));
@@ -156,7 +160,9 @@ async function appelServeur(chemin, corps) {
   return json;
 }
 export const optionsPayantes = () => appelServeur('/api/options');
-export const payerOption = (annonceId, option, accordExecution) => appelServeur('/api/paiement', { annonceId, option, accordExecution });
+// achat : { option, annonceId } ou { option: 'insertion', annonces: [...] } ou { option: 'forfait' }. Le prix est fixé par le serveur.
+export const payer = achat => appelServeur('/api/paiement', { ...achat, accordExecution: true });
+export const actionForfait = action => appelServeur('/api/forfait', { action });
 export const verifierPaiement = sessionId => appelServeur('/api/paiement-verifier', { sessionId });
 export async function paiementsEnAttente() {
   const u = await utilisateur();
@@ -168,12 +174,12 @@ export async function paiementsEnAttente() {
 
 export async function annonce(id) {
   return ok(await sb.from('annonces')
-    .select('*,photos(id,chemin,ordre,verif,motif),categories(nom,slug),profils!annonces_vendeur_id_fkey(id,pseudo,ville,pro,siret,cree_le)')
+    .select('*,photos(id,chemin,ordre,verif,motif),categories(nom,slug,prix_photos,prix_pro),profils!annonces_vendeur_id_fkey(id,pseudo,ville,pro,siret,cree_le)')
     .eq('id', id).maybeSingle());
 }
 
 export async function annoncesDuVendeur(vendeurId) {
-  return ok(await sb.from('annonces').select(CHAMPS_LISTE).eq('vendeur_id', vendeurId).eq('statut', 'en_ligne').eq('verif', 'validee')
+  return ok(await enLigne(sb.from('annonces').select(CHAMPS_LISTE)).eq('vendeur_id', vendeurId)
     .order('cree_le', { ascending: false }).limit(60));
 }
 
@@ -344,5 +350,42 @@ export const modererPhoto = (photoId, accepter) => appelServeur('/api/moderer-ph
 export async function importerAnnonce(champs) {
   const a = await enregistrerAnnonce(champs);
   await verifierPhotos(a.id);
-  return a;
+  return mettreEnLigne(a.id);
+}
+
+// ---------- Professionnels : mise en ligne, forfait, factures ----------
+// Renvoie 'lancement' | 'forfait' | 'active' | 'gratuite' (en ligne), ou 'a_payer' | 'forfait_plein'
+export async function mettreEnLigne(annonceId) {
+  return ok(await sb.rpc('mettre_en_ligne', { p_annonce: annonceId }));
+}
+export async function reglages() {
+  return ok(await sb.from('reglages').select('lancement,lancement_seuil,forfait_max,remise').eq('site', SITE.code).maybeSingle()) || { lancement: false, lancement_seuil: 0, forfait_max: 200, remise: 0 };
+}
+export async function changerReglages(champs) {
+  ok(await sb.from('reglages').update(champs).eq('site', SITE.code).select('site').single());
+}
+export async function nombreEnLigne() {
+  const { count } = await enLigne(sb.from('annonces').select('id', { count: 'exact', head: true }));
+  return count || 0;
+}
+export async function monForfait() {
+  const u = await utilisateur();
+  if (!u) return null;
+  const f = ok(await sb.from('forfaits').select('statut,fin,arret_prevu').eq('user_id', u.id).maybeSingle());
+  return f && new Date(f.fin) > new Date() ? f : null;
+}
+// Annonces de professionnel à publier pour la première fois, expirées, ou dans leurs 7 derniers jours
+export async function annoncesAPublier() {
+  const u = await utilisateur();
+  return ok(await sb.from('annonces').select('id,titre,statut,verif,expire_le,offerte,prix_publication,categories(nom)').eq('vendeur_id', u.id).eq('statut', 'en_ligne')
+    .or(`expire_le.lt.${new Date().toISOString()},and(forfait.is.false,expire_le.lt.${new Date(Date.now() + 7 * 86400000).toISOString()})`).order('cree_le', { ascending: false }).limit(1000));
+}
+export const bientotFinie = a => a.expire_le && !a.forfait && estActive(a) && new Date(a.expire_le) < new Date(Date.now() + 7 * 86400000);
+export const jamaisPubliee = a => new Date(a.expire_le).getFullYear() < 1971;
+export async function mesFactures() {
+  const u = await utilisateur();
+  return ok(await sb.from('paiements').select('id,option,montant_centimes,facture_no,applique_le').eq('user_id', u.id).eq('statut', 'applique').order('applique_le', { ascending: false }).limit(100));
+}
+export async function facture(id) {
+  return ok(await sb.from('paiements').select('*').eq('id', id).eq('statut', 'applique').maybeSingle());
 }

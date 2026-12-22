@@ -87,7 +87,10 @@ export function erreurLisible(e) {
   if (/User already registered/i.test(m)) return 'Un compte existe déjà avec cette adresse e-mail. Connectez-vous.';
   if (/Password should be at least/i.test(m)) return 'Le mot de passe doit contenir au moins 8 caractères.';
   if (/weak/i.test(m) && /password/i.test(m)) return 'Ce mot de passe est trop simple. Choisissez-en un plus long.';
+  if (/limite_photos_categorie/.test(m)) return "Cette annonce a plus de 5 photos. Dans cette catégorie, il faut d'abord en retirer, ou garder la catégorie actuelle.";
   if (/limite_photos/.test(m)) return 'Nombre maximum de photos atteint pour cette annonce.';
+  if (/categorie_payee/.test(m)) return "Cette catégorie coûte plus cher que celle que vous avez payée. Déposez plutôt une nouvelle annonce.";
+  if (/limite_forfait/.test(m)) return 'Votre forfait est complet : retirez une annonce avant de remettre celle-ci en ligne.';
   if (/rate limit/i.test(m)) return 'Trop de tentatives. Réessayez dans quelques minutes.';
   if (/Failed to fetch|NetworkError/i.test(m)) return 'Connexion impossible. Vérifiez votre accès à internet et réessayez.';
   if (/row-level security/i.test(m)) return "Action refusée : vous n'avez pas le droit de faire cela.";

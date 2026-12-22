@@ -4,6 +4,7 @@ import { esc, $ } from './outils.js';
 import { ICONES } from './icones.js';
 import { SITE } from './config.js';
 import * as P from './pages.js';
+import * as T from './pro.js';
 import * as L from './legal.js';
 
 const ROUTES = [
@@ -18,6 +19,11 @@ const ROUTES = [
   [/^\/nouveau-mot-de-passe$/, P.nouveauMotDePasse],
   [/^\/mes-annonces$/, P.mesAnnonces, true],
   [/^\/importer$/, P.importer, true],
+  [/^\/tarifs$/, T.tarifs],
+  [/^\/professionnels$/, T.professionnels],
+  [/^\/publier$/, T.publier, true],
+  [/^\/photos-plus\/([0-9a-f-]{36})$/, T.photosPlus, true],
+  [/^\/facture\/([0-9a-f-]{36})$/, T.facture, true],
   [/^\/favoris$/, P.favoris, true],
   [/^\/messages$/, P.messagerie, true],
   [/^\/messages\/([0-9a-f-]{36})$/, P.messagerie, true],
@@ -61,11 +67,13 @@ function cadre() {
     <div class="conteneur">
       <div>
         <img src="/logo-toutavendre.png" alt="toutavendre" width="160" height="25" style="height:25px;width:auto;margin-bottom:10px">
-        <p style="margin:0">Petites annonces entre particuliers et professionnels. Le dépôt d'annonce est gratuit.</p>
+        <p style="margin:0">Petites annonces entre particuliers et professionnels. Le dépôt est gratuit pour les particuliers.</p>
       </div>
       <ul>
         <li><a href="/deposer">Déposer une annonce</a></li>
         <li><a href="/recherche">Toutes les annonces</a></li>
+        <li><a href="/professionnels">Vendeurs professionnels</a></li>
+        <li><a href="/tarifs">Tarifs</a></li>
         <li><a href="/regles-de-diffusion">Règles de diffusion</a></li>
         <li><a href="/contact">Nous contacter</a></li>
       </ul>
@@ -152,7 +160,7 @@ document.addEventListener('click', e => {
   const a = e.target.closest('a[href]');
   if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') return;
   const url = new URL(a.href, location.href);
-  if (url.origin !== location.origin || a.hasAttribute('download') || /\.(png|xml|txt|html)$/.test(url.pathname)) return;
+  if (url.origin !== location.origin || a.hasAttribute('download') || /\.(png|xml|txt|html|xlsx)$/.test(url.pathname)) return;
   if (url.hash && url.pathname === location.pathname) return;
   e.preventDefault();
   aller(url.pathname + url.search);
