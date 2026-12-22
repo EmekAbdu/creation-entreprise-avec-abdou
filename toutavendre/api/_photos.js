@@ -11,10 +11,13 @@ export const CONTROLES = {
   haine: ['Symbole haineux ou insulte', 'Does the photo show a hate or terrorist symbol (such as a swastika), a racist message, an insult, or an obscene gesture such as a raised middle finger?'],
   prive: ['Document ou information personnelle', 'Does the photo clearly show an identity document, a passport, a bank card, a bank statement or a medical document?'],
 };
+// Le refus automatique exige en plus une vraie personne nue : une statue ou un tableau va chez l'administrateur
+const REELLE = 'Is this a photograph (or realistic image) of a real naked person or of a real sexual act? Answer no for statues, figurines, paintings, drawings, prints, clothes, underwear or swimwear worn or displayed for sale.';
 const HORS_SUJET = 'Is this a plausible photo for a classified ad: an object, clothing (worn or not), a vehicle, furniture, a home or land, a machine, a service, a job or a shop? Answer no for memes, jokes, screenshots unrelated to a sale, selfies with nothing for sale, or images whose content cannot be made out.';
 
 export const SEUIL_DOUTE = 0.15;      // à partir de là, une personne regarde
 export const SEUIL_REFUS = 0.97;      // quasi-certitude : refus automatique (contenu sexuel ou violent seulement)
+export const SEUIL_REELLE = 0.9;      // et il s'agit d'une vraie personne, pas d'une œuvre d'art
 export const SEUIL_SUJET = 0.6;       // en dessous, la photo ne ressemble pas à une annonce
 
 // Type réel du fichier d'après ses premiers octets (on ne fait pas confiance au nom)
@@ -35,8 +38,10 @@ export function decider(reponses) {
     const v = scores[nom] = p(nom);
     if (v === null) { incomplet = true; continue; }
     if (v >= SEUIL_DOUTE) motifs.push([v, libelle]);
-    if (v >= SEUIL_REFUS && (nom === 'sexuel' || nom === 'violence')) refus = true;
+    if (v >= SEUIL_REFUS && nom === 'violence') refus = true;
+    if (v >= SEUIL_REFUS && nom === 'sexuel' && (p('reelle') ?? 0) >= SEUIL_REELLE) refus = true;
   }
+  scores.reelle = p('reelle');
   const sujet = scores.sujet = p('sujet');
   if (sujet === null) incomplet = true;
   else if (sujet < SEUIL_SUJET) motifs.push([1 - sujet, "Ne ressemble pas à une photo d'annonce"]);
@@ -65,6 +70,7 @@ export async function analyserPhoto(octets, jetonIA) {
         ] }],
         questions: [
           ...Object.entries(CONTROLES).map(([name, [, instructions]]) => ({ type: 'predicate', name, instructions })),
+          { type: 'predicate', name: 'reelle', instructions: REELLE },
           { type: 'predicate', name: 'sujet', instructions: HORS_SUJET },
         ],
         providerOptions: { gateway: { zeroDataRetention: true } },
