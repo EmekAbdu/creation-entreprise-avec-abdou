@@ -11,6 +11,8 @@ export default async function handler(req, res) {
   if (!cleServeur()) return repondre(res, 503, { erreur: 'Indisponible' });
   try {
     const pris = await base(`reglages?site=eq.toutavendre&entretien_le=lt.${ilYA(1 / 24)}`, { method: 'PATCH', body: JSON.stringify({ entretien_le: new Date().toISOString() }) });
+    // Début de la clé seulement, celui que Supabase affiche lui-même : dit laquelle est en service
+    console.log('Clé en service :', cleServeur().slice(0, 15) + '…');
     if (!pris?.length) return repondre(res, 200, { fait: false });
     const bilan = { paiements: 0, forfaits: 0, photos: 0, rappels: 0, erreurs: 0 };
     if (cleStripe()) {
