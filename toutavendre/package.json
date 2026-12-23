@@ -11,7 +11,8 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",
     "nodemailer": "^11.1.0",
-    "read-excel-file": "^9.3.32"
+    "read-excel-file": "^9.3.32",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "vite": "^6.4.6"

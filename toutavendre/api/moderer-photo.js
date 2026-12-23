@@ -1,5 +1,6 @@
 import { cleServeur, utilisateurDepuisJeton, base, repondre, lireCorps, lireFichier, ecrireFichier, supprimerFichier, journal } from './_commun.js';
 import { typeImage } from './_photos.js';
+import { marquer } from './_filigrane.js';
 
 // Décision de l'administrateur sur une photo en attente ou douteuse
 export default async function handler(req, res) {
@@ -25,8 +26,11 @@ export default async function handler(req, res) {
       const octets = await lireFichier('photos-attente', p.chemin);
       const type = typeImage(octets);
       if (!type) return repondre(res, 400, { erreur: "Ce fichier n'est pas une photo lisible." });
-      const chemin = `valide/${p.annonce_id}/${p.id}.${type.split('/')[1]}`;
-      await ecrireFichier('photos', chemin, octets, type);
+      let photo;
+      try { photo = await marquer(octets); }
+      catch (e) { journal(e); return repondre(res, 422, { erreur: "Le filigrane n'a pas pu être posé : ce fichier est abîmé. Refusez la photo, le vendeur pourra en envoyer une autre." }); }
+      const chemin = `valide/${p.annonce_id}/${p.id}.webp`;
+      await ecrireFichier('photos', chemin, photo, 'image/webp');
       maj = { verif: 'validee', motif: null, chemin, verif_le: new Date().toISOString() };
     }
     // Le chemin fait partie de la condition : on ne valide que le fichier que l'administrateur a vu

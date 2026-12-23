@@ -1,5 +1,6 @@
 import { SITE_URL, SUPABASE_URL, cleServeur, cleStripe, base, repondre, supprimerFichier, journal } from './_commun.js';
 import { mailActif, prevenirMembre } from './_mail.js';
+import { filigraneOk } from './_filigrane.js';
 import { confirmer, synchroniserForfait } from './_paiements.js';
 
 export const config = { maxDuration: 60 };
@@ -13,6 +14,7 @@ export default async function handler(req, res) {
     const pris = await base(`reglages?site=eq.toutavendre&entretien_le=lt.${ilYA(1 / 24)}`, { method: 'PATCH', body: JSON.stringify({ entretien_le: new Date().toISOString() }) });
     // Début de la clé seulement, celui que Supabase affiche lui-même : dit laquelle est en service
     console.log('Clé en service :', cleServeur().slice(0, 15) + '…');
+    console.log('Filigrane :', await filigraneOk().catch(e => { journal(e); return false; }) ? 'en service' : 'EN PANNE');
     if (!pris?.length) return repondre(res, 200, { fait: false });
     const bilan = { paiements: 0, forfaits: 0, photos: 0, rappels: 0, erreurs: 0 };
     if (cleStripe()) {

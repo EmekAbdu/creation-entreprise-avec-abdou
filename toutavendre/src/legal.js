@@ -47,7 +47,7 @@ export function cgu(main) {
     <li>Une annonce de professionnel comprend 15 photos.</li>
     <li>Une annonce avec photos est visible par les autres seulement quand toutes ses photos ont été vérifiées (article 8).</li>
     <li>L'annonce doit respecter les <a href="/regles-de-diffusion">règles de diffusion</a> et la loi.</li>
-    <li>Vous restez propriétaire de vos textes et photos. Vous autorisez toutavendre à les afficher sur le site et à les partager pour faire connaître votre annonce, tant qu'elle est en ligne.</li>
+    <li>Vous restez propriétaire de vos textes et photos. Vous autorisez toutavendre à les afficher sur le site et à les partager pour faire connaître votre annonce, tant qu'elle est en ligne. Vous acceptez aussi que la mention « toutavendre.fr » soit ajoutée en petit sur les photos publiées. Le site ne garde pas la version sans mention : conservez vos originaux.</li>
     <li>L'annonce d'un particulier reste en ligne jusqu'à ce qu'il la marque vendue, la retire ou la supprime. L'annonce d'un professionnel reste en ligne 60 jours, ou tant que son forfait est en cours. Elle peut ensuite être renouvelée.</li>
     <li>Une annonce payée ne peut pas être déplacée vers une catégorie plus chère.</li>
   </ul>

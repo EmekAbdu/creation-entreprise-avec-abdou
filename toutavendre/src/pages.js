@@ -377,7 +377,7 @@ export async function deposer(main, { params, aller }) {
       </section>
       <section class="carte" style="margin-bottom:16px">
         <h2>Photos</h2>
-        <p class="aide gris" style="margin-top:0"><strong id="regle-photos"></strong> Formats JPG, PNG ou WebP. La première est la photo principale. Chaque photo est vérifiée avant la mise en ligne de l'annonce.</p>
+        <p class="aide gris" style="margin-top:0"><strong id="regle-photos"></strong> Formats JPG, PNG ou WebP. La première est la photo principale. Chaque photo est vérifiée avant la mise en ligne de l'annonce, et « toutavendre.fr » y est ajouté en petit, en bas à droite.</p>
         <div class="zone-photos" id="zone-photos"></div>
         <p id="photos-en-plus" class="petit" style="margin:10px 0 0" role="status"></p>
         ${(a?.photos || []).filter(p => p.verif === 'refusee').map(p => `<p class="petit" style="color:var(--rouge);margin-bottom:0">Photo refusée : ${esc(p.motif || 'contraire aux règles de diffusion')}. Retirez-la pour que votre annonce soit visible. Si c'est une erreur, <a href="/contact">écrivez-nous</a>.</p>`).slice(0, 1).join('')}
@@ -389,7 +389,7 @@ export async function deposer(main, { params, aller }) {
           <input id="ville" name="ville" type="text" required autocomplete="off" value="${esc(a?.ville || profil?.ville || '')}" placeholder="Commencez à taper le nom de la ville">
           <div id="suggestions"></div></div>
         <div class="champ"><label for="cp">Code postal</label>
-          <input id="cp" name="cp" type="text" inputmode="numeric" maxlength="5" value="${esc(a?.code_postal || '')}" placeholder="Ex. 77140"></div>
+          <input id="cp" name="cp" type="text" inputmode="numeric" maxlength="5" value="${esc(a?.code_postal || '')}" placeholder="Ex. 69003"></div>
       </section>
       <section class="carte" style="margin-bottom:16px">
         <h2>Vos coordonnées</h2>

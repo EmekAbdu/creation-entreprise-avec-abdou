@@ -1,5 +1,6 @@
 import { SITE_URL, cleServeur, utilisateurDepuisJeton, base, repondre, lireCorps, lireFichier, ecrireFichier, supprimerFichier, journal } from './_commun.js';
 import { analyserPhoto, typeImage } from './_photos.js';
+import { marquer } from './_filigrane.js';
 import { prevenirAdmin } from './_mail.js';
 
 export const config = { maxDuration: 60 };
@@ -35,15 +36,21 @@ export default async function handler(req, res) {
         await base(`photos?id=eq.${p.id}&verif=eq.attente`, { method: 'PATCH', body: JSON.stringify({ verif: 'refusee', motif: "La photo n'est pas arrivée jusqu'au site", verif_le: new Date().toISOString() }) });
         return 'refusee';
       }
-      const { decision, motif, scores } = await analyserPhoto(octets, jetonIA);
+      let { decision, motif, scores } = await analyserPhoto(octets, jetonIA);
       const type = typeImage(octets);
-      // On recopie exactement les octets analysés dans un dossier où le membre ne peut pas écrire :
+      // Photo acceptée : on pose le filigrane sur les octets analysés. Si c'est impossible, l'administrateur regarde.
+      let aEcrire = octets, typeEcrit = type;
+      if (decision === 'validee' && type) {
+        try { aEcrire = await marquer(octets); typeEcrit = 'image/webp'; }
+        catch (e) { journal(e); decision = 'doute'; motif = "Le filigrane n'a pas pu être posé"; }
+      }
+      // On écrit la photo analysée (jamais une nouvelle lecture) dans un dossier où le membre ne peut pas écrire :
       // il ne peut donc pas remplacer la photo après la vérification.
       let chemin = p.chemin;
       if (type) {
-        const ext = type.split('/')[1];
+        const ext = typeEcrit.split('/')[1];
         chemin = decision === 'validee' ? `valide/${a.id}/${p.id}.${ext}` : `verif/${a.id}/${p.id}.${ext}`;
-        await ecrireFichier(decision === 'validee' ? 'photos' : 'photos-attente', chemin, octets, type);
+        await ecrireFichier(decision === 'validee' ? 'photos' : 'photos-attente', chemin, aEcrire, typeEcrit);
       }
       const maj = await base(`photos?id=eq.${p.id}&verif=eq.attente`, { method: 'PATCH', body: JSON.stringify({ verif: decision, motif, chemin, verif_le: new Date().toISOString() }) });
       if (!maj?.length) return null; // retirée ou déjà traitée entre-temps
