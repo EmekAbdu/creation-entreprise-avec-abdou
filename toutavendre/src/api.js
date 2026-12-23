@@ -211,6 +211,8 @@ export async function supprimerAnnonce(id) {
 const espace = p => (!p.verif || p.verif === 'validee' ? 'photos' : 'photos-attente');
 
 // Demande au serveur de vérifier les photos en attente ; renvoie l'état de l'annonce
+// Range le texte d'une annonce collée dans les cases du formulaire
+export const remplirAnnonce = texte => appelServeur('/api/remplir-annonce', { texte });
 export const verifierPhotos = annonceId => appelServeur('/api/verifier-photos', { annonceId });
 
 export async function ajouterPhoto(annonceId, blob, ordre) {

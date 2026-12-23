@@ -23,7 +23,7 @@ export default async function handler(req, res) {
     await base('rpc/liberer_photos', { method: 'POST', body: JSON.stringify({ p_annonce: a.id }) });
     const photos = await base(`photos?annonce_id=eq.${a.id}&verif=eq.attente&select=id,chemin&order=ordre&limit=15`);
     const hier = new Date(Date.now() - 86400000).toISOString();
-    const recentes = await base(`photo_verifs?user_id=eq.${a.vendeur_id}&cree_le=gt.${hier}&par=eq.auto&select=id&limit=${MAX_PAR_JOUR}`);
+    const recentes = await base(`photo_verifs?user_id=eq.${a.vendeur_id}&cree_le=gt.${hier}&par=eq.auto&decision=neq.texte&select=id&limit=${MAX_PAR_JOUR}`);
     // Sur Vercel, ce jeton est fourni à chaque appel : aucune clé d'IA à conserver
     const jetonIA = recentes.length >= MAX_PAR_JOUR ? null : (req.headers['x-vercel-oidc-token'] || process.env.VERCEL_OIDC_TOKEN);
 

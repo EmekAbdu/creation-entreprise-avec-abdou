@@ -93,7 +93,7 @@ export async function accueil(main, { aller }) {
     </div>
     <div class="accueil-depot">
       <h2>Vous avez quelque chose à vendre&nbsp;?</h2>
-      <p>Déposez votre annonce en quelques minutes. C'est gratuit.</p>
+      <p>Déposez votre annonce en quelques minutes. C'est gratuit. Déjà en ligne ailleurs ? Collez son texte, les cases se remplissent.</p>
       <a class="btn" href="/deposer">${ICONES.plus}<span>Déposer une annonce</span></a>
     </div>
   </section>
@@ -351,6 +351,15 @@ export async function deposer(main, { params, aller }) {
   main.innerHTML = `
   <div class="moyen">
     <h1>${id ? 'Modifier mon annonce' : 'Déposer une annonce'}</h1>
+    ${id ? '' : `<section class="carte coller" style="margin-bottom:16px">
+      <h2>Votre annonce est déjà sur un autre site ?</h2>
+      <p style="margin-top:0">Copiez son texte et collez-le ici : les cases se remplissent toutes seules. Vous vérifiez, vous ajoutez vos photos, c'est tout.</p>
+      <div class="champ"><label for="colle">Texte de votre annonce</label>
+        <textarea id="colle" rows="4" maxlength="12000" placeholder="Collez ici le titre, le prix et la description"></textarea>
+        <span class="aide">Seulement vos propres annonces et vos propres photos.</span></div>
+      <button class="btn" type="button" id="remplir">Remplir les cases</button>
+      <p id="etat-colle" class="petit" role="status" style="margin:10px 0 0"></p>
+    </section>`}
     <form id="form-annonce" novalidate>
       <section class="carte" style="margin-bottom:16px">
         <h2>Ce que vous vendez</h2>
@@ -461,6 +470,35 @@ export async function deposer(main, { params, aller }) {
         }));
       } catch { /* sans suggestions, la saisie libre reste possible */ }
     }, 250);
+  });
+
+  // Annonce déjà publiée ailleurs : son auteur colle le texte, les cases se remplissent
+  $('#remplir')?.addEventListener('click', async e => {
+    const btn = e.currentTarget, etat = $('#etat-colle'), texte = $('#colle').value.trim();
+    if (texte.length < 15) { message("Collez d'abord le texte de votre annonce.", 'erreur'); $('#colle').focus(); return; }
+    const deja = $('#titre').value.trim() || desc.value.trim();
+    if (deja && !confirm('Remplacer ce que vous avez déjà écrit dans les cases ?')) return;
+    boutonOccupe(btn, true, 'Lecture du texte…');
+    etat.textContent = '';
+    try {
+      const { champs: c, partiel } = await api.remplirAnnonce(texte);
+      if (!btn.isConnected) return;
+      const vus = [];
+      const mettre = (sel, v, nom) => { if (v === null || v === undefined || v === '') { vus.push(nom); return; } $(sel).value = v; };
+      mettre('#titre', c.titre, 'le titre');
+      mettre('#categorie', cats.some(x => x.id === c.categorie) ? String(c.categorie) : null, 'la catégorie');
+      mettre('#description', c.description, 'la description');
+      mettre('#prix', c.prix === null ? null : String(c.prix).replace('.', ','), 'le prix');
+      if (c.ville) { $('#ville').value = c.ville; $('#cp').value = c.code_postal || ''; if (!c.code_postal) $('#ville').dispatchEvent(new Event('input')); }
+      if (!$('#ville').value.trim()) vus.push('la ville');
+      compter(); dessinerPhotos();
+      const liste = vus.length > 1 ? vus.slice(0, -1).join(', ') + ' et ' + vus.at(-1) : vus[0];
+      etat.textContent = partiel ? 'Le texte est dans la description. Complétez les autres cases vous-même.'
+        : `C'est rempli. ${vus.length ? `Il manque ${liste}. ` : ''}Vérifiez les cases, puis ajoutez vos photos.`;
+      $('#form-annonce').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      message(etat.textContent);
+    } catch (err) { etat.textContent = erreurLisible(err); message(erreurLisible(err), 'erreur'); }
+    boutonOccupe(btn, false);
   });
 
   let cree = null;
