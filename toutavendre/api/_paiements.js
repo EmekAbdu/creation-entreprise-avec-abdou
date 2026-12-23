@@ -1,5 +1,5 @@
 // Confirmation des paiements : on ne croit jamais le navigateur, on redemande toujours à Stripe
-import { base, stripe, FORFAIT } from './_commun.js';
+import { base, stripe, FORFAIT, journal } from './_commun.js';
 
 const rpc = (nom, corps) => base('rpc/' + nom, { method: 'POST', body: JSON.stringify(corps) });
 const adresse = a => (a ? [a.line1, a.line2, [a.postal_code, a.city].filter(Boolean).join(' '), a.country && a.country !== 'FR' ? a.country : ''].filter(Boolean).join('\n') : null);
@@ -72,6 +72,6 @@ export async function fermerAnciens(userId, option) {
     try {
       await stripe(`checkout/sessions/${encodeURIComponent(p.stripe_session_id)}/expire`, { 'expand[0]': 'line_items' });
       await base(`paiements?id=eq.${p.id}&statut=eq.en_attente`, { method: 'PATCH', body: JSON.stringify({ statut: 'echoue' }) });
-    } catch { await confirmer(p).catch(e => console.error(e?.message)); } // déjà payée ou déjà fermée
+    } catch { await confirmer(p).catch(e => journal(e)); } // déjà payée ou déjà fermée
   }
 }

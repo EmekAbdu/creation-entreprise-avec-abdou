@@ -13,9 +13,16 @@ export const OPTIONS = {
 // Les prix des photos supplémentaires et des annonces professionnelles sont dans la base (table categories)
 export const FORFAIT = { centimes: 2990, nom: 'Forfait Pro mensuel' };
 
-// Espaces ou retours à la ligne ajoutés par un copier-coller : retirés
-export function cleServeur() { return (process.env.SUPABASE_SECRET_KEY || '').trim(); }
-export function cleStripe() { return (process.env.STRIPE_SECRET_KEY || '').trim(); }
+// Un copier-coller peut ajouter des espaces ou des retours à la ligne : on les retire.
+// Une clé avec des caractères impossibles est ignorée : sinon l'erreur produite recopierait la clé dans le journal.
+function lireCle(nom) {
+  const c = (process.env[nom] || '').replace(/\s+/g, '');
+  if (!/[^\x21-\x7e]/.test(c)) return c;
+  console.error(`Clé ${nom} illisible :`, forme(c));
+  return '';
+}
+export const cleServeur = () => lireCle('SUPABASE_SECRET_KEY');
+export const cleStripe = () => lireCle('STRIPE_SECRET_KEY');
 // Aide au diagnostic quand une clé est refusée : décrit sa forme, jamais son contenu
 const forme = c => `${c.length} caractères, début ${c.startsWith('sb_secret_') ? 'correct' : 'incorrect'}${c.startsWith('sb_publishable_') ? ' (clé publique)' : c.startsWith('eyJ') ? ' (ancienne clé)' : ''}${/[^\x21-\x7e]/.test(c) ? ', contient des caractères anormaux (clé masquée ?)' : ''}`;
 
@@ -65,6 +72,12 @@ export async function stripe(chemin, params = null) {
   const json = await r.json();
   if (!r.ok) throw new Error(`Stripe ${r.status}: ${json?.error?.message || ''}`);
   return json;
+}
+
+// Journal des erreurs : les clés y sont toujours masquées
+export function journal(e, contexte = '') {
+  const texte = String(e?.stack || e?.message || e).replace(/(sb_secret_|sk_live_|sk_test_|rk_live_|rk_test_|whsec_)[\s\S]{0,120}/g, '$1[masquée]').replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, '[jeton masqué]');
+  console.error(contexte, texte);
 }
 
 export function repondre(res, statut, corps) {

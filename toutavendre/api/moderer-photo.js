@@ -1,4 +1,4 @@
-import { cleServeur, utilisateurDepuisJeton, base, repondre, lireCorps, lireFichier, ecrireFichier, supprimerFichier } from './_commun.js';
+import { cleServeur, utilisateurDepuisJeton, base, repondre, lireCorps, lireFichier, ecrireFichier, supprimerFichier, journal } from './_commun.js';
 import { typeImage } from './_photos.js';
 
 // Décision de l'administrateur sur une photo en attente ou douteuse
@@ -37,7 +37,7 @@ export default async function handler(req, res) {
     const etat = await base('rpc/recalcul_verif', { method: 'POST', body: JSON.stringify({ p_annonce: p.annonce_id }) });
     return repondre(res, 200, { etat });
   } catch (e) {
-    console.error(e);
+    journal(e);
     return repondre(res, 500, { erreur: "La décision n'a pas pu être enregistrée. Réessayez." });
   }
 }

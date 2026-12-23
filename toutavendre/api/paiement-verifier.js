@@ -1,4 +1,4 @@
-import { cleServeur, cleStripe, utilisateurDepuisJeton, base, repondre, lireCorps } from './_commun.js';
+import { cleServeur, cleStripe, utilisateurDepuisJeton, base, repondre, lireCorps, journal } from './_commun.js';
 import { confirmer } from './_paiements.js';
 
 // Vérifie auprès de Stripe qu'un paiement est bien encaissé, puis applique ce qui a été acheté (une seule fois)
@@ -15,7 +15,7 @@ export default async function handler(req, res) {
     const statut = await confirmer(p);
     return repondre(res, 200, { statut, option: p.option, annonceId: p.annonce_id, paiementId: p.id });
   } catch (e) {
-    console.error(e);
+    journal(e);
     return repondre(res, 500, { erreur: 'Vérification impossible pour le moment. Réessayez dans quelques minutes.' });
   }
 }

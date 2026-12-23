@@ -1,3 +1,4 @@
+import { journal } from './_commun.js';
 // Analyse automatique d'une photo d'annonce.
 // Le modèle ne renvoie que des probabilités (0 à 1) : au moindre doute, la photo part chez l'administrateur.
 const URL_DECISIONS = 'https://ai-gateway.vercel.sh/v1/decisions';
@@ -80,7 +81,7 @@ export async function analyserPhoto(octets, jetonIA) {
     if (!r.ok) throw new Error(`IA ${r.status}: ${texte.slice(0, 200)}`);
     return decider(JSON.parse(texte).answers);
   } catch (e) {
-    console.error('Analyse photo', e?.message || e);
+    journal(e, 'Analyse photo');
     return { decision: 'doute', motif: 'Vérification automatique indisponible', scores: null };
   }
 }

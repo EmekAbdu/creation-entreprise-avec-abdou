@@ -1,4 +1,4 @@
-import { SITE_URL, cleServeur, utilisateurDepuisJeton, base, repondre, lireCorps, lireFichier, ecrireFichier, supprimerFichier } from './_commun.js';
+import { SITE_URL, cleServeur, utilisateurDepuisJeton, base, repondre, lireCorps, lireFichier, ecrireFichier, supprimerFichier, journal } from './_commun.js';
 import { analyserPhoto, typeImage } from './_photos.js';
 import { prevenirAdmin } from './_mail.js';
 
@@ -31,7 +31,7 @@ export default async function handler(req, res) {
       let octets;
       try { octets = await lireFichier('photos-attente', p.chemin); }
       catch (e) { // fichier absent (envoi interrompu) : la photo ne sera jamais affichable
-        console.error(e.message);
+        journal(e);
         await base(`photos?id=eq.${p.id}&verif=eq.attente`, { method: 'PATCH', body: JSON.stringify({ verif: 'refusee', motif: "La photo n'est pas arrivée jusqu'au site", verif_le: new Date().toISOString() }) });
         return 'refusee';
       }
@@ -57,7 +57,7 @@ export default async function handler(req, res) {
     if (doutes) await prevenirAdmin(`toutavendre : ${doutes} photo(s) à vérifier`, `Annonce : ${a.titre}\n\n${doutes} photo(s) attendent votre décision. L'annonce reste cachée en attendant.\n\nOuvrir : ${SITE_URL}/moderation`);
     return repondre(res, 200, { etat, validees: resultats.filter(r => r === 'validee').length, doutes, refusees: resultats.filter(r => r === 'refusee').length });
   } catch (e) {
-    console.error(e);
+    journal(e);
     return repondre(res, 500, { erreur: 'La vérification des photos a échoué. Elle sera relancée depuis « Mes annonces ».' });
   }
 }

@@ -1,4 +1,4 @@
-import { OPTIONS, FORFAIT, SITE_URL, cleServeur, cleStripe, utilisateurDepuisJeton, base, stripe, repondre, lireCorps } from './_commun.js';
+import { OPTIONS, FORFAIT, SITE_URL, cleServeur, cleStripe, utilisateurDepuisJeton, base, stripe, repondre, lireCorps, journal } from './_commun.js';
 import { fermerAnciens } from './_paiements.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -91,7 +91,7 @@ export default async function handler(req, res) {
     return repondre(res, 200, { url: session.url });
   } catch (e) {
     if (e instanceof Refus) return repondre(res, e.statut, { erreur: e.message });
-    console.error(e);
+    journal(e);
     return repondre(res, 500, { erreur: 'Le paiement n’a pas pu démarrer. Réessayez dans quelques minutes.' });
   }
 }

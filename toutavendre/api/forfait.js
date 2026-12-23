@@ -1,4 +1,4 @@
-import { cleServeur, cleStripe, utilisateurDepuisJeton, base, stripe, repondre, lireCorps } from './_commun.js';
+import { cleServeur, cleStripe, utilisateurDepuisJeton, base, stripe, repondre, lireCorps, journal } from './_commun.js';
 import { synchroniserForfait } from './_paiements.js';
 
 // Le professionnel arrête son forfait (il reste valable jusqu'à la fin du mois payé) ou annule cet arrêt
@@ -16,7 +16,7 @@ export default async function handler(req, res) {
     await synchroniserForfait(f.stripe_abonnement);
     return repondre(res, 200, { ok: true });
   } catch (e) {
-    console.error(e);
+    journal(e);
     return repondre(res, 500, { erreur: "La demande n'a pas abouti. Réessayez dans quelques minutes, ou écrivez-nous." });
   }
 }

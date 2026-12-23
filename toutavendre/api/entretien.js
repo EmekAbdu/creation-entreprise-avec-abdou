@@ -1,4 +1,4 @@
-import { SITE_URL, SUPABASE_URL, cleServeur, cleStripe, base, repondre, supprimerFichier } from './_commun.js';
+import { SITE_URL, SUPABASE_URL, cleServeur, cleStripe, base, repondre, supprimerFichier, journal } from './_commun.js';
 import { mailActif, prevenirMembre } from './_mail.js';
 import { confirmer, synchroniserForfait } from './_paiements.js';
 
@@ -16,11 +16,11 @@ export default async function handler(req, res) {
     if (cleStripe()) {
       // Paiements réussis dont la fenêtre a été fermée avant le retour sur le site
       for (const p of await base(`paiements?statut=in.(en_attente,paye)&stripe_session_id=not.is.null&cree_le=gt.${ilYA(4)}&select=*&limit=100`)) {
-        try { if (await confirmer(p) === 'applique') bilan.paiements++; } catch (e) { bilan.erreurs++; console.error(e?.message); }
+        try { if (await confirmer(p) === 'applique') bilan.paiements++; } catch (e) { bilan.erreurs++; journal(e); }
       }
       // Forfaits : mois suivant payé, carte refusée, arrêt
       for (const f of await base(`forfaits?statut=neq.termine&select=stripe_abonnement&order=maj_le&limit=100`)) {
-        try { await synchroniserForfait(f.stripe_abonnement); bilan.forfaits++; } catch (e) { bilan.erreurs++; console.error(e?.message); }
+        try { await synchroniserForfait(f.stripe_abonnement); bilan.forfaits++; } catch (e) { bilan.erreurs++; journal(e); }
       }
     }
     // Photos supplémentaires jamais payées : effacées après 30 jours
@@ -35,7 +35,7 @@ export default async function handler(req, res) {
     if (mailActif()) bilan.rappels = await rappeler();
     return repondre(res, 200, { fait: true, ...bilan });
   } catch (e) {
-    console.error(e);
+    journal(e);
     return repondre(res, 500, { erreur: 'Entretien interrompu' });
   }
 }
