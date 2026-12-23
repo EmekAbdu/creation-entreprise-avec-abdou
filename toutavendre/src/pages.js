@@ -81,7 +81,7 @@ export async function accueil(main, { aller }) {
   main.innerHTML = `
   <section class="accueil-haut">
     <div>
-      <h1>Achetez et vendez près de chez vous</h1>
+      <h1>Achetez et vendez partout en France</h1>
       <p>Véhicules, immobilier, multimédia, maison, mode et bien plus, entre particuliers et professionnels.</p>
       <form class="form-accueil" id="form-accueil">
         <label class="cache" for="q-accueil">Que recherchez-vous ?</label>
