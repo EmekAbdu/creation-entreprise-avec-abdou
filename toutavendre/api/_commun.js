@@ -60,7 +60,7 @@ export async function lireFichier(espace, chemin) {
   return Buffer.from(await r.arrayBuffer());
 }
 export async function ecrireFichier(espace, chemin, octets, type) {
-  const r = await fetch(cheminFichier(espace, chemin), { method: 'POST', headers: { ...enTetes(), 'Content-Type': type, 'x-upsert': 'true', 'cache-control': 'max-age=31536000' }, body: octets });
+  const r = await fetch(cheminFichier(espace, chemin), { method: 'POST', headers: { ...enTetes(), 'Content-Type': type, 'x-upsert': 'true', 'cache-control': 'max-age=3600' }, body: octets });
   if (!r.ok) throw new Error(`Écriture photo ${r.status}: ${(await r.text()).slice(0, 150)}`);
 }
 export async function supprimerFichier(espace, chemin) {
