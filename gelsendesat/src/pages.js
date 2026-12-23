@@ -678,7 +678,7 @@ export async function messagerie(main, { params, aller }) {
           <span class="apercu" style="display:block">${c.dernier ? (c.dernier.auteur_id === moi.id ? 'Siz: ' : '') + esc(c.dernier.texte) : 'Henüz mesaj yok'}</span></span></a>`;
       }).join('') : `<div class="vide"><p>Henüz konuşma yok. Bir satıcıya yazmak için ilanı açıp « Mesaj gönder » butonuna dokunun.</p></div>`}
     </div>
-    <div class="fil-conv" id="fil-conv">${actuelle ? '<p class="chargement">Chargement…</p>' : '<div class="vide" style="margin:auto"><p>Bir konuşma seçin.</p></div>'}</div>
+    <div class="fil-conv" id="fil-conv">${actuelle ? '<p class="chargement">Yükleniyor…</p>' : '<div class="vide" style="margin:auto"><p>Bir konuşma seçin.</p></div>'}</div>
   </div>`;
   if (!actuelle) return;
 

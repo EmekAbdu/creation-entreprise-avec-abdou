@@ -92,7 +92,7 @@ export async function accueil(main, { aller }) {
       </form>
     </div>
     <div class="accueil-depot">
-      <h2>Vous avez quelque chose à vendre ?</h2>
+      <h2>Vous avez quelque chose à vendre&nbsp;?</h2>
       <p>Déposez votre annonce en quelques minutes. C'est gratuit.</p>
       <a class="btn" href="/deposer">${ICONES.plus}<span>Déposer une annonce</span></a>
     </div>

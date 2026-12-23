@@ -124,7 +124,7 @@ async function afficher() {
     if (connecte && !(await utilisateur())) {
       return aller('/connexion?retour=' + encodeURIComponent(location.pathname + location.search), true);
     }
-    main.innerHTML = '<p class="chargement">Chargement…</p>';
+    main.innerHTML = '<p class="chargement">Yükleniyor…</p>';
     try {
       nettoyage = await page(main, { params: m.slice(1), query, aller });
     } catch (e) {
