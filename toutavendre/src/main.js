@@ -81,6 +81,7 @@ function cadre() {
         <li><a href="/cgu">Conditions générales d'utilisation</a></li>
         <li><a href="/mentions-legales">Mentions légales</a></li>
         <li><a href="/confidentialite">Données personnelles</a></li>
+        <li><a href="https://www.facebook.com/profile.php?id=61597941692498" target="_blank" rel="noopener">Notre page Facebook</a></li>
       </ul>
       <p class="legal">toutavendre — ${esc(SITE.editeur.nom)}, ${esc(SITE.editeur.adresse)} · SIRET ${esc(SITE.editeur.siret)}, ${esc(SITE.editeur.rcs)}</p>
     </div>
