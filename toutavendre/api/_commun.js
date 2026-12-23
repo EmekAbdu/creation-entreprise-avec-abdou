@@ -13,8 +13,11 @@ export const OPTIONS = {
 // Les prix des photos supplémentaires et des annonces professionnelles sont dans la base (table categories)
 export const FORFAIT = { centimes: 2990, nom: 'Forfait Pro mensuel' };
 
-export function cleServeur() { return process.env.SUPABASE_SECRET_KEY || ''; }
-export function cleStripe() { return process.env.STRIPE_SECRET_KEY || ''; }
+// Espaces ou retours à la ligne ajoutés par un copier-coller : retirés
+export function cleServeur() { return (process.env.SUPABASE_SECRET_KEY || '').trim(); }
+export function cleStripe() { return (process.env.STRIPE_SECRET_KEY || '').trim(); }
+// Aide au diagnostic quand une clé est refusée : décrit sa forme, jamais son contenu
+const forme = c => `${c.length} caractères, début ${c.startsWith('sb_secret_') ? 'correct' : 'incorrect'}${c.startsWith('sb_publishable_') ? ' (clé publique)' : c.startsWith('eyJ') ? ' (ancienne clé)' : ''}${/[^\x21-\x7e]/.test(c) ? ', contient des caractères anormaux (clé masquée ?)' : ''}`;
 
 export async function utilisateurDepuisJeton(req) {
   const auth = req.headers.authorization || '';
@@ -30,6 +33,7 @@ export async function base(chemin, options = {}) {
     headers: { apikey: cleServeur(), Authorization: `Bearer ${cleServeur()}`, 'Content-Type': 'application/json', Prefer: 'return=representation', ...(options.headers || {}) },
   });
   const texte = await r.text();
+  if (r.status === 401) console.error('Clé SUPABASE_SECRET_KEY refusée :', forme(cleServeur()));
   if (!r.ok) throw new Error(`Base ${r.status}: ${texte.slice(0, 200)}`);
   return texte ? JSON.parse(texte) : null;
 }
