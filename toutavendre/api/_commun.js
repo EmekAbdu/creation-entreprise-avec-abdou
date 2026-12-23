@@ -5,11 +5,13 @@ export const SITE_URL = 'https://toutavendre.fr';
 
 // Options payantes : prix en centimes, toujours sous le minimum relevé chez leboncoin (décembre 2026)
 export const OPTIONS = {
-  remontee: { centimes: 349, nom: 'Remontée en tête de liste', jours: 0 },
-  urgent: { centimes: 199, nom: 'Logo « Urgent » pendant 30 jours', jours: 30 },
-  une_7j: { centimes: 449, nom: 'À la une pendant 7 jours', jours: 7 },
-  une_30j: { centimes: 1090, nom: 'À la une pendant 30 jours', jours: 30 },
+  remontee: { centimes: 79, nom: 'Remontée en tête de liste' },
+  urgent: { centimes: 199, nom: 'Logo « Urgent » pendant 30 jours' },
+  une_7j: { centimes: 449, nom: 'À la une pendant 7 jours' },
+  une_30j: { centimes: 1090, nom: 'À la une pendant 30 jours' },
 };
+// Les prix des photos supplémentaires et des annonces professionnelles sont dans la base (table categories)
+export const FORFAIT = { centimes: 2990, nom: 'Forfait Pro mensuel' };
 
 export function cleServeur() { return process.env.SUPABASE_SECRET_KEY || ''; }
 export function cleStripe() { return process.env.STRIPE_SECRET_KEY || ''; }
@@ -30,6 +32,24 @@ export async function base(chemin, options = {}) {
   const texte = await r.text();
   if (!r.ok) throw new Error(`Base ${r.status}: ${texte.slice(0, 200)}`);
   return texte ? JSON.parse(texte) : null;
+}
+
+// Fichiers (stockage Supabase), avec la clé du serveur
+const cheminFichier = (espace, chemin) => `${SUPABASE_URL}/storage/v1/object/${espace}/${chemin.split('/').map(encodeURIComponent).join('/')}`;
+const enTetes = () => ({ apikey: cleServeur(), Authorization: `Bearer ${cleServeur()}` });
+
+export async function lireFichier(espace, chemin) {
+  const r = await fetch(cheminFichier(espace, chemin), { headers: enTetes() });
+  if (!r.ok) throw new Error(`Lecture photo ${r.status}`);
+  return Buffer.from(await r.arrayBuffer());
+}
+export async function ecrireFichier(espace, chemin, octets, type) {
+  const r = await fetch(cheminFichier(espace, chemin), { method: 'POST', headers: { ...enTetes(), 'Content-Type': type, 'x-upsert': 'true', 'cache-control': 'max-age=31536000' }, body: octets });
+  if (!r.ok) throw new Error(`Écriture photo ${r.status}: ${(await r.text()).slice(0, 150)}`);
+}
+export async function supprimerFichier(espace, chemin) {
+  const r = await fetch(cheminFichier(espace, chemin), { method: 'DELETE', headers: enTetes() });
+  if (!r.ok) console.error('Suppression photo', r.status);
 }
 
 export async function stripe(chemin, params = null) {

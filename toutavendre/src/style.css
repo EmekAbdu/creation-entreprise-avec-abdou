@@ -62,7 +62,7 @@ main.conteneur { padding-top: 20px; padding-bottom: 48px; min-height: 60vh; }
 .champ { display: grid; gap: 6px; margin-bottom: 16px; }
 .champ label { font-weight: 600; font-size: .95rem; }
 .champ .aide { font-size: .85rem; color: var(--gris); }
-input[type=text], input[type=email], input[type=password], input[type=tel], input[type=search], input[type=number], select, textarea {
+input[type=text], input[type=email], input[type=url], input[type=password], input[type=tel], input[type=search], input[type=number], select, textarea {
   width: 100%; border: 1px solid #cfd3d8; border-radius: 10px; padding: 11px 12px; background: var(--blanc); min-height: 44px;
 }
 textarea { min-height: 160px; resize: vertical; }
@@ -256,3 +256,32 @@ dialog::backdrop { background: rgba(0,0,0,.4); }
   h1 { font-size: 1.35rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Vérification des photos */
+.statut-verif-attente, .statut-verif-doute { background: #fff8e1; color: #8d6e00; }
+.statut-verif-refusee { background: #fdecea; color: var(--rouge); }
+.zone-photos .ph .tag-refus { position: absolute; top: 4px; left: 4px; background: var(--rouge); color: #fff; font-size: .7rem; font-weight: 700; border-radius: 6px; padding: 1px 6px; }
+.zone-photos .ph .tag-doute { background: #8d6e00; }
+.photos-moderation { margin-bottom: 28px; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.photo-floue { display: grid; place-items: center; width: 100%; aspect-ratio: 4/3; border: 0; padding: 0; border-radius: 10px; overflow: hidden; background: #eee; cursor: pointer; }
+.photo-floue img { width: 100%; height: 100%; object-fit: contain; filter: blur(22px); }
+.photo-floue.vue img { filter: none; }
+.liste-import { max-height: 340px; overflow: auto; border: 1px solid var(--bord); border-radius: 10px; }
+.liste-import > div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--bord); }
+.liste-import > div:last-child { border-bottom: 0; }
+
+/* Tarifs, publication, factures */
+.table-prix { width: 100%; border-collapse: collapse; margin: 12px 0; }
+.table-prix th, .table-prix td { text-align: left; font-weight: 400; padding: 10px 8px; border-bottom: 1px solid var(--bord); vertical-align: top; }
+.table-prix td:last-child, .table-prix thead th:last-child { text-align: right; font-weight: 600; }
+.table-prix thead th, .table-prix tfoot th { font-weight: 600; }
+.table-prix tfoot td, .table-prix tfoot th { border-bottom: 0; }
+.liste-import > label { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--bord); cursor: pointer; }
+.liste-import > label:last-child { border-bottom: 0; }
+.liste-factures { list-style: none; padding: 0; margin: 14px 0 0; }
+.liste-factures li { display: grid; grid-template-columns: 1fr auto auto; gap: 14px; padding: 8px 0; border-top: 1px solid var(--bord); }
+.facture { max-width: 800px; margin: 0 auto; }
+.facture-tete { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.etroit .miniatures img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; }
+.etroit .miniatures { display: flex; flex-wrap: wrap; gap: 8px; }
+@media print { .entete, .pied, .non-imprime, .cache { display: none !important; } body { background: #fff; } .facture { border: 0; box-shadow: none; max-width: none; } }

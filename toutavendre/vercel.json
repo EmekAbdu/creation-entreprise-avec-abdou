@@ -4,7 +4,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/((?!assets/|api/|.*\\.(?:png|ico|svg|txt|xml|webmanifest|html)$).*)",
+      "source": "/((?!assets/|api/|.*\\.(?:png|ico|svg|txt|xml|webmanifest|html|xlsx)$).*)",
       "destination": "/index.html"
     }
   ],
@@ -50,6 +50,12 @@
           "value": "no-store"
         }
       ]
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/entretien",
+      "schedule": "17 3 * * *"
     }
   ]
 }

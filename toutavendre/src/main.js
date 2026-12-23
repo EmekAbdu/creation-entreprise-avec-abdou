@@ -1,9 +1,10 @@
 import './style.css';
-import { sb, utilisateur, categories, nombreNonLus } from './api.js';
+import { sb, utilisateur, categories, nombreNonLus, estAdmin, nombreAVerifier } from './api.js';
 import { esc, $ } from './outils.js';
 import { ICONES } from './icones.js';
 import { SITE } from './config.js';
 import * as P from './pages.js';
+import * as T from './pro.js';
 import * as L from './legal.js';
 
 const ROUTES = [
@@ -17,6 +18,12 @@ const ROUTES = [
   [/^\/mot-de-passe-oublie$/, P.motDePasseOublie],
   [/^\/nouveau-mot-de-passe$/, P.nouveauMotDePasse],
   [/^\/mes-annonces$/, P.mesAnnonces, true],
+  [/^\/importer$/, P.importer, true],
+  [/^\/tarifs$/, T.tarifs],
+  [/^\/professionnels$/, T.professionnels],
+  [/^\/publier$/, T.publier, true],
+  [/^\/photos-plus\/([0-9a-f-]{36})$/, T.photosPlus, true],
+  [/^\/facture\/([0-9a-f-]{36})$/, T.facture, true],
   [/^\/favoris$/, P.favoris, true],
   [/^\/messages$/, P.messagerie, true],
   [/^\/messages\/([0-9a-f-]{36})$/, P.messagerie, true],
@@ -60,11 +67,13 @@ function cadre() {
     <div class="conteneur">
       <div>
         <img src="/logo-toutavendre.png" alt="toutavendre" width="160" height="25" style="height:25px;width:auto;margin-bottom:10px">
-        <p style="margin:0">Petites annonces entre particuliers et professionnels. Le dépôt d'annonce est gratuit.</p>
+        <p style="margin:0">Petites annonces entre particuliers et professionnels. Le dépôt est gratuit pour les particuliers.</p>
       </div>
       <ul>
         <li><a href="/deposer">Déposer une annonce</a></li>
         <li><a href="/recherche">Toutes les annonces</a></li>
+        <li><a href="/professionnels">Vendeurs professionnels</a></li>
+        <li><a href="/tarifs">Tarifs</a></li>
         <li><a href="/regles-de-diffusion">Règles de diffusion</a></li>
         <li><a href="/contact">Nous contacter</a></li>
       </ul>
@@ -88,7 +97,12 @@ async function majEntete() {
     const lm = $('#lien-messages');
     lm.querySelector('.pastille')?.remove();
     if (n > 0) lm.insertAdjacentHTML('beforeend', `<span class="pastille" aria-label="${n} message(s) non lu(s)">${n > 99 ? '99+' : n}</span>`);
+    // Pour l'administrateur : nombre de photos qui attendent sa décision
+    const v = await estAdmin().then(oui => (oui ? nombreAVerifier() : 0)).catch(() => 0);
+    lien.querySelector('.pastille')?.remove();
+    if (v > 0) { lien.href = '/moderation'; lien.insertAdjacentHTML('beforeend', `<span class="pastille" aria-label="${v} photo(s) à vérifier">${v}</span>`); }
   } else {
+    lien.querySelector('.pastille')?.remove();
     lien.href = '/connexion';
     lien.querySelector('.libelle').textContent = 'Se connecter';
     $('#lien-messages .pastille')?.remove();
@@ -146,7 +160,7 @@ document.addEventListener('click', e => {
   const a = e.target.closest('a[href]');
   if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') return;
   const url = new URL(a.href, location.href);
-  if (url.origin !== location.origin || a.hasAttribute('download') || /\.(png|xml|txt|html)$/.test(url.pathname)) return;
+  if (url.origin !== location.origin || a.hasAttribute('download') || /\.(png|xml|txt|html|xlsx)$/.test(url.pathname)) return;
   if (url.hash && url.pathname === location.pathname) return;
   e.preventDefault();
   aller(url.pathname + url.search);
