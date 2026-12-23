@@ -21,7 +21,12 @@ function lireCle(nom) {
   console.error(`Clé ${nom} illisible :`, forme(c));
   return '';
 }
-export const cleServeur = () => lireCle('SUPABASE_SECRET_KEY');
+// Une clé secrète Supabase a toujours la même forme (sb_secret_ + 22 caractères + _ + 8 caractères) :
+// une lettre tapée en trop après le collage est ignorée.
+export function cleServeur() {
+  const c = lireCle('SUPABASE_SECRET_KEY');
+  return c.match(/^sb_secret_[A-Za-z0-9_-]{22}_[A-Za-z0-9_-]{8}/)?.[0] || c;
+}
 export const cleStripe = () => lireCle('STRIPE_SECRET_KEY');
 // Aide au diagnostic quand une clé est refusée : décrit sa forme, jamais son contenu
 const forme = c => `${c.length} caractères, début ${c.startsWith('sb_secret_') ? 'correct' : 'incorrect'}${c.startsWith('sb_publishable_') ? ' (clé publique)' : c.startsWith('eyJ') ? ' (ancienne clé)' : ''}${/[^\x21-\x7e]/.test(c) ? ', contient des caractères anormaux (clé masquée ?)' : ''}`;
