@@ -17,6 +17,7 @@ const espaces = h => h.replace(/>[^<]+</g, t => t.replace(/ ([:;?!»])/g, '\u00a
 const menu = [['recherche', 'Recherche', '/recherche/'], ['abonnement', 'Abonnement', '/abonnement/'], ['blog', 'Guides', '/blog/'], ['contact', 'Contact', '/contact/']];
 const gabarit = p => `<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="LZjZK726nFOOUU6ESlxMOaYgFrQcFeInd-y939c6Hx4">
 <title>${esc(p.titre)}</title><meta name="description" content="${esc(p.desc)}">
 ${p.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${RACINE}${p.url}">`}
 <meta property="og:title" content="${esc(p.titre)}"><meta property="og:description" content="${esc(p.desc)}"><meta property="og:type" content="website"><meta property="og:url" content="${RACINE}${p.url}"><meta property="og:image" content="${RACINE}/images/partage.png"><meta property="og:locale" content="fr_FR">
