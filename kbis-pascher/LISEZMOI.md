@@ -12,3 +12,4 @@ La base est créée dans Vercel > Storage (Neon, Francfort, formule gratuite). L
 Après l'ajout d'une clé dans Vercel, une nouvelle mise en ligne est nécessaire pour qu'elle soit prise en compte.
 La boîte info@ a la double sécurité : `SMTP_PASS` est un mot de passe d'application Hostinger, pas le mot de passe habituel.
 Stripe : clé limitée « kbis-pascher_site » (6 autorisations en écriture : Customers, Products, Prices, Subscriptions, Checkout Sessions, Customer Portal), posée le 24/12/2026.
+Bascule faite le 24/12/2026. Retour en arrière chez Hostinger (DNS) : ALIAS @ → kbis-pascher.fr.cdn.hstgr.net et CNAME www → www.kbis-pascher.fr.cdn.hstgr.net (retirer la ligne A @). Ancien site WordPress gardé chez Hostinger jusqu'à fin janvier 2027.

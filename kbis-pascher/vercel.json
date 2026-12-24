@@ -19,6 +19,17 @@
   ],
   "redirects": [
     {
+      "source": "/:p*",
+      "has": [
+        {
+          "type": "host",
+          "value": "nouveau.kbis-pascher.fr"
+        }
+      ],
+      "destination": "https://kbis-pascher.fr/:p*",
+      "permanent": true
+    },
+    {
       "source": "/sitemap_index.xml",
       "destination": "/sitemap.xml",
       "permanent": true
