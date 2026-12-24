@@ -5,4 +5,4 @@ Disallow: /messages
 Disallow: /mes-annonces
 Disallow: /favoris
 Disallow: /profil
-Sitemap: https://gelsendesat.vercel.app/sitemap.xml
+Sitemap: https://gelsendesat.com/sitemap.xml

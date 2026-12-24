@@ -6,7 +6,7 @@ export const SUPABASE_KEY = 'sb_publishable_BcYZ1QUq1ySltnQnsIJhng_gYCfJgoR';
 export const SITE = {
   code: 'gelsendesat',
   nom: 'GelSendeSat',
-  domaine: 'gelsendesat.vercel.app',
+  domaine: 'gelsendesat.com',
   devise: 'TRY',
   langue: 'tr-TR',
   editeur: {
