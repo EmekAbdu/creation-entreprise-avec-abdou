@@ -27,7 +27,7 @@ export const T = {
     '/confidentialite': ['Données personnelles', 'Quelles données toutavendre.fr utilise, pourquoi, combien de temps, et comment exercer vos droits.'],
     '/contact': ['Nous contacter', "Une question, un problème avec une annonce ? Écrivez à l'équipe de toutavendre.fr."],
   },
-  mots: { accueil: 'Accueil', introuvable: "Cette annonce n'est plus disponible", autres: 'Voir les autres annonces', prixLibre: 'Prix à discuter', categories: 'Catégories', dernieres: 'Dernières annonces', deposer: 'Déposer une annonce', aucune: 'Aucune annonce dans cette catégorie pour le moment.', a: v => ` à ${v}`, pro: 'Vendeur professionnel', part: 'Vendeur particulier', suffixe: 'annonces' },
+  mots: { accueil: 'Accueil', introuvable: "Cette annonce n'est plus disponible", autres: 'Voir les autres annonces', prixLibre: 'Prix à discuter', categories: 'Catégories', dernieres: 'Dernières annonces', deposer: 'Déposer une annonce', aucune: 'Aucune annonce dans cette catégorie pour le moment.', gratuit: 'Gratuit', a: v => (/^partout/i.test(v) ? ', partout en France' : ` à ${v}`), pro: 'Vendeur professionnel', part: 'Vendeur particulier', suffixe: 'annonces' },
 };
 export const texteCategorie = c => T.categories[c?.slug] || { titre: c?.nom || '', texte: '' };
 export const lienCategorie = c => (c?.slug ? `/${T.dossier}/${c.slug}` : '/recherche');

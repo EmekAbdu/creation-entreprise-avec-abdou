@@ -75,7 +75,7 @@ ${barre('q-accueil')}
 
 <section class="bloc"><div class="cadre">
 <div class="tete"><h2>Guides pour créer et gérer une entreprise</h2><p><a href="/blog/">Voir tous les guides</a></p></div>
-<ul class="guides">${['immatriculation-au-rcs-tout-ce-quil-faut-savoir-en-2026', 'sarl-vs-sas-quelle-difference-et-comment-choisir-en-2026', '198-2', 'capital-social-quel-montant-choisir-pour-votre-entreprise-en-2026'].map(s => articles.find(a => a.slug === s)).map(a => `<li><a href="/${a.slug}/">${a.titre}</a></li>`).join('')}</ul>
+<ul class="guides">${['immatriculation-au-rcs-tout-ce-quil-faut-savoir-en-2026', 'sarl-vs-sas-quelle-difference-et-comment-choisir-en-2026', 'auto-entrepreneur-ou-sasu-que-choisir-en-2026', 'capital-social-quel-montant-choisir-pour-votre-entreprise-en-2026'].map(s => articles.find(a => a.slug === s)).map(a => `<li><a href="/${a.slug}/">${a.titre}</a></li>`).join('')}</ul>
 </div></section>
 
 <section class="bloc fond"><div class="cadre deux">

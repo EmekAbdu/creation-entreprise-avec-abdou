@@ -1,6 +1,8 @@
 // Articles repris de l'ancien site (mêmes adresses), avec les erreurs corrigées et les chiffres 2026 vérifiés
 import { readFileSync } from 'node:fs';
 const brut = JSON.parse(readFileSync(new URL('../donnees/kbis-pascher-articles.json', import.meta.url), 'utf8').replace(/^\uFEFF/, ''));
+// Ancienne adresse illisible : la nouvelle dit de quoi parle la page (redirection dans vercel.json)
+const ADRESSES = { '198-2': 'auto-entrepreneur-ou-sasu-que-choisir-en-2026' };
 const GUICHET = '<a href="https://formalites.entreprises.gouv.fr" target="_blank" rel="noopener">formalites.entreprises.gouv.fr</a>';
 const EI = '<p>Depuis le 15 mai 2022, le patrimoine personnel d’un entrepreneur individuel, micro-entrepreneur compris, est séparé par défaut de son patrimoine professionnel. Cette protection tombe en cas de caution personnelle.</p>';
 const R = {
@@ -63,5 +65,5 @@ export const articles = brut.map(a => {
   h = h.replace(/href="\/recherche"/g, 'href="/recherche/"').replace(/href="\/abonnement"/g, 'href="/abonnement/"').replace(/ — /g, ' : ').replace(/K-Bis/g, 'Kbis').replace(/<p>\s*<\/p>/g, '');
   if (/<(script|iframe|style)|on\w+=/i.test(h)) throw new Error('contenu inattendu');
   const texte = h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-  return { slug: a.slug, titre: entites(a.title.rendered), date: a.date.slice(0, 10), html: h, resume: texte.slice(0, 150).replace(/\s\S*$/, '') + '…' };
+  return { slug: ADRESSES[a.slug] || a.slug, titre: entites(a.title.rendered), date: a.date.slice(0, 10), html: h, resume: texte.slice(0, 150).replace(/\s\S*$/, '') + '…' };
 });

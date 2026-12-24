@@ -136,3 +136,5 @@ footer.foot{background:var(--ink);color:#d7d9e6;padding:48px 0;font-size:15px}
 .page h2{font-size:22px;margin:30px 0 8px;max-width:none}
 .page p,.page li{max-width:72ch;margin-bottom:8px}
 .page ul{padding-left:22px}
+
+.page.guide h1{max-width:24ch;line-height:1.14;text-wrap:balance}.page.guide .compare{margin:24px 0}.page.guide ol{padding-left:22px;margin-bottom:8px}.page.guide h2{font-size:26px;margin:38px 0 10px}

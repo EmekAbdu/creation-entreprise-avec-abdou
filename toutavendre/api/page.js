@@ -7,7 +7,7 @@ import { SUPABASE_URL, SUPABASE_KEY } from '../src/config.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const json = o => JSON.stringify(o).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, ' ');
 const court = (s, n = 155) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim(); return t.length <= n ? t : t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…'; };
-const prix = c => (c === null || c === undefined ? T.mots.prixLibre : new Intl.NumberFormat(T.langue, { style: 'currency', currency: T.devise, maximumFractionDigits: c % 100 ? 2 : 0 }).format(c / 100));
+const prix = c => (c === null || c === undefined ? T.mots.prixLibre : c === 0 ? T.mots.gratuit : new Intl.NumberFormat(T.langue, { style: 'currency', currency: T.devise, maximumFractionDigits: c % 100 ? 2 : 0 }).format(c / 100));
 const photo = p => `${SUPABASE_URL}/storage/v1/object/public/photos/${p.chemin.split('/').map(encodeURIComponent).join('/')}`;
 const photos = a => (a.photos || []).filter(p => p.verif === 'validee').sort((x, y) => x.ordre - y.ordre).map(photo);
 

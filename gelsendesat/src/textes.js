@@ -25,7 +25,7 @@ export const T = {
     '/confidentialite': ['KVKK aydınlatma metni', 'GelSendeSat hangi kişisel verileri, neden ve ne kadar süre kullanır, haklarınızı nasıl kullanırsınız.'],
     '/contact': ['Bize ulaşın', 'Sorunuz mu var, bir ilanla ilgili sorun mu yaşadınız? GelSendeSat ekibine yazın.'],
   },
-  mots: { accueil: 'Ana sayfa', introuvable: 'Bu ilan artık yayında değil', autres: 'Diğer ilanları gör', prixLibre: 'Fiyat sorunuz', categories: 'Kategoriler', dernieres: 'Son ilanlar', deposer: 'İlan ver', aucune: 'Bu kategoride henüz ilan yok.', a: v => `, ${v}`, pro: 'Kurumsal satıcı', part: 'Bireysel satıcı', suffixe: 'ilanlar' },
+  mots: { accueil: 'Ana sayfa', introuvable: 'Bu ilan artık yayında değil', autres: 'Diğer ilanları gör', prixLibre: 'Fiyat sorunuz', categories: 'Kategoriler', dernieres: 'Son ilanlar', deposer: 'İlan ver', aucune: 'Bu kategoride henüz ilan yok.', gratuit: 'Ücretsiz', a: v => `, ${v}`, pro: 'Kurumsal satıcı', part: 'Bireysel satıcı', suffixe: 'ilanlar' },
 };
 export const texteCategorie = c => T.categories[c?.slug] || { titre: c?.nom || '', texte: '' };
 export const lienCategorie = c => (c?.slug ? `/${T.dossier}/${c.slug}` : '/recherche');

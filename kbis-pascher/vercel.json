@@ -48,6 +48,16 @@
       "source": "/accueil/",
       "destination": "/",
       "permanent": true
+    },
+    {
+      "source": "/198-2/",
+      "destination": "/auto-entrepreneur-ou-sasu-que-choisir-en-2026/",
+      "permanent": true
+    },
+    {
+      "source": "/198-2",
+      "destination": "/auto-entrepreneur-ou-sasu-que-choisir-en-2026/",
+      "permanent": true
     }
   ],
   "headers": [

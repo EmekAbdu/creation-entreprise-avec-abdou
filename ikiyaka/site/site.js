@@ -163,9 +163,13 @@
   }
 
   var q = new URLSearchParams(location.search).get("lang");
-  var start = q || stored() || ((navigator.language || "").toLowerCase().indexOf("tr") === 0 ? "tr" : "fr");
+  var pageTurque = /^\/tr(\.html)?\/?$/.test(location.pathname);
+  var start = pageTurque ? "tr" : q || stored() || ((navigator.language || "").toLowerCase().indexOf("tr") === 0 ? "tr" : "fr");
   apply(start === "tr" ? "tr" : "fr");
   document.querySelectorAll("[data-lang-toggle]").forEach(function (b) {
-    b.addEventListener("click", function () { apply(lang === "tr" ? "fr" : "tr"); });
+    b.addEventListener("click", function () {
+      if (pageTurque) { try { localStorage.setItem("iy_lang", "fr"); } catch (e) {} location.href = "/?lang=fr"; return; }
+      apply(lang === "tr" ? "fr" : "tr");
+    });
   });
 })();
