@@ -20,7 +20,8 @@ export const baseActive = () => Boolean(urlBase() && cle('SUPABASE_SECRET_KEY'))
 export function site(req) {
   const h = String(req.headers['x-forwarded-host'] || req.headers.host || '');
   if (!EN_LIGNE) return `http://${h}`;
-  return /^(www\.)?kbis-pascher\.fr$/.test(h) || !/^[a-z0-9.-]+\.vercel\.app$/.test(h) ? 'https://kbis-pascher.fr' : `https://${h}`;
+  // Seules nos adresses d'essai sont reprises telles quelles : tout le reste revient au vrai site
+  return h === 'nouveau.kbis-pascher.fr' || h === process.env.VERCEL_URL || h === 'kbis-pascher.vercel.app' ? `https://${h}` : 'https://kbis-pascher.fr';
 }
 
 export function journalErreur(e, contexte = '') {
