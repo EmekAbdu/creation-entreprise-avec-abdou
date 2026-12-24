@@ -49,5 +49,6 @@ export default async function taches(req, res) {
     await sql("delete from codes where expire_le < now() - interval '1 hour'"); await sql('delete from sessions where expire_le < now()');
     await sql('delete from compteurs where expire_le < now()'); await sql("delete from journal where le < now() - interval '365 days'");
   });
+  console.log('Tâches', JSON.stringify(bilan));
   res.status(200).json({ ok: true, ...bilan });
 }
