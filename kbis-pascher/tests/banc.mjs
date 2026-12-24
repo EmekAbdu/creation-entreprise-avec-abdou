@@ -31,7 +31,7 @@ export async function demarrer(port = 3100) {
     if (req.headers.authorization !== 'Bearer sk_test_banc') return rep({ error: { message: 'clé' } }, 401);
     if (req.method === 'GET') {
       if (c === 'prices') return l(S.prix); if (c === 'customers') return l(Object.values(S.clients).filter(x => x.email === p.email));
-      if (c === 'subscriptions') return l(Object.values(S.subs).filter(x => x.customer === p.customer)); if (c === 'billing_portal/configurations') return l(S.portails);
+      if (c === 'subscriptions' && !S.clients[p.customer]) return rep({ error: { code: 'resource_missing', message: 'No such customer' } }, 400); if (c === 'subscriptions') return l(Object.values(S.subs).filter(x => x.customer === p.customer)); if (c === 'billing_portal/configurations') return l(S.portails);
       if (c === 'checkout/sessions') return l(Object.values(S.sessions).filter(x => x.customer === p.customer && x.status === p.status));
     }
     if (c === 'products') return rep({ id: 'prod_1' });

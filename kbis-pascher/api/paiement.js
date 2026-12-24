@@ -6,10 +6,11 @@ export default route('POST', async ({ req, corps }) => {
   await limiter(req, 'paie', 10, 3600);
   if (corps.cgv === true) c = (await modifier('comptes', { id: c.id }, { cgv_le: new Date().toISOString() }))[0];
   if (!c.cgv_le) throw new Erreur("Merci d'accepter les conditions générales de vente.");
+  if (c.client_stripe) c = await synchroniser(c);
   if (!c.client_stripe) {
-    const s = await stripe('POST', 'customers', { email: c.email, name: c.nom, metadata: { site: SITE, compte: c.id, entreprise: c.entreprise, siren: c.siren }, preferred_locales: ['fr'] }, `kbp3-client-${c.id}`);
+    const s = await stripe('POST', 'customers', { email: c.email, name: c.nom, metadata: { site: SITE, compte: c.id, entreprise: c.entreprise, siren: c.siren }, preferred_locales: ['fr'] }, `kbp3-client-${c.id}-${Math.floor(Date.now() / 6e4)}`);
     c = (await modifier('comptes', { id: c.id }, { client_stripe: s.id }))[0];
-  } else c = await synchroniser(c);
+  }
   if (abonne(c)) throw new Erreur('Votre abonnement est déjà actif.', 409, { actif: true });
   // Une seule page de paiement ouverte à la fois : impossible de s'abonner deux fois
   for (const s of (await stripe('GET', 'checkout/sessions', { customer: c.client_stripe, status: 'open', limit: 20 })).data) await stripe('POST', `checkout/sessions/${s.id}/expire`).catch(() => {});

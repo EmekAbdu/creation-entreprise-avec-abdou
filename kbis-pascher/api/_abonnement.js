@@ -54,7 +54,13 @@ export async function abonnementsDuSite(client) {
 }
 export async function synchroniser(c) {
   if (!c?.client_stripe) return c;
-  const s = (await abonnementsDuSite(c.client_stripe)).sort((a, b) => (RANG[b.status] ?? 0) - (RANG[a.status] ?? 0) || b.created - a.created)[0];
+  let liste;
+  try { liste = await abonnementsDuSite(c.client_stripe); } catch (e) {
+    if (e.code !== 'resource_missing') throw e;
+    // Client inconnu de Stripe (créé pendant les essais, ou supprimé) : le compte repart sans client
+    return (await modifier('comptes', { id: c.id }, { client_stripe: null, abonnement_stripe: null, statut: 'aucun', fin_essai: null, fin_periode: null, resiliation_prevue: false, paiement_ouvert_le: null, synchro_le: new Date().toISOString() }))[0] || c;
+  }
+  const s = liste.sort((a, b) => (RANG[b.status] ?? 0) - (RANG[a.status] ?? 0) || b.created - a.created)[0];
   const maj = { synchro_le: new Date().toISOString() };
   if (s) Object.assign(maj, {
     abonnement_stripe: s.id, statut: s.status, fin_essai: date(s.trial_end), fin_periode: date(s.current_period_end ?? s.items.data[0]?.current_period_end),
