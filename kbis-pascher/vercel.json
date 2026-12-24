@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "buildCommand": "node build.mjs",
+  "buildCommand": "node build.mjs && node sql/appliquer.mjs",
   "outputDirectory": "dist",
   "regions": [
     "cdg1"
