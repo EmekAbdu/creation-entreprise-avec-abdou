@@ -4,9 +4,9 @@ import { esc } from './outils.js';
 const E = SITE.editeur;
 const MAJ = '23 décembre 2026';
 
-function page(main, titreDoc, html) {
+function page(main, titreDoc, html, maj = MAJ) {
   document.title = `${titreDoc} — toutavendre`;
-  main.innerHTML = `<article class="texte-legal">${html}<p class="petit gris" style="margin-top:2em">Dernière mise à jour : ${MAJ}</p></article>`;
+  main.innerHTML = `<article class="texte-legal">${html}<p class="petit gris" style="margin-top:2em">Dernière mise à jour : ${maj}</p></article>`;
 }
 
 export function mentions(main) {
@@ -85,13 +85,23 @@ export function regles(main) {
   <h1>Règles de diffusion des annonces</h1>
   <p>Ces règles protègent les acheteurs et les vendeurs. Une annonce qui ne les respecte pas peut être retirée sans préavis.</p>
   <p>Les photos sont vérifiées avant la publication. Tant qu'une photo n'est pas validée, l'annonce n'est pas visible par les autres.</p>
-  <h2>Une annonce = un objet réel</h2>
+  <h2>Une annonce = un objet ou un service réel</h2>
   <ul>
     <li>Un seul objet ou un seul lot par annonce, dans la bonne catégorie.</li>
     <li>Un prix réel : pas de prix symbolique pour attirer l'attention (1 €, 123 €…), sauf don à 0 €.</li>
     <li>Des photos de l'objet vendu, sans texte publicitaire ni coordonnées dessus.</li>
     <li>Pas de doublon : ne publiez pas plusieurs fois la même annonce.</li>
-    <li>Pas de lien vers d'autres sites ni de publicité pour une entreprise dans le texte.</li>
+    <li>Pas de lien vers d'autres sites ni de publicité pour une entreprise dans le texte, sauf dans la catégorie Services pour les professionnels (voir ci-dessous).</li>
+  </ul>
+  <h2>Professionnels : présenter votre activité dans Services</h2>
+  <p>Un compte professionnel peut faire connaître son activité dans la catégorie Services, aux conditions suivantes.</p>
+  <ul>
+    <li>L'annonce décrit un service que vous proposez vraiment, avec son prix, un prix de départ ou la mention « sur devis ».</li>
+    <li>Vous pouvez citer le nom de votre entreprise et l'adresse de votre propre site. Pas de lien raccourci ni de lien vers le site de quelqu'un d'autre.</li>
+    <li>L'image peut être votre logo ou un visuel qui présente le service.</li>
+    <li>Une annonce par service. Un même service peut avoir plusieurs annonces seulement si chacune s'adresse à une clientèle différente, avec un texte différent.</li>
+    <li>Si le site ou le service appartient à l'éditeur de toutavendre, l'annonce le dit.</li>
+    <li>Pour une activité réglementée, vous devez avoir le diplôme, l'autorisation ou l'assurance exigés par la loi.</li>
   </ul>
   <h2>Ce qui est interdit</h2>
   <ul>
@@ -112,7 +122,7 @@ export function regles(main) {
     <li>Ne communiquez jamais de code de carte bancaire, de code reçu par SMS ni de mot de passe.</li>
     <li>Méfiez-vous des acheteurs qui proposent de payer plus que le prix ou par un intermédiaire inconnu.</li>
     <li>En cas de doute, signalez l'annonce ou le membre avec le lien prévu.</li>
-  </ul>`);
+  </ul>`, '24 décembre 2026');
 }
 
 export function confidentialite(main) {

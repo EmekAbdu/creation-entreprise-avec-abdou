@@ -367,7 +367,8 @@ export async function deposer(main, { params, aller }) {
           <input id="titre" name="titre" type="text" maxlength="100" required value="${esc(a?.titre)}" placeholder="Ex. Vélo de ville 28 pouces, très bon état">
           <span class="aide">Entre 3 et 100 caractères. Soyez précis : marque, modèle, taille.</span></div>
         <div class="champ"><label for="categorie">Catégorie</label>
-          <select id="categorie" name="categorie" required><option value="">Choisissez une catégorie</option>${cats.map(c => `<option value="${c.id}" ${a?.categorie_id === c.id ? 'selected' : ''}>${esc(c.nom)}</option>`).join('')}</select></div>
+          <select id="categorie" name="categorie" required><option value="">Choisissez une catégorie</option>${cats.map(c => `<option value="${c.id}" ${a?.categorie_id === c.id ? 'selected' : ''}>${esc(c.nom)}</option>`).join('')}</select>
+          ${pro ? `<span class="aide">Dans Services, vous pouvez présenter votre activité et citer l'adresse de votre site. <a href="/regles-de-diffusion" target="_blank">Voir les règles</a></span>` : ''}</div>
         <div class="champ"><label for="description">Description</label>
           <textarea id="description" name="description" maxlength="4000" required placeholder="État, dimensions, défauts éventuels, raison de la vente, modalités de remise…">${esc(a?.description)}</textarea>
           <span class="aide"><span id="nb-car">0</span> / 4000 caractères</span></div>
