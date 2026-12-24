@@ -1,8 +1,6 @@
 // Pages lisibles par Google et par les réseaux sociaux : annonce, catégorie, informations, plan du site.
 // Le navigateur affiche ensuite le site habituel. Ici, seule la clé publique est utilisée :
 // la base ne montre donc que ce qu'un visiteur non connecté a le droit de voir.
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { T } from '../src/textes.js';
 import { SUPABASE_URL, SUPABASE_KEY } from '../src/config.js';
 
@@ -13,8 +11,20 @@ const prix = c => (c === null || c === undefined ? T.mots.prixLibre : new Intl.N
 const photo = p => `${SUPABASE_URL}/storage/v1/object/public/photos/${p.chemin.split('/').map(encodeURIComponent).join('/')}`;
 const photos = a => (a.photos || []).filter(p => p.verif === 'validee').sort((x, y) => x.ordre - y.ordre).map(photo);
 
-let modele;
-const lireModele = () => (modele ||= readFileSync(join(process.cwd(), 'dist/app.html'), 'utf8'));
+// Le modèle est la page nue du site (app.html), lue sur le site lui-même. Il n'est gardé en mémoire que s'il
+// vient de la même version que cette fonction : pendant une mise en ligne, les deux peuvent différer.
+let modele = null, courant = '';
+const VERSION = process.env.VERCEL_GIT_COMMIT_SHA || '';
+const lireModele = () => modele || courant;
+async function chargerModele(req) {
+  if (modele) return;
+  const essai = process.env.VERCEL_ENV === 'preview';
+  const r = await fetch(`${essai ? `https://${process.env.VERCEL_URL}` : T.url}/app.html`, { headers: essai && req.headers.cookie ? { cookie: req.headers.cookie } : {}, signal: AbortSignal.timeout(6000) });
+  const t = await r.text();
+  if (!r.ok || !t.includes('<!--corps-->')) throw new Error(`Modèle ${r.status}`);
+  courant = t;
+  if (VERSION && t.includes(`content="${VERSION}"`)) modele = t;
+}
 
 async function lire(chemin) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/${chemin}`, { headers: { apikey: SUPABASE_KEY }, signal: AbortSignal.timeout(6000) });
@@ -99,6 +109,7 @@ export default async function handler(req, res) {
       if (c) { res.setHeader('Location', `/${T.dossier}/${c.slug}`); return envoyer(308, 'text/plain', '', 'public, max-age=0, s-maxage=600'); }
     }
     if (type === 'plan') return envoyer(200, 'application/xml; charset=utf-8', await plan(), 'public, max-age=0, s-maxage=600');
+    await chargerModele(req);
     const p = type === 'annonce' ? (/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(v) ? await pageAnnonce(v) : introuvable())
       : type === 'categorie' ? await pageCategorie(v) : type === 'toutes' ? await pageToutes() : pageInfo('/' + v);
     return envoyer(p.statut, 'text/html; charset=utf-8', p.html, p.statut === 200 ? 'public, max-age=0, s-maxage=120' : 'no-store');
@@ -106,6 +117,9 @@ export default async function handler(req, res) {
     console.error('page', type, e.message);
     // La base ne répond pas : le site s'affiche quand même, et Google revient plus tard
     if (type === 'plan') return envoyer(503, 'text/plain', '', 'no-store');
-    try { return envoyer(200, 'text/html; charset=utf-8', lireModele(), 'no-store'); } catch { return envoyer(503, 'text/plain', '', 'no-store'); }
+    if (lireModele()) return envoyer(200, 'text/html; charset=utf-8', lireModele(), 'no-store');
+    // Modèle illisible : on laisse le navigateur ouvrir la page par l'adresse de secours
+    res.setHeader('Location', '/app.html?vers=' + encodeURIComponent(type === 'annonce' ? `/annonce/${v}` : type === 'categorie' ? `/${T.dossier}/${v}` : type === 'toutes' ? '/recherche' : `/${v}`));
+    return envoyer(302, 'text/plain', '', 'no-store');
   }
 }

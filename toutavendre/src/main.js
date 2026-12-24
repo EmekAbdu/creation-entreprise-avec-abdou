@@ -133,6 +133,8 @@ async function afficher() {
   if (typeof nettoyage === 'function') { try { nettoyage(); } catch {} }
   nettoyage = null;
   const main = $('#contenu');
+  // Adresse de secours utilisée par api/page.js
+  if (location.pathname === '/app.html') { const v = new URLSearchParams(location.search).get('vers') || '/'; return aller(/^\/(?!\/)[\w/-]*$/.test(v) ? v : '/', true); }
   const chemin = location.pathname.replace(/\/+$/, '') || '/';
   const query = new URLSearchParams(location.search);
   // Ancienne page d'attente : on renvoie vers l'accueil
