@@ -7,3 +7,5 @@ Sans ces clés, la recherche et les fiches fonctionnent ; les comptes et le paie
 
 Tests : `npm run build && npm test` (demande Postgres en local, voir `tests/banc.mjs`).
 Avant la bascule : reprendre les abonnés (retrouvés chez Stripe par leur e-mail), couper l'ancien webhook, garder l'ancien site en secours un mois.
+
+La base est créée dans Vercel > Storage (Neon, Francfort, formule gratuite). Les tables se mettent à jour seules à chaque mise en ligne (`sql/appliquer.mjs`).
