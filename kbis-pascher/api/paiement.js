@@ -20,9 +20,12 @@ export default route('POST', async ({ req, corps }) => {
     mode: 'subscription', customer: c.client_stripe, client_reference_id: c.id, line_items: [{ price: await prix(), quantity: 1 }], metadata: { site: SITE },
     subscription_data: { metadata: { site: SITE, compte: c.id }, ...(essai ? { trial_end: Math.floor(Date.now() / 1000) + OFFRE.essaiHeures * 3600 + 600 } : {}) },
     payment_method_collection: 'always', billing_address_collection: 'required', customer_update: { address: 'auto', name: 'auto' }, tax_id_collection: { enabled: true }, locale: 'fr',
+    // Le prix reste en euros partout, même pour un client à l'étranger ; la page porte le nom et le logo de ce site
+    adaptive_pricing: { enabled: false },
+    branding_settings: { display_name: SITE, logo: { type: 'url', url: `${racine}/images/logo-kbis-pascher.png` }, icon: { type: 'url', url: `${racine}/apple-touch-icon.png` }, button_color: '#0f7a43' },
     custom_text: { submit: { message: essai ? `Aucun débit pendant ${OFFRE.essaiHeures} h. Ensuite ${suite}` : suite } },
     success_url: `${racine}/mon-compte/?bienvenue=1`, cancel_url: `${racine}/abonnement/?annule=1`,
-  });
+  }, undefined, '2025-09-30.clover');
   await modifier('comptes', { id: c.id }, { paiement_ouvert_le: new Date().toISOString() });
   return { url: s.url };
 });

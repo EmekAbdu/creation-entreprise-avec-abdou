@@ -4,13 +4,13 @@ import { envoyer } from './_mail.js';
 export const SITE = 'kbis-pascher.fr';
 
 const plat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => { const c = p ? `${p}[${k}]` : k; return v === null || v === undefined ? [] : typeof v === 'object' ? plat(v, c) : [[c, String(v)]]; });
-export async function stripe(methode, chemin, params = {}, idem) {
+export async function stripe(methode, chemin, params = {}, idem, version = '2024-06-20') {
   const k = cle('STRIPE_SECRET_KEY');
   if (!k) throw new Erreur("Le paiement n'est pas encore ouvert sur cette version du site.", 503);
   const corps = new URLSearchParams(plat(params)).toString();
   const r = await fetch(`${adresse('STRIPE_ESSAI', 'https://api.stripe.com')}/v1/${chemin}${methode === 'GET' && corps ? '?' + corps : ''}`, {
     method: methode, body: methode === 'GET' ? undefined : corps, signal: AbortSignal.timeout(20000),
-    headers: { Authorization: `Bearer ${k}`, 'Stripe-Version': '2024-06-20', ...(methode === 'GET' ? {} : { 'Content-Type': 'application/x-www-form-urlencoded' }), ...(idem ? { 'Idempotency-Key': idem } : {}) },
+    headers: { Authorization: `Bearer ${k}`, 'Stripe-Version': version, ...(methode === 'GET' ? {} : { 'Content-Type': 'application/x-www-form-urlencoded' }), ...(idem ? { 'Idempotency-Key': idem } : {}) },
   });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { const e = new Error(`Stripe ${r.status} ${chemin.split('/')[0]}: ${j?.error?.message || ''}`); e.code = j?.error?.code; e.http = r.status; throw e; }

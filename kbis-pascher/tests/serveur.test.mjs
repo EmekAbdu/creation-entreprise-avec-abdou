@@ -52,6 +52,7 @@ try {
   // Paiement
   r = await a.api('paiement', {}); ok(r.ok && r.url, 'page de paiement ouverte'); let s = Object.values(etat.stripe.sessions).at(-1), q = s.params;
   ok(q.mode === 'subscription' && q.payment_method_collection === 'always' && q.locale === 'fr' && q.line_items[0].price === 'price_1', 'paiement : bonne offre'); ok(etat.stripe.prix[0].unit_amount === 3990 && etat.stripe.prix[0].currency === 'eur', 'prix : 39,90 €');
+  ok(q.adaptive_pricing.enabled === 'false', 'prix toujours en euros'); ok(q.branding_settings.display_name === 'kbis-pascher.fr' && /logo-kbis-pascher\.png$/.test(q.branding_settings.logo.url), 'nom et logo du site sur la page de paiement');
   const h = (+q.subscription_data.trial_end - Date.now() / 1000) / 3600; ok(h > 48 && h < 48.3, 'essai de 48 h'); ok(/Aucun débit pendant 48 h/.test(q.custom_text.submit.message) && /39,90/.test(q.custom_text.submit.message), 'conditions rappelées sur la page de paiement');
   await a.api('paiement', {}); ok(Object.values(etat.stripe.sessions).filter(x => x.status === 'open').length === 1, 'une seule page de paiement ouverte à la fois'); ok(Object.keys(etat.stripe.clients).length === 1, 'un seul client Stripe');
   ok(!(await a.api('compte?synchro=1')).abonne, 'revenir sans payer ne donne pas l’accès'); c = compte(e1); const sub = etat.payer(c.client_stripe); r = await a.api('compte?synchro=1'); ok(r.abonne && r.statut === 'trialing' && r.finEssai, 'après paiement : essai ouvert');
