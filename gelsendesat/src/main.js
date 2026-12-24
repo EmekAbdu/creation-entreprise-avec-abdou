@@ -1,15 +1,17 @@
 import '@fontsource-variable/gabarito';
 import './style.css';
-import { sb, utilisateur, nombreNonLus, estAdmin, nombreAVerifier } from './api.js';
+import { sb, utilisateur, categories, nombreNonLus, estAdmin, nombreAVerifier } from './api.js';
 import { esc, $ } from './outils.js';
 import { ICONES } from './icones.js';
 import { SITE } from './config.js';
+import { referencer } from './referencement.js';
 import * as P from './pages.js';
 import * as L from './legal.js';
 
 const ROUTES = [
   [/^\/$/, P.accueil],
   [/^\/recherche$/, P.recherche],
+  [/^\/ilanlar\/([a-z-]+)$/, P.recherche],
   [/^\/annonce\/([0-9a-f-]{36})$/, P.ficheAnnonce],
   [/^\/deposer$/, P.deposer, true],
   [/^\/modifier\/([0-9a-f-]{36})$/, P.deposer, true],
@@ -128,10 +130,12 @@ async function afficher() {
       main.innerHTML = `<div class="vide"><h1>Sayfa görüntülenemedi</h1><p>${esc(e.message || e)}</p><a class="btn" href="/">Ana sayfaya dön</a></div>`;
     }
     window.scrollTo(0, 0);
+    referencer(chemin, query, await categories().catch(() => []), !main.querySelector('.vide > h1'));
     majEntete();
     return;
   }
   document.title = 'Sayfa bulunamadı — GelSendeSat';
+  referencer(chemin, query, [], false);
   main.innerHTML = `<div class="vide"><h1>Bu sayfa bulunamadı</h1><p>Adres eksik olabilir veya ilan silinmiş olabilir.</p><a class="btn" href="/">Ana sayfaya dön</a></div>`;
 }
 

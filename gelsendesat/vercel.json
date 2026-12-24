@@ -4,12 +4,32 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/sitemap.xml",
+      "destination": "/api/page?type=plan"
+    },
+    {
+      "source": "/annonce/:v",
+      "destination": "/api/page?type=annonce&v=:v"
+    },
+    {
+      "source": "/ilanlar/:v",
+      "destination": "/api/page?type=categorie&v=:v"
+    },
+    {
+      "source": "/recherche",
+      "destination": "/api/page?type=toutes"
+    },
+    {
+      "source": "/:v(cgu|regles-de-diffusion|mentions-legales|confidentialite|contact)",
+      "destination": "/api/page?type=info&v=:v"
+    },
+    {
       "source": "/api/:fonction(verifier-photos|moderer-photo|remplir-annonce)",
       "destination": "https://toutavendre.fr/api/:fonction?site=gelsendesat"
     },
     {
       "source": "/((?!assets/|api/|.*\\.(?:png|ico|svg|txt|xml|webmanifest|html)$).*)",
-      "destination": "/index.html"
+      "destination": "/app.html"
     }
   ],
   "headers": [
@@ -55,5 +75,11 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/page.js": {
+      "includeFiles": "dist/app.html",
+      "maxDuration": 15
+    }
+  }
 }

@@ -1,9 +1,10 @@
 import * as api from './api.js';
 import { esc, prix, versCentimes, depuis, moisAnnee, $, $$, message, reduirePhoto, erreurLisible } from './outils.js';
 import { ICONES } from './icones.js';
+import { T, lienCategorie, texteCategorie } from './textes.js';
 import { SITE, PAR_PAGE, MAX_PHOTOS, ILLER } from './config.js';
 
-const titre = t => { document.title = t ? `${t} — GelSendeSat` : 'GelSendeSat — ücretsiz ikinci el ilanlar, al sat'; };
+const titre = t => { document.title = t ? `${t} — GelSendeSat` : T.accueil.titre; };
 
 // ---------- Morceaux réutilisés ----------
 function satir(a, favoris) {
@@ -90,7 +91,7 @@ export async function accueil(main, { aller }) {
   <div class="ana-iki">
     <nav class="kategori-listesi" aria-labelledby="b-kat">
       <h2 id="b-kat">Kategoriler</h2>
-      <ul>${cats.map(c => `<li><a href="/recherche?cat=${c.id}">${ICONES[c.slug] || ICONES.divers}<span>${esc(c.nom)}</span></a></li>`).join('')}</ul>
+      <ul>${cats.map(c => `<li><a href="${lienCategorie(c)}">${ICONES[c.slug] || ICONES.divers}<span>${esc(c.nom)}</span></a></li>`).join('')}</ul>
     </nav>
     <section aria-labelledby="b-son">
       <div class="titre-section"><h2 id="b-son">Son ilanlar</h2>${dernieres.length ? '<a href="/recherche">Tüm ilanları gör</a>' : ''}</div>
@@ -122,8 +123,14 @@ export async function accueil(main, { aller }) {
 }
 
 // ---------- Recherche ----------
-export async function recherche(main, { query, aller }) {
+export async function recherche(main, { params, query, aller }) {
   const cats = await api.categories();
+  // Page d'une catégorie : /ilanlar/nom
+  if (params[0]) {
+    const c = cats.find(x => x.slug === params[0]);
+    if (!c) return aller('/recherche', true);
+    query.set('cat', c.id);
+  }
   const crit = {
     q: query.get('q') || '',
     cat: query.get('cat') ? Number(query.get('cat')) : null,
@@ -135,13 +142,15 @@ export async function recherche(main, { query, aller }) {
     page: Math.max(1, Number(query.get('page')) || 1),
   };
   const cat = cats.find(c => c.id === crit.cat);
-  titre(cat ? `${cat.nom} ilanları` : crit.q ? `${crit.q} ilanları` : 'Tüm ilanlar');
+  const presentation = cat && !crit.q ? texteCategorie(cat) : null;
+  titre(presentation ? presentation.titre : crit.q ? `${crit.q} ilanları` : 'Tüm ilanlar');
   const [{ annonces, total }, favs] = await Promise.all([api.chercher(crit), api.mesFavorisIds()]);
   const pages = Math.max(1, Math.ceil(total / PAR_PAGE));
   const lienPage = n => { const p = new URLSearchParams(query); p.set('page', n); return '/recherche?' + p; };
 
   main.innerHTML = `
-  <h1>${cat ? esc(cat.nom) : crit.q ? `“${esc(crit.q)}” ilanları` : 'Tüm ilanlar'}</h1>
+  <h1>${presentation ? esc(presentation.titre) : cat ? esc(cat.nom) : crit.q ? `“${esc(crit.q)}” ilanları` : 'Tüm ilanlar'}</h1>
+  ${presentation ? `<p class="gris" style="max-width:70ch">${esc(presentation.texte)}</p>` : ''}
   <div class="mise-en-page-recherche">
     <button class="btn btn-second btn-filtres" type="button" id="btn-filtres" aria-expanded="false" aria-controls="filtres">Filtrele ve sırala</button>
     <form class="filtres carte ferme" id="filtres">
@@ -209,10 +218,10 @@ export async function ficheAnnonce(main, { params, aller }) {
   let i = 0;
 
   main.innerHTML = `
-  <nav class="fil" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/recherche?cat=${a.categorie_id}">${esc(a.categories?.nom)}</a> › ${esc(a.titre)}</nav>
+  <nav class="fil" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="${lienCategorie(a.categories)}">${esc(a.categories?.nom)}</a> › ${esc(a.titre)}</nav>
   ${a.statut !== 'en_ligne' ? `<p class="carte" style="margin-bottom:16px"><span class="statut statut-${a.statut}">${{ vendue: 'Satıldı', retiree: 'Yayından kaldırıldı', bloquee: 'Moderasyon tarafından engellendi', brouillon: 'Taslak' }[a.statut]}</span> ${a.statut === 'bloquee' ? 'Bu ilan artık diğer kullanıcılar tarafından görülemez.' : ''}</p>` : VERIF[a.verif] ? `<p class="carte" style="margin-bottom:16px"><span class="statut statut-verif-${a.verif}">${VERIF[a.verif][0]}</span> ${VERIF[a.verif][1]}</p>` : ''}
   <header class="ilan-ust"><h1>${esc(a.titre)}</h1>
-    <p>${esc(a.ville)} · Yayın: ${depuis(a.cree_le)} · <a href="/recherche?cat=${a.categorie_id}">${esc(a.categories?.nom)}</a></p></header>
+    <p>${esc(a.ville)} · Yayın: ${depuis(a.cree_le)} · <a href="${lienCategorie(a.categories)}">${esc(a.categories?.nom)}</a></p></header>
   <div class="page-annonce">
     <div class="ilan-foto">
       ${photos.length ? `<div class="galerie">

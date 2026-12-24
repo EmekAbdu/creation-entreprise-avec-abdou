@@ -3,6 +3,8 @@ import { sb, utilisateur, categories, nombreNonLus, estAdmin, nombreAVerifier } 
 import { esc, $ } from './outils.js';
 import { ICONES } from './icones.js';
 import { SITE } from './config.js';
+import { referencer } from './referencement.js';
+import { lienCategorie } from './textes.js';
 import * as P from './pages.js';
 import * as T from './pro.js';
 import * as L from './legal.js';
@@ -10,6 +12,7 @@ import * as L from './legal.js';
 const ROUTES = [
   [/^\/$/, P.accueil],
   [/^\/recherche$/, P.recherche],
+  [/^\/annonces\/([a-z-]+)$/, P.recherche],
   [/^\/annonce\/([0-9a-f-]{36})$/, P.ficheAnnonce],
   [/^\/deposer$/, P.deposer, true],
   [/^\/modifier\/([0-9a-f-]{36})$/, P.deposer, true],
@@ -117,7 +120,7 @@ async function majEntete() {
 async function bandeCategories() {
   try {
     const cats = await categories();
-    $('#bande-cat').innerHTML = cats.map(c => `<a href="/recherche?cat=${c.id}" data-cat="${c.id}">${esc(c.nom)}</a>`).join('');
+    $('#bande-cat').innerHTML = cats.map(c => `<a href="${lienCategorie(c)}" data-cat="${c.id}">${esc(c.nom)}</a>`).join('');
   } catch { /* la page reste utilisable sans la bande */ }
 }
 
@@ -136,7 +139,7 @@ async function afficher() {
   if (chemin === '/attente.html') return aller('/', true);
   const qEntete = $('#q-entete');
   if (qEntete) qEntete.value = chemin === '/recherche' ? (query.get('q') || '') : '';
-  document.querySelectorAll('#bande-cat a').forEach(a => a.classList.toggle('actif', chemin === '/recherche' && a.dataset.cat === query.get('cat')));
+  document.querySelectorAll('#bande-cat a').forEach(a => a.classList.toggle('actif', a.getAttribute('href') === chemin || (chemin === '/recherche' && a.dataset.cat === query.get('cat'))));
   document.querySelectorAll('.nav-compte a').forEach(a => { if (a.getAttribute('href') === chemin) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 
   for (const [re, page, connecte] of ROUTES) {
@@ -153,10 +156,12 @@ async function afficher() {
       main.innerHTML = `<div class="vide"><h1>La page n'a pas pu s'afficher</h1><p>${esc(e.message || e)}</p><a class="btn" href="/">Retour à l'accueil</a></div>`;
     }
     window.scrollTo(0, 0);
+    referencer(chemin, query, await categories().catch(() => []), !main.querySelector('.vide > h1'));
     majEntete();
     return;
   }
   document.title = 'Page introuvable — toutavendre';
+  referencer(chemin, query, [], false);
   main.innerHTML = `<div class="vide"><h1>Cette page n'existe pas</h1><p>L'adresse est peut-être incomplète, ou l'annonce a été supprimée.</p><a class="btn" href="/">Retour à l'accueil</a></div>`;
 }
 

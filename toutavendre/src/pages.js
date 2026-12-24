@@ -1,9 +1,10 @@
 import * as api from './api.js';
 import { esc, prix, versCentimes, depuis, moisAnnee, siretValide, $, $$, message, reduirePhoto, erreurLisible } from './outils.js';
 import { ICONES } from './icones.js';
+import { T, lienCategorie, texteCategorie } from './textes.js';
 import { SITE, PAR_PAGE, MAX_PHOTOS, PHOTOS_GRATUITES, MAX_IMPORT } from './config.js';
 
-const titre = t => { document.title = t ? `${t} — toutavendre` : 'toutavendre — petites annonces gratuites entre particuliers et professionnels'; };
+const titre = t => { document.title = t ? `${t} — toutavendre` : T.accueil.titre; };
 
 // ---------- Morceaux réutilisés ----------
 function vignette(a, favoris) {
@@ -98,7 +99,7 @@ export async function accueil(main, { aller }) {
     </div>
   </section>
   <h2>Catégories</h2>
-  <div class="grille-categories">${cats.map(c => `<a href="/recherche?cat=${c.id}">${ICONES[c.slug] || ICONES.divers}<span>${esc(c.nom)}</span></a>`).join('')}</div>
+  <div class="grille-categories">${cats.map(c => `<a href="${lienCategorie(c)}">${ICONES[c.slug] || ICONES.divers}<span>${esc(c.nom)}</span></a>`).join('')}</div>
   ${une.length ? `<div class="titre-section"><h2>À la une</h2><span class="petit gris">Annonces mises en avant (option payante)</span></div>${grille(une, favs)}<div style="height:24px"></div>` : ''}
   <div class="titre-section"><h2>Dernières annonces</h2><a href="/recherche">Voir toutes les annonces</a></div>
   ${dernieres.length ? grille(dernieres, favs) : `<div class="vide carte"><p>Aucune annonce pour le moment. Soyez le premier à déposer la vôtre.</p><a class="btn" href="/deposer">Déposer une annonce</a></div>`}`;
@@ -114,8 +115,14 @@ export async function accueil(main, { aller }) {
 }
 
 // ---------- Recherche ----------
-export async function recherche(main, { query, aller }) {
+export async function recherche(main, { params, query, aller }) {
   const cats = await api.categories();
+  // Page d'une catégorie : /annonces/nom
+  if (params[0]) {
+    const c = cats.find(x => x.slug === params[0]);
+    if (!c) return aller('/recherche', true);
+    query.set('cat', c.id);
+  }
   const crit = {
     q: query.get('q') || '',
     cat: query.get('cat') ? Number(query.get('cat')) : null,
@@ -127,21 +134,23 @@ export async function recherche(main, { query, aller }) {
     page: Math.max(1, Number(query.get('page')) || 1),
   };
   const cat = cats.find(c => c.id === crit.cat);
-  titre(cat ? `${cat.nom} — annonces` : crit.q ? `${crit.q} — annonces` : 'Toutes les annonces');
+  const presentation = cat && !crit.q ? texteCategorie(cat) : null;
+  titre(presentation ? presentation.titre : crit.q ? `${crit.q} — annonces` : 'Toutes les annonces');
   const [{ annonces, total }, favs, une] = await Promise.all([api.chercher(crit), api.mesFavorisIds(),
     crit.page === 1 && !crit.q ? api.aLaUne({ cat: crit.cat, n: 3 }).catch(() => []) : Promise.resolve([])]);
   const pages = Math.max(1, Math.ceil(total / PAR_PAGE));
   const lienPage = n => { const p = new URLSearchParams(query); p.set('page', n); return '/recherche?' + p; };
 
   main.innerHTML = `
-  <h1>${cat ? esc(cat.nom) : crit.q ? `Annonces « ${esc(crit.q)} »` : 'Toutes les annonces'}</h1>
+  <h1>${presentation ? esc(presentation.titre) : cat ? esc(cat.nom) : crit.q ? `Annonces « ${esc(crit.q)} »` : 'Toutes les annonces'}</h1>
+  ${presentation ? `<p class="gris" style="max-width:70ch">${esc(presentation.texte)}</p>` : ''}
   <div class="mise-en-page-recherche">
     <button class="btn btn-second btn-filtres" type="button" id="btn-filtres" aria-expanded="false" aria-controls="filtres">Filtres et tri</button>
     <form class="filtres carte ferme" id="filtres">
       <div class="champ"><label for="f-q">Mots-clés</label><input id="f-q" name="q" type="search" value="${esc(crit.q)}"></div>
       <div class="champ"><label for="f-cat">Catégorie</label>
         <select id="f-cat" name="cat"><option value="">Toutes les catégories</option>${cats.map(c => `<option value="${c.id}" ${c.id === crit.cat ? 'selected' : ''}>${esc(c.nom)}</option>`).join('')}</select></div>
-      <div class="champ"><label for="f-ville">Ville, code postal ou département</label><input id="f-ville" name="ville" type="text" value="${esc(crit.ville)}" placeholder="Ex. Nemours, 77140 ou 77"></div>
+      <div class="champ"><label for="f-ville">Ville, code postal ou département</label><input id="f-ville" name="ville" type="text" value="${esc(crit.ville)}" placeholder="Ex. Lyon, 69003 ou 69"></div>
       <div class="champ"><span style="font-weight:600">Prix en euros</span>
         <div class="rangee">
           <div><label class="cache" for="f-min">Prix minimum</label><input id="f-min" name="min" type="text" inputmode="decimal" placeholder="Min" value="${esc(query.get('min') || '')}"></div>
@@ -205,7 +214,7 @@ export async function ficheAnnonce(main, { params, aller }) {
   let i = 0;
 
   main.innerHTML = `
-  <nav class="fil" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="/recherche?cat=${a.categorie_id}">${esc(a.categories?.nom)}</a> › ${esc(a.titre)}</nav>
+  <nav class="fil" aria-label="Fil d'Ariane"><a href="/">Accueil</a> › <a href="${lienCategorie(a.categories)}">${esc(a.categories?.nom)}</a> › ${esc(a.titre)}</nav>
   ${a.statut !== 'en_ligne' ? `<p class="carte" style="margin-bottom:16px"><span class="statut statut-${a.statut}">${{ vendue: 'Vendu', retiree: 'Retirée', bloquee: 'Bloquée par la modération', brouillon: 'Brouillon' }[a.statut]}</span> ${a.statut === 'bloquee' ? "Cette annonce n'est plus visible par les autres utilisateurs." : ''}</p>` : ''}
   ${a.statut === 'en_ligne' && VERIF[a.verif] ? `<p class="carte" style="margin-bottom:16px"><span class="statut statut-verif-${a.verif}">${VERIF[a.verif][0]}</span> ${VERIF[a.verif][1]} Pour l'instant, vous seul la voyez.</p>` : ''}
   ${proprio && a.statut === 'en_ligne' && !active ? `<p class="carte" style="margin-bottom:16px"><span class="statut statut-verif-doute">${api.jamaisPubliee(a) ? 'Pas encore publiée' : 'Expirée'}</span> ${api.jamaisPubliee(a) ? "Cette annonce n'est pas encore visible par les autres." : `Cette annonce n'est plus visible depuis le ${jour(a.expire_le)}.`} <a href="/publier">${api.jamaisPubliee(a) ? 'La publier' : 'La renouveler'}</a></p>` : ''}
