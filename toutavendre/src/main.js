@@ -83,6 +83,10 @@ function cadre() {
         <li><a href="/confidentialite">Données personnelles</a></li>
         <li><a href="https://www.facebook.com/profile.php?id=61597941692498" target="_blank" rel="noopener">Notre page Facebook</a></li>
       </ul>
+      <p class="freres"><strong>Du même éditeur :</strong>
+        <a href="https://comptarapide.com" target="_blank" rel="noopener">Comptarapide</a>, facturation, comptabilité et paie des petites entreprises ·
+        <a href="https://papierok.fr" target="_blank" rel="noopener">Papier OK</a>, aide pour vos courriers et démarches ·
+        <a href="https://www.carteprobtp.fr" target="_blank" rel="noopener">CartePro BTP</a>, badges d'entreprise pour les chantiers</p>
       <p class="legal">toutavendre — ${esc(SITE.editeur.nom)}, ${esc(SITE.editeur.adresse)} · SIRET ${esc(SITE.editeur.siret)}, ${esc(SITE.editeur.rcs)}</p>
     </div>
   </footer>`;

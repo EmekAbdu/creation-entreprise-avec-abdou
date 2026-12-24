@@ -208,6 +208,8 @@ input:focus, select:focus, textarea:focus, .btn:focus-visible, a:focus-visible, 
 .pied ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; align-content: start; }
 .pied a { text-decoration: none; }
 .pied a:hover { text-decoration: underline; color: var(--texte); }
+.pied .freres { grid-column: 1 / -1; margin: 0; font-size: .85rem; line-height: 1.7; }
+.pied .freres a { font-weight: 600; text-decoration: underline; }
 .pied .legal { grid-column: 1 / -1; font-size: .8rem; border-top: 1px solid var(--bord); padding-top: 14px; }
 
 /* Messages flash */

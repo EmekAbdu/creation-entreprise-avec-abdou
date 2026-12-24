@@ -230,6 +230,13 @@ footer .brand .ok{color:#7FD3A6}
   .reveal{opacity:1;transform:none;transition:none}
   html{scroll-behavior:auto}
 }
+.freres{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:34px}
+.freres a{display:block;text-decoration:none;color:inherit;background:var(--papier-pur);border:1px solid var(--ligne);border-radius:14px;padding:22px}
+.freres a:hover,.freres a:focus-visible{border-color:var(--encre)}
+.freres b{display:block;font-family:var(--display);font-size:1.15rem;color:var(--encre)}
+.freres span{display:block;margin-top:6px;color:var(--encre-doux)}
+.freres em{display:block;margin-top:12px;font-style:normal;font-weight:600;color:var(--resolu)}
+@media(max-width:820px){.freres{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -535,6 +542,21 @@ footer .brand .ok{color:#7FD3A6}
         <h3>Dernière étape</h3>
         <p>Votre demande s'est ouverte dans WhatsApp : appuyez sur « Envoyer » pour qu'elle nous parvienne. Si WhatsApp ne s'est pas ouvert, écrivez-nous au 07 45 28 18 28.</p>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- AUTRES SERVICES -->
+<section class="band band-alt" id="autres-services">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Nos autres services</h2>
+      <p>Des sites du même éditeur que Papier OK.</p>
+    </div>
+    <div class="freres">
+      <a href="https://toutavendre.fr" target="_blank" rel="noopener"><b>toutavendre.fr</b><span>Petites annonces partout en France. Le dépôt est gratuit pour les particuliers.</span><em>Voir les annonces</em></a>
+      <a href="https://comptarapide.com" target="_blank" rel="noopener"><b>Comptarapide</b><span>Facturation, comptabilité et paie pour les petites entreprises.</span><em>Découvrir</em></a>
+      <a href="https://kbisgratuit.fr" target="_blank" rel="noopener"><b>Kbis gratuit</b><span>Rechercher une entreprise et savoir où obtenir un extrait Kbis.</span><em>Rechercher</em></a>
     </div>
   </div>
 </section>
