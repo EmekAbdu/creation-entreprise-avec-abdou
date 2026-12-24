@@ -19,14 +19,14 @@
   ],
   "redirects": [
     {
-      "source": "/:p*",
+      "source": "/(.*)",
       "has": [
         {
           "type": "host",
           "value": "nouveau.kbis-pascher.fr"
         }
       ],
-      "destination": "https://kbis-pascher.fr/:p*",
+      "destination": "https://kbis-pascher.fr/$1",
       "permanent": true
     },
     {
