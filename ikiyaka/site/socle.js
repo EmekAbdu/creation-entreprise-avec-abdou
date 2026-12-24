@@ -14,7 +14,7 @@
   function dire(ev) { ecoutes.forEach(function (f) { f(ev, session); }); }
   function poser(user, ev) { session = user ? { user: user } : null; dire(ev); }
   function perdue() { if (session && !recuperation) poser(null, "SIGNED_OUT"); }
-  var langue = function () { return document.documentElement.lang === "tr" ? "tr" : "fr"; };
+  var langue = function () { var l = document.documentElement.lang; return l === "tr" || l === "de" ? l : "fr"; };
 
   // Arrivée par un lien reçu par e-mail
   async function demarrer() {

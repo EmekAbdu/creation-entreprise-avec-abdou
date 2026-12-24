@@ -13,7 +13,7 @@ try {
   await c.query("select pg_advisory_xact_lock(hashtext('migration'))");
   await c.query(lire('./socle.sql'));
   await c.query('create table if not exists auth.migrations (name text primary key, at timestamptz not null default now())');
-  for (const f of ['application.sql']) {
+  for (const f of ['application.sql', 'allemand.sql']) {
     if ((await c.query('select 1 from auth.migrations where name = $1', [f])).rowCount) continue;
     await c.query(lire('./' + f));
     await c.query('insert into auth.migrations (name) values ($1)', [f]);

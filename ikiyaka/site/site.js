@@ -1,60 +1,26 @@
-// İki Yaka — page d'accueil : langue (FR par défaut dans le HTML, TR ici) et démo des cartes à glisser
+// İki Yaka — page d'accueil : langue (FR dans le HTML, TR et DE dans langues.js) et démo des cartes à glisser
 (function () {
   "use strict";
-  var TR = {
-    title: "İki Yaka: Fransa ile Türkiye arasında tanışma sitesi",
-    skip: "İçeriğe geç",
-    n1: "Mesajlar", n2: "Nasıl çalışır", n3: "Güvenlik", n4: "Ücretler", n5: "Sorular",
-    login: "Giriş yap", ctaShort: "Üye ol", cta: "Ücretsiz profilimi oluştur", cta2: "Ücretsiz başla",
-    h1a: "Karşı yakadan", h1b: "biriyle tanışın",
-    lead: "Fransa ile Türkiye arasındaki tanışma sitesi. Beğenmek için sağa, geçmek için sola kaydırın: ilgi karşılıklı olduğunda sohbet açılır, Fransızca ya da Türkçe.",
-    f1: "Üyelik ücretsiz", f2: "Fransızca ve Türkçe", f3: "Günde 20 beğeni hediye", f4: "Yalnızca 18 yaş ve üzeri",
-    demo: "Denemelik demo", deckAria: "Demo: kaydırılacak profil kartları", pass: "Geç", like: "Beğen",
-    hint: "Kartı kaydırın ya da düğmeleri kullanın",
-    endH: "Gerçek profiller sizi bekliyor", endP: "Ücretsiz üye olun, iki yakadan üyeleri keşfedin.", again: "Demoyu yeniden başlat",
-    k2: "Nasıl çalışır", s2h: "İlk mesaja üç adım",
-    st1h: "Profilinizi oluşturun", st1p: "Bir fotoğraf, adınız, şehriniz, konuştuğunuz diller ve kendiniz hakkında birkaç söz. İki dakika yeter.",
-    st2h: "Sağa ya da sola kaydırın", st2p: "Aradığınız kişiye ve yaş aralığınıza uyan profiller, Boğaz'ın iki yakasından, tek tek gösterilir.",
-    st3h: "Karşılıklı mı? Yazın", st3p: "İkiniz de birbirinizi beğendiğinizde eşleşme oluşur ve sohbet ikiniz için de açılır.",
-    k1: "Mesajlar", s1h: "Kendi dilinizde, özel bir sohbet",
-    s1p: "Siz beğenmeden kimse size yazamaz. Herkes Fransızca ya da Türkçe yazar, mesajlar anında gelir.",
-    winAria: "Mesaj ekranı önizlemesi: eşleşme listesi ve açık sohbet", msgPh: "Mesajınız", send: "Gönder",
-    k3: "Güvenlik", s3h: "Güven içinde tanışmalar", s3p: "Bu kurallar üyelikle başlar; her profilde ve her sohbette elinizin altındadır.",
-    c1h: "Yalnızca yetişkinler", c1p: "Üyelikte doğum tarihi istenir: 18 yaşından önce profil oluşturulamaz.",
-    c2h: "Fotoğrafları yalnızca üyeler görür", c2p: "Profil fotoğrafları yalnızca hesabına giriş yapmış kişilere gösterilir.",
-    c3h: "Engelle ve şikâyet et", c3p: "Engellenen profil kaybolur ve size artık yazamaz. Her şikâyet incelenir.",
-    c4h: "Kontrol sizde", c4p: "Profilinizi gizleyin ya da hesabınızı, fotoğraflarınızı ve sohbetlerinizi tek tıkla silin.",
-    k4: "Ücretler", s4h: "Tanışmak ücretsiz, Premium daha hızlı",
-    p1h: "Ücretsiz", p1a: "Fotoğraflı tam profil", p1b: "24 saatte 20 beğeni", p1c: "Eşleşmelerinizle sınırsız mesajlaşma", p1d: "Engelleme ve şikâyet",
-    perMonth: "/ ay", p2a: "Sınırsız beğeni", p2b: "Sizi kimin beğendiğini görün", p2c: "Ücretsiz paketin tüm özellikleri",
-    p2note: "Ya da 3 ay 29,99 €, 6 ay 47,99 €. Fiyatlar her şey dahil, otomatik yenileme yok.",
-    k5: "Sorular", s5h: "Sık sorulan sorular",
-    q1: "Üyelik ücretsiz mi?", a1: "Evet. Profil oluşturmak, günde 20 beğeni ve eşleşmelerinizle mesajlaşmak ücretsizdir; kart gerekmez.",
-    q2: "İki Yaka hangi dillerde kullanılır?", a2: "Fransızca ve Türkçe. Dili istediğiniz an değiştirirsiniz; her üye konuştuğu dilleri belirtir.",
-    q3: "Profilimi kimler görebilir?", a3: "Aradığı kişi profilinize uyan, giriş yapmış üyeler. Profilinizi Profil sayfasından gizleyebilirsiniz.",
-    q4: "Hesabımı nasıl silerim?", a4: "Profil sayfasındaki « Hesabımı sil » düğmesiyle. Profil, fotoğraflar ve sohbetler silinir.",
-    clh: "Bir sonraki tanışmanız belki karşı yakada.", clp: "Profilinizi iki dakikada oluşturun: kaydedildiği anda görünür olur.",
-    fo1: "Site", fo2: "Hesap", fo3: "Yasal bilgiler", fo3a: "Yasal bildirimler", fo3b: "Genel koşullar", fo3d: "Gizlilik",
-    credits: "Demo fotoğrafları: Unsplash görselleri"
-  };
+  var L = window.IYLangues;
   var FR = { endH: "Les vrais profils vous attendent", endP: "Inscrivez-vous gratuitement pour découvrir les membres des deux rives.", again: "Rejouer la démo" };
   var nodes = document.querySelectorAll("[data-i18n]"), arias = document.querySelectorAll("[data-i18n-aria]"), phs = document.querySelectorAll("[data-i18n-ph]");
   nodes.forEach(function (n) { var k = n.getAttribute("data-i18n"); if (!(k in FR)) FR[k] = n.textContent; });
   arias.forEach(function (n) { FR[n.getAttribute("data-i18n-aria")] = n.getAttribute("aria-label"); });
   phs.forEach(function (n) { FR[n.getAttribute("data-i18n-ph")] = n.getAttribute("placeholder"); });
   var lang = "fr";
-  function t(k) { return (lang === "tr" ? TR : FR)[k] || FR[k] || ""; }
+  function connue(l) { return l === "tr" || l === "de" ? l : "fr"; }
+  function t(k) { return (L[lang] || FR)[k] || FR[k] || ""; }
   function stored() { try { return localStorage.getItem("iy_lang"); } catch (e) { return null; } }
   function apply(l) {
-    lang = l === "tr" ? "tr" : "fr";
-    var d = lang === "tr" ? TR : FR;
+    lang = connue(l);
+    var d = L[lang] || FR;
     document.documentElement.lang = lang;
     nodes.forEach(function (n) { var k = n.getAttribute("data-i18n"); if (d[k] != null) n.textContent = d[k]; });
     arias.forEach(function (n) { var k = n.getAttribute("data-i18n-aria"); if (d[k] != null) n.setAttribute("aria-label", d[k]); });
     phs.forEach(function (n) { var k = n.getAttribute("data-i18n-ph"); if (d[k] != null) n.setAttribute("placeholder", d[k]); });
-    document.querySelectorAll("[data-lang-toggle]").forEach(function (b) { b.textContent = lang === "tr" ? "Français" : "Türkçe"; });
+    document.querySelectorAll("[data-lang-select]").forEach(function (b) { b.value = lang; });
     try { localStorage.setItem("iy_lang", lang); } catch (e) {}
-    drawDeck();
+    drawDeck(); drawInbox();
   }
 
   // ---------- Démo (profils d'illustration, photos Unsplash) ----------
@@ -69,6 +35,18 @@
     { n: "Sarah", a: 28, c: "Marseille", p: "1524504388940-b1c1722653e1", l: ["Français", "العربية"], fr: "Infirmière, toujours partante pour un week-end improvisé au soleil.", tr: "Hemşireyim, güneşte plansız bir hafta sonuna her zaman varım." },
     { n: "Can", a: 29, c: "Antalya", p: "1539571696357-5a69c17a67c6", l: ["Türkçe", "English"], fr: "Moniteur de plongée. La mer Égée l'été, les montagnes du Taurus l'hiver.", tr: "Dalış eğitmeniyim. Yazın Ege, kışın Toros dağları." }
   ];
+  // En allemand : mêmes photos, profils d'Allemagne et de Turquie
+  var DEMO_DE = [
+    ["Elif", 29, "İzmir", ["Türkçe", "Deutsch"], "Deutschlehrerin. Sonntagsmarkt, langes Kahvaltı und Spaziergänge am Meer."],
+    ["Jonas", 32, "Köln", ["Deutsch", "English"], "Ingenieur und Sonntagskoch. Seit einer Reise nach İstanbul lerne ich Türkisch."],
+    ["Deniz", 27, "İstanbul", ["Türkçe", "English"], "Architektin in Kadıköy. Ich suche jemanden, der mit mir auf der Fähre den Bosporus überquert."],
+    ["Emre", 31, "Berlin", ["Türkçe", "Deutsch"], "In Ankara geboren, in Berlin zu Hause. Samstags Fußball, sonntags wandern."],
+    ["Lea", 30, "München", ["Deutsch", "Türkçe"], "Fotografin. Ich mag Çay, Museen und Abendessen, die lange dauern."],
+    ["Mert", 34, "Bursa", ["Türkçe", "Deutsch"], "Arzt, war mit Erasmus in Heidelberg. Mein Traum: mit dem Rad am Rhein entlang."],
+    ["Sarah", 28, "Hamburg", ["Deutsch", "العربية"], "Krankenschwester, immer für ein spontanes Wochenende in der Sonne zu haben."],
+    ["Can", 29, "Antalya", ["Türkçe", "English"], "Tauchlehrer. Im Sommer die Ägäis, im Winter das Taurusgebirge."]
+  ].map(function (x, i) { return { n: x[0], a: x[1], c: x[2], l: x[3], de: x[4], p: DEMO[i].p }; });
+  function demo() { return lang === "de" ? DEMO_DE : DEMO; }
   var deck = document.getElementById("demoDeck"), idx = 0, busy = false;
   function initial(n) { return n.charAt(0); }
   function photo(holder, p, cls) {
@@ -91,12 +69,12 @@
     var nm = document.createElement("div"); nm.className = "scard__name"; nm.textContent = p.n + " ";
     var ag = document.createElement("span"); ag.textContent = p.a; nm.appendChild(ag);
     var mt = document.createElement("div"); mt.className = "scard__meta"; mt.textContent = p.c;
-    var bio = document.createElement("div"); bio.className = "scard__bio"; bio.textContent = lang === "tr" ? p.tr : p.fr;
+    var bio = document.createElement("div"); bio.className = "scard__bio"; bio.textContent = p[lang];
     var ch = document.createElement("div"); ch.className = "chips";
     p.l.forEach(function (x) { var s = document.createElement("span"); s.className = "chip"; s.textContent = x; ch.appendChild(s); });
     info.appendChild(nm); info.appendChild(mt); info.appendChild(bio); info.appendChild(ch);
-    var sl = document.createElement("span"); sl.className = "stamp stamp--like"; sl.textContent = lang === "tr" ? "Beğen" : "J'aime";
-    var sn = document.createElement("span"); sn.className = "stamp stamp--nope"; sn.textContent = lang === "tr" ? "Geç" : "Non";
+    var sl = document.createElement("span"); sl.className = "stamp stamp--like"; sl.textContent = { tr: "Beğen", de: "Like", fr: "J'aime" }[lang];
+    var sn = document.createElement("span"); sn.className = "stamp stamp--nope"; sn.textContent = { tr: "Geç", de: "Nein", fr: "Non" }[lang];
     c.appendChild(ph); c.appendChild(shade); c.appendChild(info); c.appendChild(sl); c.appendChild(sn);
     if (!top) { c.style.transform = "scale(.95) translateY(12px)"; c.style.pointerEvents = "none"; }
     return c;
@@ -115,7 +93,7 @@
     if (!deck) return;
     deck.textContent = "";
     deck.appendChild(endCard());
-    var next = DEMO[idx + 1], cur = DEMO[idx];
+    var next = demo()[idx + 1], cur = demo()[idx];
     if (next) deck.appendChild(card(next, false));
     if (cur) {
       var c = card(cur, true);
@@ -128,7 +106,7 @@
   function decide(liked) {
     if (busy) return;
     var c = deck.querySelector(".scard:last-of-type");
-    if (!c || !DEMO[idx]) return;
+    if (!c || !demo()[idx]) return;
     busy = true;
     window.IYSwipe.fling(c, liked, function () { idx++; busy = false; drawDeck(); });
   }
@@ -150,26 +128,28 @@
     if (badge) { var b = document.createElement("span"); b.className = "badge"; b.textContent = badge; r.appendChild(b); }
     return r;
   }
-  if (list) {
-    list.appendChild(row(DEMO[0], "Bir kere gittim, çok sevdim.", true));
-    list.appendChild(row(DEMO[1], "On se dit samedi ?", false, 2));
-    list.appendChild(row(DEMO[2], "Vapur saat 18'de kalkıyor", false));
-    list.appendChild(row(DEMO[5], "Merci pour la recette !", false));
-    var av = document.createElement("span"); av.className = "avatar"; av.textContent = "E"; photo(av, DEMO[0]);
+  FR.demoList = ["Bir kere gittim, çok sevdim.", "On se dit samedi ?", "Vapur saat 18'de kalkıyor", "Merci pour la recette !"];
+  function drawInbox() {
+    if (!list) return;
+    var d = demo(), x = t("demoList");
+    list.textContent = ""; head.textContent = "";
+    [0, 1, 2, 5].forEach(function (n, i) { list.appendChild(row(d[n], x[i], i === 0, i === 1 ? 2 : 0)); });
+    var av = document.createElement("span"); av.className = "avatar"; av.textContent = "E"; photo(av, d[0]);
     var tx = document.createElement("span");
     var nm = document.createElement("span"); nm.className = "row__name"; nm.textContent = "Elif, 29";
     var ct = document.createElement("span"); ct.className = "small muted"; ct.textContent = "İzmir";
     tx.appendChild(nm); tx.appendChild(ct); head.appendChild(av); head.appendChild(tx);
   }
 
+  // Accueil : une adresse par langue (/, /tr, /de). Autres pages : la langue change sur place.
+  var CHEMIN = { fr: "/", tr: "/tr", de: "/de" };
+  var page = (location.pathname.match(/^\/(tr|de)(\.html)?\/?$/) || [])[1];
+  var accueil = !!deck;
+  function garder(l) { try { localStorage.setItem("iy_lang", l); } catch (e) {} }
   var q = new URLSearchParams(location.search).get("lang");
-  var pageTurque = /^\/tr(\.html)?\/?$/.test(location.pathname);
-  var start = pageTurque ? "tr" : q || stored() || ((navigator.language || "").toLowerCase().indexOf("tr") === 0 ? "tr" : "fr");
-  apply(start === "tr" ? "tr" : "fr");
-  document.querySelectorAll("[data-lang-toggle]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      if (pageTurque) { try { localStorage.setItem("iy_lang", "fr"); } catch (e) {} location.href = "/?lang=fr"; return; }
-      apply(lang === "tr" ? "fr" : "tr");
-    });
+  apply(page || q || stored() || (navigator.language || "").slice(0, 2).toLowerCase());
+  document.querySelectorAll("[data-lang-select]").forEach(function (b) {
+    b.addEventListener("change", function () { var l = connue(b.value); if (accueil) { garder(l); location.href = CHEMIN[l]; } else apply(l); });
   });
+  document.querySelectorAll("a[data-lang-lien]").forEach(function (a) { a.addEventListener("click", function () { garder(a.getAttribute("data-lang-lien")); }); });
 })();

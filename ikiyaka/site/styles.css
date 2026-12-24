@@ -52,6 +52,7 @@ img{max-width:100%;display:block}
 .nav__actions{display:flex;align-items:center;gap:18px}
 .word{font:700 15px/1 var(--text);background:none;border:0;color:var(--ink);cursor:pointer;padding:14px 0;text-decoration:none}
 .word:hover{color:var(--coral-d)}
+select.word{flex:none;appearance:none;-webkit-appearance:none;padding-right:18px;border-radius:8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%233a1f33' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right center}
 .nav .btn{height:44px;padding:0 20px;font-size:15px}
 
 /* Sections */
@@ -194,7 +195,8 @@ button.row:hover{background:var(--pink-50);transform:translateY(-1px)}
 .toc{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 32px;padding:0;list-style:none}
 .toc a{display:inline-block;padding:10px 16px;border-radius:999px;background:#fff;border:1px solid var(--line);text-decoration:none;font-weight:700}
 .toc a:hover{background:var(--pink-50)}
-html[lang=fr] .l-tr,html[lang=tr] .l-fr{display:none}
+.l-tr,.l-de,html[lang=tr] .l-fr,html[lang=de] .l-fr{display:none}
+html[lang=tr] .l-tr,html[lang=de] .l-de{display:revert}
 
 /* ===== Application ===== */
 .app{min-height:100svh;padding:calc(var(--nav) + 24px) 0 110px;background:var(--grad-soft)}
@@ -244,6 +246,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--coral)}
 /* Fredoka n'a pas les lettres ş, ğ, İ : Baloo 2 les a */
 html[lang=tr]{--display:"Baloo 2","Nunito",system-ui,sans-serif}
 @media (max-width:1240px){.nav__links{position:static;transform:none;gap:14px}.nav .wrap{gap:16px}.nav .word{white-space:nowrap}}
+@media (max-width:1130px){.nav__links a:last-child{display:none}}
 @media (max-width:1023px){
   :root{--gut:40px}
   .nav__links{display:none}

@@ -13,6 +13,10 @@
     {
       "source": "/tr",
       "destination": "/tr.html"
+    },
+    {
+      "source": "/de",
+      "destination": "/de.html"
     }
   ],
   "functions": {

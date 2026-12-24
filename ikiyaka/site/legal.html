@@ -10,13 +10,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Fredoka:wght@500;600&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=22">
+<link rel="stylesheet" href="styles.css?v=23">
 </head>
 <body>
 <header class="nav">
   <div class="wrap">
     <a class="logo" href="index.html"><img src="logo.svg" alt="" width="40" height="40">İki Yaka</a>
-    <div class="nav__actions"><button class="word" type="button" data-lang-toggle>Türkçe</button><a class="btn btn--primary" href="app.html?mode=signup"><span class="l-fr">S'inscrire</span><span class="l-tr">Üye ol</span></a></div>
+    <div class="nav__actions"><select class="word" data-lang-select aria-label="Langue" data-i18n-aria="langAria"><option value="fr" lang="fr">Français</option><option value="tr" lang="tr">Türkçe</option><option value="de" lang="de">Deutsch</option></select><a class="btn btn--primary" href="app.html?mode=signup"><span class="l-fr">S'inscrire</span><span class="l-tr">Üye ol</span><span class="l-de">Registrieren</span></a></div>
   </div>
 </header>
 <main class="prose">
@@ -42,10 +42,10 @@
   <p>Photos d'illustration et des profils d'exemple : Unsplash (licence Unsplash). Les personnes photographiées ne sont pas des membres du site. Logo : le pont du Bosphore reliant l'Europe et l'Asie, création originale. Logo et textes : © İki Yaka, tous droits réservés.</p>
 
   <h2 id="cgv">2. Conditions générales d'utilisation et de vente (CGU-CGV)</h2>
-  <p class="small muted">Version du 11 novembre 2026. En créant un compte, vous acceptez les présentes conditions.</p>
+  <p class="small muted">Version du 25 décembre 2026. En créant un compte, vous acceptez les présentes conditions.</p>
 
   <h3>2.1 Le service</h3>
-  <p>İki Yaka est un service de rencontres en ligne entre adultes, en français et en turc. Il permet de créer un profil, de consulter des profils, d'indiquer un intérêt (« J'aime ») et, lorsque l'intérêt est réciproque (« match »), d'échanger des messages privés. İki Yaka n'est pas une agence matrimoniale et ne garantit ni le nombre ni l'issue des rencontres.</p>
+  <p>İki Yaka est un service de rencontres en ligne entre adultes, en français, en turc et en allemand. Il permet de créer un profil, de consulter des profils, d'indiquer un intérêt (« J'aime ») et, lorsque l'intérêt est réciproque (« match »), d'échanger des messages privés. İki Yaka n'est pas une agence matrimoniale et ne garantit ni le nombre ni l'issue des rencontres.</p>
 
   <h3>2.2 Inscription</h3>
   <ul>
@@ -80,6 +80,7 @@
 
   <h3 id="retractation">2.7 Droit de rétractation</h3>
   <p>Le membre consommateur dispose d'un délai de 14 jours à compter de la souscription pour se rétracter, sans motif (article L221-18 du Code de la consommation). S'il demande expressément que la formule Premium commence avant la fin de ce délai, il verse, en cas de rétractation, un montant proportionné à la durée déjà fournie (article L221-25). Le remboursement intervient dans les 14 jours, par le moyen de paiement utilisé.</p>
+  <p>La rétractation peut se faire en ligne, sans frais : <a href="retractation.html"><strong>Se rétracter du contrat</strong></a>. Un accusé de réception est envoyé par e-mail. Le formulaire ci-dessous reste utilisable.</p>
   <div class="boxed">
     <p><strong>Modèle de formulaire de rétractation</strong> (à envoyer par courrier ou par message aux coordonnées des mentions légales) :</p>
     <p>À l'attention de M. Abdurrahman CAKIR — TOUTAVENDRE (İki Yaka), 23 Square Beauregard, 77140 Nemours :<br>
@@ -107,6 +108,7 @@
     <tr><td>E-mail, mot de passe (chiffré)</td><td>Créer et sécuriser le compte</td><td>Exécution du contrat</td></tr>
     <tr><td>Prénom, date de naissance (seul l'âge est affiché), genre, pays, ville, langues, présentation, photo, tranche d'âge</td><td>Afficher le profil et proposer des profils</td><td>Exécution du contrat</td></tr>
     <tr><td>Personnes recherchées (hommes, femmes, tout le monde)</td><td>Proposer des profils compatibles ; cette information peut révéler l'orientation sexuelle</td><td>Consentement explicite donné à l'inscription (article 9 du RGPD), retirable en supprimant le compte</td></tr>
+    <tr><td>Rétractation : nom, e-mail, date d'achat, date et heure de réception</td><td>Traiter la demande et le remboursement, en garder la preuve</td><td>Obligation légale</td></tr>
     <tr><td>« J'aime », matchs, messages, blocages, signalements</td><td>Faire fonctionner le service, assurer la sécurité et la modération</td><td>Exécution du contrat et intérêt légitime (sécurité)</td></tr>
   </table>
   <p>Les données ne sont ni vendues, ni utilisées à des fins publicitaires.</p>
@@ -115,14 +117,14 @@
   <p>Seul l'éditeur accède aux données, avec ses prestataires techniques : Neon (base de données et photos, hébergées dans l'Union européenne, région de Francfort), Vercel (hébergement des pages), Google Fonts (polices) et Unsplash (photos d'illustration et profils d'exemple). Ces prestataires peuvent être établis hors de l'Union européenne ; les transferts sont encadrés par les clauses contractuelles types de la Commission européenne ou un mécanisme équivalent.</p>
 
   <h3>3.4 Durée de conservation</h3>
-  <p>Les données sont conservées tant que le compte existe. La suppression du compte efface le profil, les photos, les matchs et les messages. Les signalements peuvent être conservés jusqu'à un an pour la sécurité des membres.</p>
+  <p>Les données sont conservées tant que le compte existe. La suppression du compte efface le profil, les photos, les matchs et les messages. Les demandes de rétractation sont conservées cinq ans, comme preuve. Les signalements peuvent être conservés jusqu'à un an pour la sécurité des membres.</p>
 
   <h3>3.5 Cookies et stockage</h3>
   <p>Le site n'utilise aucun cookie publicitaire. Le navigateur conserve seulement la session de connexion et la langue choisie, strictement nécessaires au service. Sur la page d'accueil uniquement, le nombre de visites et les clics sont comptés avec PostHog (serveurs dans l'Union européenne, à Francfort), sans cookie, sans enregistrer l'écran et sans conserver l'adresse IP. Cette mesure ne concerne jamais les profils, les photos ni les messages des membres.</p>
 
   <h3>3.6 Vos droits</h3>
   <p>Vous disposez des droits d'accès, de rectification, d'effacement, d'opposition, de limitation et de portabilité, et pouvez retirer votre consentement à tout moment. Vous pouvez corriger votre profil et supprimer votre compte depuis la page Profil, ou écrire à l'éditeur. Vous pouvez aussi introduire une réclamation auprès de la CNIL (www.cnil.fr).</p>
-  <p class="small muted">Dernière mise à jour : 2 décembre 2026.</p>
+  <p class="small muted">Dernière mise à jour : 25 décembre 2026.</p>
 </div>
 
 <!-- ======================= TÜRKÇE ======================= -->
@@ -147,7 +149,7 @@
 
   <h2 id="kosullar">2. Kullanım ve satış koşulları</h2>
   <h3>2.1 Hizmet</h3>
-  <p>İki Yaka, yetişkinler için Fransızca ve Türkçe bir çevrim içi tanışma hizmetidir: profil oluşturma, profillere göz atma, beğenme ve karşılıklı beğenide (eşleşme) özel mesajlaşma. İki Yaka bir evlilik ajansı değildir; tanışmaların sayısını ya da sonucunu garanti etmez.</p>
+  <p>İki Yaka, yetişkinler için Türkçe, Fransızca ve Almanca bir çevrim içi tanışma hizmetidir: profil oluşturma, profillere göz atma, beğenme ve karşılıklı beğenide (eşleşme) özel mesajlaşma. İki Yaka bir evlilik ajansı değildir; tanışmaların sayısını ya da sonucunu garanti etmez.</p>
   <h3>2.2 Üyelik</h3>
   <ul><li>Hizmet yalnızca 18 yaş ve üzeri kişilere açıktır; doğum tarihi üyelikte kontrol edilir.</li><li>Herkes kendi adına, doğru bilgilerle ve kendisini gösteren bir fotoğrafla tek bir hesap açar.</li><li>Üye giriş bilgilerini gizli tutar ve hesabının kullanımından sorumludur.</li></ul>
   <h3>2.3 Davranış kuralları</h3>
@@ -159,7 +161,7 @@
   <h3>2.6 Premium paket (ücretli)</h3>
   <p>Premium; sınırsız beğeni ve sizi beğenenlerin listesini sunar. Fiyatlar (her şey dahil): 1 ay 12,99 €, 3 ay 29,99 € (aylık 10,00 €), 6 ay 47,99 € (aylık 8,00 €). Ödeme abonelik sırasında kartla tek seferde yapılır. <strong>Otomatik yenileme yoktur:</strong> abonelik süre sonunda kendiliğinden biter. Üye hesabını ve aboneliğini istediği an, ücretsiz ve çevrim içi olarak Profil sayfasından sonlandırabilir.</p>
   <h3 id="cayma">2.7 Cayma hakkı</h3>
-  <p>Tüketici üye, abonelikten itibaren 14 gün içinde gerekçe göstermeden cayabilir. Premium'un bu süre bitmeden başlamasını açıkça istemişse, cayması hâlinde kullandığı süreyle orantılı bir tutar öder. İade 14 gün içinde, ödemede kullanılan yöntemle yapılır. Cayma bildirimi, yasal bildirimlerdeki adrese ya da telefona gönderilebilir (üye adı, hesabın e-posta adresi, abonelik tarihi).</p>
+  <p>Tüketici üye, abonelikten itibaren 14 gün içinde gerekçe göstermeden cayabilir. Premium'un bu süre bitmeden başlamasını açıkça istemişse, cayması hâlinde kullandığı süreyle orantılı bir tutar öder. İade 14 gün içinde, ödemede kullanılan yöntemle yapılır. Cayma çevrim içi ve ücretsiz yapılabilir: <a href="retractation.html"><strong>Sözleşmeden cayma</strong></a>; onay e-posta ile gönderilir. Bildirim ayrıca yasal bildirimlerdeki adrese ya da telefona gönderilebilir (üye adı, hesabın e-posta adresi, abonelik tarihi).</p>
   <h3>2.8 Sorumluluk</h3>
   <p>Her üye paylaştıklarından ve buluşmalarından sorumludur. Site sahibi üyelerin kimliğini doğrulamaz. Güvenlik önerileri: banka bilgilerinizi paylaşmayın, para göndermeyin, ilk buluşmayı kalabalık bir yerde yapın ve bir yakınınıza haber verin.</p>
   <h3>2.9 Hesabın kapatılması</h3>
@@ -175,28 +177,115 @@
     <li>E-posta ve şifre (şifrelenmiş): hesabı oluşturmak ve korumak — sözleşmenin ifası.</li>
     <li>Ad, doğum tarihi (yalnızca yaş gösterilir), cinsiyet, ülke, şehir, diller, tanıtım, fotoğraf, yaş aralığı: profili göstermek ve profil önermek — sözleşmenin ifası.</li>
     <li>Aranan kişiler (erkekler, kadınlar, herkes): uyumlu profil önermek; bu bilgi cinsel yönelimi ortaya koyabilir — üyelikte verilen açık rıza (GDPR md. 9); hesabı silerek geri alınabilir.</li>
+    <li>Cayma: ad soyad, e-posta, satın alma tarihi, bildirimin alındığı tarih ve saat: talebi ve iadeyi işlemek — yasal yükümlülük.</li>
     <li>Beğeniler, eşleşmeler, mesajlar, engellemeler, şikâyetler: hizmetin çalışması, güvenlik ve denetim.</li>
   </ul>
   <p>Veriler satılmaz ve reklam için kullanılmaz.</p>
   <h3>3.3 Alıcılar ve aktarımlar</h3>
   <p>Verilere yalnızca site sahibi ve teknik hizmet sağlayıcıları erişir: Neon (veritabanı ve fotoğraflar, AB'de Frankfurt bölgesinde), Vercel (sayfaların barındırılması), Google Fonts (yazı tipleri), Unsplash (temsilî fotoğraflar ve örnek profiller). AB dışına aktarımlar Avrupa Komisyonu standart sözleşme maddeleri ya da eşdeğer bir mekanizmayla güvence altındadır.</p>
   <h3>3.4 Saklama süresi</h3>
-  <p>Veriler hesap var olduğu sürece saklanır. Hesap silinince profil, fotoğraflar, eşleşmeler ve mesajlar silinir. Şikâyetler üyelerin güvenliği için bir yıla kadar saklanabilir.</p>
+  <p>Veriler hesap var olduğu sürece saklanır. Hesap silinince profil, fotoğraflar, eşleşmeler ve mesajlar silinir. Cayma bildirimleri kanıt olarak beş yıl saklanır. Şikâyetler üyelerin güvenliği için bir yıla kadar saklanabilir.</p>
   <h3>3.5 Çerezler</h3>
   <p>Reklam çerezi yoktur. Tarayıcı yalnızca oturumu ve seçilen dili saklar. Yalnızca ana sayfada ziyaret ve tıklama sayıları PostHog ile ölçülür (sunucular Avrupa Birliği'nde, Frankfurt): çerez kullanılmaz, ekran kaydı yapılmaz ve IP adresi saklanmaz. Bu ölçüm üyelerin profillerini, fotoğraflarını ve mesajlarını hiçbir zaman kapsamaz.</p>
   <h3>3.6 Haklarınız</h3>
   <p>Erişim, düzeltme, silme, itiraz, kısıtlama ve veri taşınabilirliği haklarına sahipsiniz; rızanızı istediğiniz an geri alabilirsiniz. Profilinizi düzeltebilir ve hesabınızı Profil sayfasından silebilirsiniz. Fransız veri koruma otoritesi CNIL'e (www.cnil.fr) şikâyette bulunabilirsiniz.</p>
-  <p class="small muted">Son güncelleme: 2 Aralık 2026.</p>
+  <p class="small muted">Son güncelleme: 25 Aralık 2026.</p>
+</div>
+
+<!-- ======================= DEUTSCH ======================= -->
+<div class="wrap l-de" lang="de">
+  <h1>Rechtliche Informationen</h1>
+  <nav class="toc"><a href="#impressum">Impressum</a><a href="#agb">AGB</a><a href="#widerruf">Widerruf</a><a href="#datenschutz">Datenschutz</a></nav>
+  <p class="boxed">Verbindlich ist die französische Fassung dieser Seite; die deutsche Übersetzung dient der Information. Zwingende Verbraucherrechte deines Wohnsitzlandes bleiben unberührt.</p>
+
+  <h2 id="impressum">1. Impressum</h2>
+  <table>
+    <tr><th>Anbieter</th><td>Abdurrahman CAKIR, Einzelunternehmer, Handelsname TOUTAVENDRE</td></tr>
+    <tr><th>Anschrift</th><td>23 Square Beauregard, 77140 Nemours, Frankreich</td></tr>
+    <tr><th>Register</th><td>RCS Melun 903 341 949 — SIRET 903 341 949 00019</td></tr>
+    <tr><th>USt-IdNr.</th><td>FR89903341949</td></tr>
+    <tr><th>Telefon</th><td>+33 (0)7 45 28 18 28 (WhatsApp)</td></tr>
+    <tr><th>E-Mail</th><td><a href="mailto:contact@ikiyaka.fr">contact@ikiyaka.fr</a></td></tr>
+    <tr><th>Inhaltlich verantwortlich</th><td>Abdurrahman CAKIR, Anschrift wie oben</td></tr>
+    <tr><th>Hosting der Website</th><td>Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, USA</td></tr>
+    <tr><th>Datenspeicherung</th><td>Neon (Databricks, Inc., USA) — Datenbank in der Europäischen Union (Region Frankfurt)</td></tr>
+  </table>
+  <p>Beispielfotos und Fotos der Beispielprofile: Unsplash. Die abgebildeten Personen sind keine Mitglieder der Website.</p>
+
+  <h2 id="agb">2. Nutzungs- und Verkaufsbedingungen (AGB)</h2>
+  <h3>2.1 Der Dienst</h3>
+  <p>İki Yaka ist ein Online-Dienst zum Kennenlernen für Erwachsene, auf Französisch, Türkisch und Deutsch: Profil erstellen, Profile ansehen, Interesse zeigen („Gefällt mir“) und bei gegenseitigem Interesse („Match“) private Nachrichten austauschen. İki Yaka ist keine Heiratsvermittlung und garantiert weder Anzahl noch Ergebnis der Kontakte.</p>
+  <h3>2.2 Anmeldung</h3>
+  <ul><li>Der Dienst ist Personen ab 18 Jahren vorbehalten. Das Geburtsdatum wird bei der Anmeldung abgefragt und geprüft.</li><li>Ein Konto pro Person, im eigenen Namen, mit richtigen Angaben und einem Foto, das sie zeigt.</li><li>Das Mitglied hält seine Zugangsdaten geheim und ist für die Nutzung seines Kontos verantwortlich.</li></ul>
+  <h3>2.3 Verhaltensregeln</h3>
+  <p>Verboten sind: Belästigung, Beleidigungen, Drohungen und Hassrede; falsche Profile und Identitätsmissbrauch; Geldforderungen, Werbung, Prostitution und jede gewerbliche Tätigkeit; ausdrücklich sexuelle, gewalttätige oder rechtswidrige Inhalte; jede Beteiligung oder Darstellung Minderjähriger.</p>
+  <h3>2.4 Meldung und Moderation</h3>
+  <p>In jedem Profil und jedem Gespräch gibt es die Schaltfläche „Melden“ für rechtswidrige oder regelwidrige Inhalte und Verhaltensweisen. Der Anbieter prüft die Meldungen und kann Inhalte entfernen, Konten sperren oder löschen. Das betroffene Mitglied wird über die Entscheidung und ihre Gründe informiert und kann ihr per E-Mail, Telefon oder Post widersprechen.</p>
+  <h3>2.5 Kostenlose Version</h3>
+  <p>Profil, 20 Likes je 24 Stunden, Matches, Chat, Blockieren und Melden sind kostenlos.</p>
+  <h3>2.6 Premium (kostenpflichtig)</h3>
+  <p>Premium bietet unbegrenzte Likes und die Liste der Personen, denen das Profil gefällt. Endpreise:</p>
+  <table>
+    <tr><th>Laufzeit</th><th>Gesamtpreis</th><th>Entspricht pro Monat</th></tr>
+    <tr><td>1 Monat</td><td>12,99 €</td><td>12,99 €</td></tr>
+    <tr><td>3 Monate</td><td>29,99 €</td><td>10,00 €</td></tr>
+    <tr><td>6 Monate</td><td>47,99 €</td><td>8,00 €</td></tr>
+  </table>
+  <ul>
+    <li>Der Preis wird beim Kauf einmalig per Karte bezahlt.</li>
+    <li><strong>Keine automatische Verlängerung:</strong> Premium endet von selbst mit Ablauf der gewählten Laufzeit.</li>
+    <li>Das Mitglied kann sein Konto und Premium jederzeit kostenlos online auf der Seite „Profil“ beenden.</li>
+  </ul>
+  <h3 id="widerruf">2.7 Widerrufsrecht</h3>
+  <p>Verbraucher können den Vertrag über Premium binnen 14 Tagen ab dem Tag des Vertragsschlusses ohne Angabe von Gründen widerrufen. Zur Wahrung der Frist genügt es, die Erklärung vor Ablauf der Frist abzusenden.</p>
+  <p>Der Widerruf ist kostenlos online möglich: <a href="retractation.html"><strong>Vertrag widerrufen</strong></a>. Die Eingangsbestätigung kommt per E-Mail. Ebenso genügt eine eindeutige Erklärung per E-Mail oder Post an die Kontaktdaten im Impressum.</p>
+  <p>Nach dem Widerruf erstattet der Anbieter die Zahlung binnen 14 Tagen über das benutzte Zahlungsmittel. Hat das Mitglied ausdrücklich verlangt, dass Premium vor Ablauf der Widerrufsfrist beginnt, zahlt es einen angemessenen Betrag für die bereits genutzte Zeit.</p>
+  <div class="boxed">
+    <p><strong>Muster-Widerrufsformular</strong></p>
+    <p>An Abdurrahman CAKIR — TOUTAVENDRE (İki Yaka), 23 Square Beauregard, 77140 Nemours, Frankreich, contact@ikiyaka.fr:<br>
+    Hiermit widerrufe ich den von mir abgeschlossenen Vertrag über die folgende Dienstleistung: İki Yaka Premium<br>
+    Bestellt am: ……… — Name des Mitglieds: ……… — Anschrift: ……… — E-Mail-Adresse des Kontos: ………<br>
+    Datum: ……… — Unterschrift (nur bei Mitteilung auf Papier).</p>
+  </div>
+  <h3>2.8 Haftung</h3>
+  <p>Jedes Mitglied ist für seine Inhalte und seine Treffen verantwortlich. Der Anbieter prüft die Identität der Mitglieder nicht. Er bemüht sich mit angemessenen Mitteln um Verfügbarkeit und Sicherheit des Dienstes, ohne eine ständige Verfügbarkeit zu garantieren. Sicherheitstipps: Gib nie deine Bankdaten weiter, schicke kein Geld, triff dich beim ersten Mal an einem öffentlichen Ort und sage einer vertrauten Person Bescheid.</p>
+  <h3>2.9 Ende des Kontos</h3>
+  <p>Das Mitglied kann sein Konto jederzeit auf der Seite „Profil“ löschen; Profil, Fotos und Gespräche werden dann gelöscht. Bei Verstößen kann der Anbieter ein Konto sperren oder löschen, nachdem er das Mitglied informiert hat, außer bei Dringlichkeit oder gesetzlicher Pflicht.</p>
+  <h3>2.10 Schlichtung und Streitigkeiten</h3>
+  <p>Bei einem Streit wendet sich das Mitglied zuerst an den Anbieter. Kommt keine Einigung zustande, können Verbraucher kostenlos die zuständige französische Schlichtungsstelle anrufen: <strong>CM2C</strong> (Centre de la Médiation de la Consommation de Conciliateurs de Justice), 49 rue de Ponthieu, 75008 Paris, Frankreich — <a href="https://www.cm2c.net/declarer-un-litige.php" target="_blank" rel="noopener">www.cm2c.net</a>. Es gilt französisches Recht; Verbraucher behalten den Schutz der zwingenden Vorschriften ihres Wohnsitzlandes und können das Gericht an ihrem Wohnsitz anrufen.</p>
+
+  <h2 id="datenschutz">3. Datenschutzerklärung</h2>
+  <h3>3.1 Verantwortlicher</h3>
+  <p>Abdurrahman CAKIR (TOUTAVENDRE), 23 Square Beauregard, 77140 Nemours, Frankreich — +33 (0)7 45 28 18 28 — contact@ikiyaka.fr.</p>
+  <h3>3.2 Daten, Zwecke und Rechtsgrundlagen</h3>
+  <ul>
+    <li>E-Mail und Passwort (verschlüsselt): Konto erstellen und schützen — Vertragserfüllung.</li>
+    <li>Vorname, Geburtsdatum (angezeigt wird nur das Alter), Geschlecht, Land, Stadt, Sprachen, Vorstellung, Foto, Altersspanne: Profil anzeigen und Profile vorschlagen — Vertragserfüllung.</li>
+    <li>Gesuchte Personen (Männer, Frauen, alle): passende Profile vorschlagen; diese Angabe kann die sexuelle Orientierung offenlegen — ausdrückliche Einwilligung bei der Anmeldung (Art. 9 DSGVO), widerrufbar durch Löschen des Kontos.</li>
+    <li>Likes, Matches, Nachrichten, Blockierungen, Meldungen: Betrieb des Dienstes, Sicherheit und Moderation — Vertragserfüllung und berechtigtes Interesse (Sicherheit).</li>
+    <li>Widerruf: Name, E-Mail, Kaufdatum, Datum und Uhrzeit des Eingangs: Bearbeitung, Erstattung und Nachweis — gesetzliche Pflicht.</li>
+  </ul>
+  <p>Die Daten werden weder verkauft noch für Werbung genutzt.</p>
+  <h3>3.3 Empfänger und Übermittlungen</h3>
+  <p>Zugriff haben nur der Anbieter und seine technischen Dienstleister: Neon (Datenbank und Fotos, in der EU, Region Frankfurt), Vercel (Hosting der Seiten), Google Fonts (Schriften) und Unsplash (Beispielfotos und Beispielprofile). Diese Dienstleister können außerhalb der EU sitzen; Übermittlungen sind durch die Standardvertragsklauseln der Europäischen Kommission oder einen gleichwertigen Mechanismus abgesichert.</p>
+  <h3>3.4 Speicherdauer</h3>
+  <p>Die Daten werden gespeichert, solange das Konto besteht. Mit dem Konto werden Profil, Fotos, Matches und Nachrichten gelöscht. Widerrufserklärungen werden als Nachweis fünf Jahre aufbewahrt. Meldungen können zur Sicherheit der Mitglieder bis zu einem Jahr aufbewahrt werden.</p>
+  <h3>3.5 Cookies und Speicherung im Browser</h3>
+  <p>Die Website nutzt keine Werbe-Cookies. Der Browser speichert nur die Anmeldung und die gewählte Sprache, beides für den Dienst notwendig. Nur auf der Startseite werden Besuche und Klicks mit PostHog gezählt (Server in der EU, Frankfurt), ohne Cookie, ohne Bildschirmaufzeichnung und ohne Speicherung der IP-Adresse. Profile, Fotos und Nachrichten der Mitglieder sind davon nie betroffen.</p>
+  <h3>3.6 Deine Rechte</h3>
+  <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Widerspruch, Einschränkung und Datenübertragbarkeit und kannst deine Einwilligung jederzeit widerrufen. Du kannst dein Profil auf der Seite „Profil“ ändern und dein Konto dort löschen oder dem Anbieter schreiben. Du kannst dich bei der französischen Aufsichtsbehörde CNIL (www.cnil.fr) oder bei der Datenschutzbehörde deines Bundeslandes beschweren.</p>
+  <p class="small muted">Letzte Aktualisierung: 25. Dezember 2026.</p>
 </div>
 </main>
-<script src="site.js"></script>
+<script src="langues.js?v=1"></script>
+<script src="site.js?v=23"></script>
 <script>
-  // Les ancres françaises mènent aux sections turques équivalentes quand la page est en turc
+  // Les ancres françaises mènent aux sections équivalentes en turc ou en allemand
   (function () {
-    var map = { mentions: "kunye", cgv: "kosullar", retractation: "cayma", confidentialite: "gizlilik", conditions: "kosullar" };
+    var map = { tr: { mentions: "kunye", cgv: "kosullar", retractation: "cayma", confidentialite: "gizlilik", conditions: "kosullar" }, de: { mentions: "impressum", cgv: "agb", retractation: "widerruf", confidentialite: "datenschutz", conditions: "agb" } };
     function jump() {
-      var id = location.hash.slice(1);
-      if (document.documentElement.lang === "tr" && map[id]) { var el = document.getElementById(map[id]); if (el) el.scrollIntoView(); }
+      var id = (map[document.documentElement.lang] || {})[location.hash.slice(1)], el = id && document.getElementById(id);
+      if (el) el.scrollIntoView();
     }
     jump();
     window.addEventListener("hashchange", jump);

@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title data-i18n="title">İki Yaka : site de rencontres entre la France et la Turquie</title>
-<meta name="description" content="Rencontres entre célibataires de France et de Turquie, en français ou en turc. Inscription gratuite, 20 j'aime par jour, messagerie dès que l'intérêt est réciproque.">
+<meta name="description" content="Rencontres entre célibataires de France, d'Allemagne et de Turquie, en français, turc ou allemand. Inscription gratuite, 20 j'aime par jour, messagerie dès que l'intérêt est réciproque.">
 <link rel="canonical" href="https://ikiyaka.fr/">
 <link rel="alternate" hreflang="fr" href="https://ikiyaka.fr/">
 <link rel="alternate" hreflang="tr" href="https://ikiyaka.fr/tr">
+<link rel="alternate" hreflang="de" href="https://ikiyaka.fr/de">
 <link rel="alternate" hreflang="x-default" href="https://ikiyaka.fr/">
 <meta property="og:url" content="https://ikiyaka.fr/">
 <meta property="og:title" content="İki Yaka : rencontres entre les deux rives">
-<meta property="og:description" content="Site de rencontres bilingue français-turc. Inscription gratuite, réservé aux adultes.">
+<meta property="og:description" content="Site de rencontres en français, turc et allemand. Inscription gratuite, réservé aux adultes.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://ikiyaka.fr/partage.png">
 <meta name="theme-color" content="#ff4f7b">
@@ -20,13 +21,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Fredoka:wght@500;600&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=22">
+<link rel="stylesheet" href="styles.css?v=23">
 <!-- Mesure d'audience PostHog (UE) : sans cookie, sans enregistrement des sessions, adresse IP non conservée -->
 <script>
 !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagPayload isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
 posthog.init('phc_sm6523RzkgHrArvdDRp7fyo7AXqUDD3WdH3eoW7KXLUQ',{api_host:'https://eu.i.posthog.com',defaults:'2025-05-24',persistence:'memory',person_profiles:'identified_only',disable_session_recording:true,disable_surveys:true,capture_performance:false});
 </script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"İki Yaka","alternateName":"Iki Yaka","url":"https://ikiyaka.fr/","inLanguage":["fr","tr"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"İki Yaka","alternateName":"Iki Yaka","url":"https://ikiyaka.fr/","inLanguage":["fr","tr","de"]}</script>
 </head>
 <body class="landing">
 <!-- Taste Skill : type logiciel grand public · héros = l'appli elle-même (téléphone, cartes à glisser) · nav-centre · close-type · footer-columns · boutons pill · pas de violet. Photos de la démo : banque Unsplash (illustration), à remplacer par de vrais membres consentants si souhaité. -->
@@ -42,7 +43,7 @@ posthog.init('phc_sm6523RzkgHrArvdDRp7fyo7AXqUDD3WdH3eoW7KXLUQ',{api_host:'https
       <a href="#questions" data-i18n="n5">Questions</a>
     </nav>
     <div class="nav__actions">
-      <button class="word" type="button" data-lang-toggle>Türkçe</button>
+      <select class="word" data-lang-select aria-label="Langue" data-i18n-aria="langAria"><option value="fr" lang="fr">Français</option><option value="tr" lang="tr">Türkçe</option><option value="de" lang="de">Deutsch</option></select>
       <a class="word" href="app.html" data-i18n="login">Se connecter</a>
       <a class="btn btn--primary" href="app.html?mode=signup" data-i18n="ctaShort">S'inscrire</a>
     </div>
@@ -54,14 +55,14 @@ posthog.init('phc_sm6523RzkgHrArvdDRp7fyo7AXqUDD3WdH3eoW7KXLUQ',{api_host:'https
     <div class="wrap">
       <div class="hero__text">
         <h1><span data-i18n="h1a">Rencontrez quelqu'un</span> <span class="hl" data-i18n="h1b">de l'autre rive</span></h1>
-        <p class="lead" data-i18n="lead">Le site de rencontres entre la France et la Turquie. Glissez à droite pour aimer, à gauche pour passer : dès que l'intérêt est réciproque, la conversation s'ouvre, en français ou en turc.</p>
+        <p class="lead" data-i18n="lead">Le site de rencontres entre la France, l'Allemagne et la Turquie. Glissez à droite pour aimer, à gauche pour passer : dès que l'intérêt est réciproque, la conversation s'ouvre, en français, en turc ou en allemand.</p>
         <div class="btn-row">
           <a class="btn btn--primary" href="app.html?mode=signup" data-i18n="cta">Créer mon profil gratuitement</a>
           <a class="btn" href="app.html" data-i18n="login">Se connecter</a>
         </div>
         <ul class="facts">
           <li data-i18n="f1">Inscription gratuite</li>
-          <li data-i18n="f2">Français et turc</li>
+          <li data-i18n="f2">Français, turc et allemand</li>
           <li data-i18n="f3">20 j'aime par jour offerts</li>
           <li data-i18n="f4">Réservé aux 18 ans et plus</li>
         </ul>
@@ -99,17 +100,17 @@ posthog.init('phc_sm6523RzkgHrArvdDRp7fyo7AXqUDD3WdH3eoW7KXLUQ',{api_host:'https
       <div class="section__head">
         <span class="kicker" data-i18n="k1">Messagerie</span>
         <h2 data-i18n="s1h">Une conversation privée, dans votre langue</h2>
-        <p class="lead" data-i18n="s1p">Personne ne peut vous écrire sans que vous l'ayez aimé en retour. Chacun écrit en français ou en turc, les messages arrivent en direct.</p>
+        <p class="lead" data-i18n="s1p">Personne ne peut vous écrire sans que vous l'ayez aimé en retour. Chacun écrit en français, en turc ou en allemand, les messages arrivent en direct.</p>
       </div>
       <div class="window" role="img" aria-label="Aperçu de la messagerie : liste des affinités et conversation ouverte" data-i18n-aria="winAria">
         <div class="window__list" id="demoList"></div>
         <div class="chat">
           <div class="chat__head" id="demoChatHead"></div>
           <div class="chat__msgs">
-            <div class="msg">Merhaba ! Tu connais İzmir ?</div>
-            <div class="msg msg--me">Pas encore, seulement İstanbul. Et toi, Lyon ?</div>
-            <div class="msg">Bir kere gittim, çok sevdim. J'y retourne en mai.</div>
-            <div class="msg msg--me">Alors on se retrouve place Bellecour ☕</div>
+            <div class="msg" data-i18n="m1">Merhaba ! Tu connais İzmir ?</div>
+            <div class="msg msg--me" data-i18n="m2">Pas encore, seulement İstanbul. Et toi, Lyon ?</div>
+            <div class="msg" data-i18n="m3">Bir kere gittim, çok sevdim. J'y retourne en mai.</div>
+            <div class="msg msg--me" data-i18n="m4">Alors on se retrouve place Bellecour ☕</div>
           </div>
           <div class="chat__form" aria-hidden="true"><input type="text" tabindex="-1" placeholder="Votre message" data-i18n-ph="msgPh" readonly><span class="btn btn--primary" data-i18n="send">Envoyer</span></div>
         </div>
@@ -161,7 +162,7 @@ posthog.init('phc_sm6523RzkgHrArvdDRp7fyo7AXqUDD3WdH3eoW7KXLUQ',{api_host:'https
       <div class="section__head"><span class="kicker" data-i18n="k5">Questions</span><h2 data-i18n="s5h">Questions fréquentes</h2></div>
       <div class="faq">
         <div><h3 data-i18n="q1">L'inscription est-elle gratuite ?</h3><p data-i18n="a1">Oui. La création du profil, 20 j'aime par jour et la messagerie avec vos affinités sont gratuits, sans carte bancaire.</p></div>
-        <div><h3 data-i18n="q2">Dans quelles langues fonctionne İki Yaka ?</h3><p data-i18n="a2">En français et en turc. Vous changez de langue à tout moment, et chaque membre indique celles qu'il parle.</p></div>
+        <div><h3 data-i18n="q2">Dans quelles langues fonctionne İki Yaka ?</h3><p data-i18n="a2">En français, en turc et en allemand. Vous changez de langue à tout moment, et chaque membre indique celles qu'il parle.</p></div>
         <div><h3 data-i18n="q3">Qui peut voir mon profil ?</h3><p data-i18n="a3">Les membres connectés dont la recherche correspond à votre profil. Vous pouvez le masquer depuis la page Profil.</p></div>
         <div><h3 data-i18n="q4">Comment supprimer mon compte ?</h3><p data-i18n="a4">Depuis la page Profil, bouton « Supprimer mon compte ». Le profil, les photos et les conversations sont effacés.</p></div>
       </div>
@@ -180,14 +181,15 @@ posthog.init('phc_sm6523RzkgHrArvdDRp7fyo7AXqUDD3WdH3eoW7KXLUQ',{api_host:'https
       <div class="foot">
         <div><a class="logo" href="#top"><img src="logo.svg" alt="" width="40" height="40">İki Yaka</a></div>
         <div><h3 data-i18n="fo1">Site</h3><a href="#fonctionnement" data-i18n="n2">Fonctionnement</a><a href="#messagerie" data-i18n="n1">Messagerie</a><a href="#securite" data-i18n="n3">Sécurité</a><a href="#tarifs" data-i18n="n4">Tarifs</a></div>
-        <div><h3 data-i18n="fo2">Compte</h3><a href="app.html?mode=signup" data-i18n="ctaShort">S'inscrire</a><a href="app.html" data-i18n="login">Se connecter</a><button type="button" data-lang-toggle>Türkçe</button></div>
-        <div><h3 data-i18n="fo3">Informations légales</h3><a href="legal.html#mentions" data-i18n="fo3a">Mentions légales</a><a href="legal.html#cgv" data-i18n="fo3b">Conditions générales (CGU-CGV)</a><a href="legal.html#confidentialite" data-i18n="fo3d">Confidentialité</a></div>
+        <div><h3 data-i18n="fo2">Compte</h3><a href="app.html?mode=signup" data-i18n="ctaShort">S'inscrire</a><a href="app.html" data-i18n="login">Se connecter</a><a href="/" data-lang-lien="fr" lang="fr">Français</a><a href="/tr" data-lang-lien="tr" lang="tr">Türkçe</a><a href="/de" data-lang-lien="de" lang="de">Deutsch</a></div>
+        <div><h3 data-i18n="fo3">Informations légales</h3><a href="legal.html#mentions" data-i18n="fo3a">Mentions légales</a><a href="legal.html#cgv" data-i18n="fo3b">Conditions générales (CGU-CGV)</a><a href="legal.html#confidentialite" data-i18n="fo3d">Confidentialité</a><a href="retractation.html" data-i18n="fo3e">Se rétracter du contrat</a></div>
       </div>
       <p class="legalrow"><span>© 2026 İki Yaka · TOUTAVENDRE, EI Abdurrahman CAKIR</span><span data-i18n="credits">Photos de la démo : illustrations Unsplash</span></p>
     </div>
   </div>
 </footer>
 <script src="swipe.js"></script>
-<script src="site.js?v=22"></script>
+<script src="langues.js?v=1"></script>
+<script src="site.js?v=23"></script>
 </body>
 </html>

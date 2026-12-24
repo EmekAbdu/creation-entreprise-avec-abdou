@@ -1,7 +1,7 @@
 // İki Yaka — application (comptes, profils, swipe, matchs, messagerie)
 (function () {
   "use strict";
-  var APP_VERSION = "2.1.0";
+  var APP_VERSION = "2.2.0";
   var sb = window.supabase.createClient();
   var UNS = function (id, w, h) { return "https://images.unsplash.com/photo-" + id + "?auto=format&fit=crop&crop=faces&w=" + w + "&h=" + h + "&q=70"; };
 
@@ -10,7 +10,7 @@
       tDiscover: "Découvrir", tMatches: "Matchs", tLikes: "J'aime reçus", tProfile: "Profil",
       loading: "Chargement…", save: "Enregistrer", cancel: "Annuler", send: "Envoyer", back: "← Retour",
       loginTitle: "Bon retour parmi nous", loginLead: "Connectez-vous pour retrouver vos matchs et vos messages.",
-      signupTitle: "Créez votre compte gratuit", signupLead: "Deux minutes pour commencer à swiper, en français ou en turc.",
+      signupTitle: "Créez votre compte gratuit", signupLead: "Deux minutes pour commencer à swiper, en français, en turc ou en allemand.",
       artText: "D'Europe en Asie, une rencontre à un swipe.", illus: "Photo d'illustration",
       email: "Adresse e-mail", password: "Mot de passe",
       pwdHint: "8 caractères au minimum", adult: "J'ai 18 ans ou plus et j'accepte les ", terms: "conditions générales et la politique de confidentialité",
@@ -25,7 +25,7 @@
       obTitle: "Votre profil", obLead: "Une belle photo et quelques mots font toute la différence. Votre date de naissance reste privée : seul votre âge s'affiche.",
       name: "Prénom", birth: "Date de naissance", gender: "Je suis", g_homme: "Un homme", g_femme: "Une femme", g_autre: "Autre",
       looking: "Je recherche", l_hommes: "Des hommes", l_femmes: "Des femmes", l_tous: "Tout le monde",
-      country: "Pays", c_FR: "France", c_TR: "Turquie", c_OTHER: "Autre pays", city: "Ville", langs: "Langues parlées",
+      country: "Pays", c_FR: "France", c_DE: "Allemagne", c_TR: "Turquie", c_OTHER: "Autre pays", city: "Ville", langs: "Langues parlées",
       lg_fr: "Français", lg_tr: "Turc", lg_en: "Anglais", lg_de: "Allemand", lg_ar: "Arabe",
       bio: "Présentation", bioHint: "500 caractères au maximum",
       consent: "J'accepte que ma recherche (hommes, femmes ou tout le monde) soit utilisée pour me proposer des profils.",
@@ -53,14 +53,14 @@
       confirmBlock: "Bloquer {name} ? Vous ne vous verrez plus et la conversation sera effacée.",
       settings: "Réglages du compte", hide: "Masquer mon profil dans Découvrir", plan: "Formule", planFree: "Gratuite", planPremium: "Premium",
       logout: "Me déconnecter", del: "Supprimer mon compte", confirmDel: "Supprimer définitivement votre compte, vos photos et vos conversations ?",
-      legal: "Conditions et confidentialité",
+      legal: "Conditions et confidentialité", withdraw: "Se rétracter du contrat",
       banned: "Ce compte a été suspendu.", photoOf: "Photo de {name}", version: "Version"
     },
     tr: {
       tDiscover: "Keşfet", tMatches: "Eşleşmeler", tLikes: "Beğenenler", tProfile: "Profil",
       loading: "Yükleniyor…", save: "Kaydet", cancel: "Vazgeç", send: "Gönder", back: "← Geri",
       loginTitle: "Tekrar hoş geldiniz", loginLead: "Eşleşmelerinize ve mesajlarınıza ulaşmak için giriş yapın.",
-      signupTitle: "Ücretsiz hesabınızı oluşturun", signupLead: "Kaydırmaya başlamak için iki dakika, Türkçe ya da Fransızca.",
+      signupTitle: "Ücretsiz hesabınızı oluşturun", signupLead: "Kaydırmaya başlamak için iki dakika: Türkçe, Fransızca ya da Almanca.",
       artText: "Avrupa'dan Asya'ya, bir kaydırma uzağınızda.", illus: "Temsilî fotoğraf",
       email: "E-posta adresi", password: "Şifre",
       pwdHint: "En az 8 karakter", adult: "18 yaşında ya da daha büyüğüm ve şunları kabul ediyorum: ", terms: "kullanım koşulları ve gizlilik politikası",
@@ -75,7 +75,7 @@
       obTitle: "Profiliniz", obLead: "Güzel bir fotoğraf ve birkaç söz her şeyi değiştirir. Doğum tarihiniz gizli kalır: yalnızca yaşınız görünür.",
       name: "Ad", birth: "Doğum tarihi", gender: "Ben", g_homme: "Erkeğim", g_femme: "Kadınım", g_autre: "Diğer",
       looking: "Aradığım", l_hommes: "Erkekler", l_femmes: "Kadınlar", l_tous: "Herkes",
-      country: "Ülke", c_FR: "Fransa", c_TR: "Türkiye", c_OTHER: "Başka ülke", city: "Şehir", langs: "Konuştuğum diller",
+      country: "Ülke", c_FR: "Fransa", c_DE: "Almanya", c_TR: "Türkiye", c_OTHER: "Başka ülke", city: "Şehir", langs: "Konuştuğum diller",
       lg_fr: "Fransızca", lg_tr: "Türkçe", lg_en: "İngilizce", lg_de: "Almanca", lg_ar: "Arapça",
       bio: "Tanıtım", bioHint: "En fazla 500 karakter",
       consent: "Aradığım kişi bilgisinin (erkekler, kadınlar ya da herkes) bana profil önermek için kullanılmasını kabul ediyorum.",
@@ -103,17 +103,67 @@
       confirmBlock: "{name} engellensin mi? Birbirinizi artık görmezsiniz ve sohbet silinir.",
       settings: "Hesap ayarları", hide: "Profilimi Keşfet bölümünde gizle", plan: "Paket", planFree: "Ücretsiz", planPremium: "Premium",
       logout: "Çıkış yap", del: "Hesabımı sil", confirmDel: "Hesabınız, fotoğraflarınız ve sohbetleriniz kalıcı olarak silinsin mi?",
-      legal: "Koşullar ve gizlilik",
+      legal: "Koşullar ve gizlilik", withdraw: "Sözleşmeden cayma",
       banned: "Bu hesap askıya alındı.", photoOf: "{name} fotoğrafı", version: "Sürüm"
+    },
+    de: {
+      tDiscover: "Entdecken", tMatches: "Matches", tLikes: "Likes", tProfile: "Profil",
+      loading: "Wird geladen…", save: "Speichern", cancel: "Abbrechen", send: "Senden", back: "← Zurück",
+      loginTitle: "Schön, dass du wieder da bist", loginLead: "Logge dich ein, um deine Matches und Nachrichten zu sehen.",
+      signupTitle: "Erstelle dein kostenloses Konto", signupLead: "In zwei Minuten kannst du loswischen, auf Deutsch, Türkisch oder Französisch.",
+      artText: "Von Europa nach Asien, nur einen Wisch entfernt.", illus: "Beispielfoto",
+      email: "E-Mail-Adresse", password: "Passwort",
+      pwdHint: "Mindestens 8 Zeichen", adult: "Ich bin mindestens 18 Jahre alt und akzeptiere die ", terms: "AGB und die Datenschutzerklärung",
+      btnLogin: "Einloggen", btnSignup: "Konto erstellen", toSignup: "Noch kein Konto? Kostenlos registrieren", toLogin: "Schon registriert? Einloggen",
+      forgot: "Passwort vergessen", resetSent: "Ein Link zum Zurücksetzen wurde an diese Adresse geschickt.",
+      confirmSent: "Fast geschafft: Öffne die Bestätigungs-E-Mail, die wir dir gerade geschickt haben, um dein Konto zu aktivieren.",
+      errCreds: "E-Mail oder Passwort ist falsch.", errAdult: "Setze das Häkchen, um dein Alter zu bestätigen und die Bedingungen zu akzeptieren.",
+      errEmail: "Gib eine E-Mail-Adresse mit @ ein.", errPwd: "Das Passwort muss mindestens 8 Zeichen haben.",
+      errGeneric: "Es ist ein Fehler aufgetreten. Versuche es gleich noch einmal.", errNotConfirmed: "Bestätige zuerst deine Adresse mit dem Link aus der E-Mail.",
+      errExists: "Mit dieser Adresse gibt es schon ein Konto.", errRate: "Zu viele Versuche. Warte ein paar Minuten.",
+      newPwdTitle: "Neues Passwort", newPwdBtn: "Passwort speichern", pwdSaved: "Passwort gespeichert.",
+      obTitle: "Dein Profil", obLead: "Ein schönes Foto und ein paar Worte machen den Unterschied. Dein Geburtsdatum bleibt privat: Nur dein Alter wird angezeigt.",
+      name: "Vorname", birth: "Geburtsdatum", gender: "Ich bin", g_homme: "Ein Mann", g_femme: "Eine Frau", g_autre: "Divers",
+      looking: "Ich suche", l_hommes: "Männer", l_femmes: "Frauen", l_tous: "Alle",
+      country: "Land", c_FR: "Frankreich", c_DE: "Deutschland", c_TR: "Türkei", c_OTHER: "Anderes Land", city: "Stadt", langs: "Sprachen, die ich spreche",
+      lg_fr: "Französisch", lg_tr: "Türkisch", lg_en: "Englisch", lg_de: "Deutsch", lg_ar: "Arabisch",
+      bio: "Über mich", bioHint: "Höchstens 500 Zeichen",
+      consent: "Ich bin einverstanden, dass meine Suche (Männer, Frauen oder alle) genutzt wird, um mir Profile vorzuschlagen.",
+      ageRange: "Gesuchte Altersspanne", ageMin: "Mindestalter", ageMax: "Höchstalter", photo: "Foto", choosePhoto: "Foto auswählen",
+      photoHint: "JPEG, PNG oder WebP. Nur für eingeloggte Mitglieder sichtbar.", create: "Los geht's!", saved: "Profil gespeichert.",
+      errAge: "Du musst mindestens 18 Jahre alt sein, um dich zu registrieren.", errName: "Gib deinen Vornamen ein (2 bis 30 Zeichen).", errCity: "Gib deine Stadt ein.",
+      errBirth: "Gib dein Geburtsdatum an.", errPick: "Beantworte „Ich bin“ und „Ich suche“.", errConsent: "Setze das Häkchen bei der Einwilligung, um fortzufahren.",
+      errRange: "Altersspanne: 18 bis 99 Jahre, das Mindestalter unter dem Höchstalter.", errPhoto: "Das Foto konnte nicht gesendet werden. Versuche eine andere Datei.",
+      emptyDeckH: "Du hast alle aktuellen Profile gesehen", emptyDeckP: "Schau bald wieder vorbei oder erweitere deine Altersspanne unter „Profil“.", reload: "Aktualisieren",
+      demoNote: "Die Seite ist neu: Hier sind Beispielprofile, um das Wischen auszuprobieren. Deine Auswahl wird nicht gespeichert. Echte Mitglieder erscheinen hier.",
+      demoTag: "Beispielprofil · Beispielfoto", demoDone: "Super, du hast das Wischen ausprobiert!",
+      pass: "Weiter", like: "Gefällt mir", report: "Melden", block: "Blockieren", nope: "NEIN", yes: "LIKE",
+      limit: "Du hast deine 20 Likes der letzten 24 Stunden verbraucht. Komm später wieder oder hol dir Premium.",
+      matchH: "Es ist ein Match!", matchP: "{name} mag dich auch. Schreib die erste Nachricht.", write: "Nachricht senden", later: "Weiter wischen",
+      emptyMatchH: "Noch kein Match", emptyMatchP: "Wenn dich jemand, den du magst, auch mag, erscheint die Person hier.", goDiscover: "Profile entdecken",
+      newMatch: "Neues Match: Sag Hallo 👋", you: "Du: ", msgPh: "Deine Nachricht", pickChat: "Wähle ein Gespräch aus der Liste.",
+      unmatch: "Match auflösen", confirmUnmatch: "Dieses Match auflösen? Das Gespräch wird für euch beide gelöscht.",
+      likesH: "Erhaltene Likes", likesN: "Du gefällst {n} Person(en)", premiumP: "Mit Premium siehst du, wem du gefällst, matchst mit einem Klick und likst unbegrenzt.",
+      buy1: "1 Monat · 12,99 €", buy3: "3 Monate · 29,99 €", buy6: "6 Monate · 47,99 €", payNote: "Endpreise, einmalige Kartenzahlung, keine automatische Verlängerung.",
+      paidOk: "Danke! Deine Zahlung ist eingegangen, Premium wird aktiviert.", paidWait: "Zahlung eingegangen. Die Aktivierung kann eine Minute dauern: Lade die Seite neu.", premiumUntil: "Premium bis {d}",
+      premiumPrices: "1 Monat 12,99 € · 3 Monate 29,99 € · 6 Monate 47,99 €", noLikes: "Im Moment ist niemand auf der Liste.",
+      reportH: "{name} melden", r_fake: "Falsches Profil", r_harassment: "Belästigung oder Beleidigung", r_inappropriate: "Unangemessenes Foto oder Text", r_minor: "Minderjährige Person",
+      r_scam: "Betrug oder Geldforderung", r_other: "Anderer Grund", reason: "Grund", details: "Details (freiwillig)", alsoBlock: "Dieses Profil auch blockieren",
+      sendReport: "Meldung senden", reported: "Meldung gesendet.", blocked: "Profil blockiert.",
+      confirmBlock: "{name} blockieren? Ihr seht euch nicht mehr und das Gespräch wird gelöscht.",
+      settings: "Kontoeinstellungen", hide: "Mein Profil in „Entdecken“ verstecken", plan: "Tarif", planFree: "Kostenlos", planPremium: "Premium",
+      logout: "Ausloggen", del: "Mein Konto löschen", confirmDel: "Konto, Fotos und Gespräche endgültig löschen?",
+      legal: "AGB und Datenschutz", withdraw: "Vertrag widerrufen",
+      banned: "Dieses Konto wurde gesperrt.", photoOf: "Foto von {name}", version: "Version"
     }
   };
 
   // Profils d'exemple, affichés seulement quand aucun vrai profil n'est disponible (choix non enregistrés)
   var DEMO = [
-    { id: "d1", display_name: "Elif", age: 29, country: "TR", city: "İzmir", languages: ["tr", "fr"], img: UNS("1662850886700-4ec19bd30d11", 700, 980), bio: { fr: "Professeure de français. Marchés du dimanche et longs petits-déjeuners.", tr: "Fransızca öğretmeni. Pazar pazarları ve uzun kahvaltılar." } },
-    { id: "d2", display_name: "Julien", age: 32, country: "FR", city: "Lyon", languages: ["fr", "en"], img: UNS("1522529599102-193c0d76b5b6", 700, 980), bio: { fr: "Cuisinier. Je rêve de voir le Bosphore au coucher du soleil.", tr: "Aşçı. Gün batımında Boğaz'ı görmeyi hayal ediyorum." } },
-    { id: "d3", display_name: "Deniz", age: 27, country: "FR", city: "Strasbourg", languages: ["tr", "fr", "de"], img: UNS("1594756154841-ac5d160dbf46", 700, 980), bio: { fr: "Entre Strasbourg et Istanbul. Randonnée, photo et çay.", tr: "Strazburg ile İstanbul arasında. Doğa yürüyüşü, fotoğraf ve çay." } },
-    { id: "d4", display_name: "Emre", age: 31, country: "TR", city: "İstanbul", languages: ["tr", "en"], img: UNS("1564564244660-5d73c057f2d2", 700, 980), bio: { fr: "Ingénieur à Kadıköy. J'apprends le français, aidez-moi !", tr: "Kadıköy'de mühendis. Fransızca öğreniyorum, yardım edin!" } }
+    { id: "d1", display_name: "Elif", age: 29, country: "TR", city: "İzmir", languages: ["tr", "fr"], img: UNS("1662850886700-4ec19bd30d11", 700, 980), bio: { fr: "Professeure de français. Marchés du dimanche et longs petits-déjeuners.", tr: "Fransızca öğretmeni. Pazar pazarları ve uzun kahvaltılar.", de: "Französischlehrerin. Sonntagsmarkt und langes Frühstück." } },
+    { id: "d2", display_name: "Julien", age: 32, country: "FR", city: "Lyon", languages: ["fr", "en"], img: UNS("1522529599102-193c0d76b5b6", 700, 980), bio: { fr: "Cuisinier. Je rêve de voir le Bosphore au coucher du soleil.", tr: "Aşçı. Gün batımında Boğaz'ı görmeyi hayal ediyorum.", de: "Koch. Ich träume davon, den Bosporus bei Sonnenuntergang zu sehen." } },
+    { id: "d3", display_name: "Deniz", age: 27, country: "FR", city: "Strasbourg", languages: ["tr", "fr", "de"], img: UNS("1594756154841-ac5d160dbf46", 700, 980), bio: { fr: "Entre Strasbourg et Istanbul. Randonnée, photo et çay.", tr: "Strazburg ile İstanbul arasında. Doğa yürüyüşü, fotoğraf ve çay.", de: "Zwischen Straßburg und İstanbul. Wandern, Fotografie und Çay." } },
+    { id: "d4", display_name: "Emre", age: 31, country: "TR", city: "İstanbul", languages: ["tr", "en"], img: UNS("1564564244660-5d73c057f2d2", 700, 980), bio: { fr: "Ingénieur à Kadıköy. J'apprends le français, aidez-moi !", tr: "Kadıköy'de mühendis. Fransızca öğreniyorum, yardım edin!", de: "Ingenieur in Kadıköy. Ich lerne Französisch, helft mir!" } }
   ];
 
   var S = { lang: "fr", user: null, me: null, view: "discover", deck: [], demo: false, demoLeft: [], matches: [], chat: null, channel: null, poll: null, recovery: false, booted: false };
@@ -189,7 +239,7 @@
   function premium() { var m = S.me; return !!(m && m.is_premium && (!m.premium_until || new Date(m.premium_until) > new Date())); }
   var PAY = { 1: "https://buy.stripe.com/5kQ8wP2Hg1bl9pKgFz4F20y", 3: "https://buy.stripe.com/cNiaEXdlU2fpdG0fBv4F20z", 6: "https://buy.stripe.com/9B6aEXdlUdY79pK0GB4F20A" };
   function payUrl(n) {
-    return PAY[n] + "?client_reference_id=" + encodeURIComponent(S.user.id) + "&prefilled_email=" + encodeURIComponent(S.user.email || "") + "&locale=" + (S.lang === "tr" ? "tr" : "fr");
+    return PAY[n] + "?client_reference_id=" + encodeURIComponent(S.user.id) + "&prefilled_email=" + encodeURIComponent(S.user.email || "") + "&locale=" + S.lang;
   }
   function premiumBox() {
     return h("div", { class: "panel", style: "background:var(--grad);color:#fff;border:0" },
@@ -197,9 +247,9 @@
       h("div", { style: "display:grid;gap:10px" }, [1, 3, 6].map(function (n) {
         return h("a", { class: "btn" + (n === 3 ? " btn--primary" : ""), href: payUrl(n), style: n === 3 ? "background:#fff;color:var(--coral-d)" : "background:transparent;color:#fff;border-color:#fff" }, t("buy" + n));
       })),
-      h("p", { class: "small", style: "opacity:.9" }, t("payNote"), " ", h("a", { href: "legal.html#cgv", target: "_blank", rel: "noopener", style: "color:#fff" }, t("legal"))));
+      h("p", { class: "small", style: "opacity:.9" }, t("payNote"), " ", h("a", { href: "legal.html#cgv", target: "_blank", rel: "noopener", style: "color:#fff" }, t("legal")), " · ", h("a", { href: "retractation.html", target: "_blank", rel: "noopener", style: "color:#fff" }, t("withdraw"))));
   }
-  function untilText() { return S.me && S.me.premium_until ? t("premiumUntil", { d: new Date(S.me.premium_until).toLocaleDateString(S.lang === "tr" ? "tr-TR" : "fr-FR") }) : ""; }
+  function untilText() { return S.me && S.me.premium_until ? t("premiumUntil", { d: new Date(S.me.premium_until).toLocaleDateString({ tr: "tr-TR", de: "de-DE", fr: "fr-FR" }[S.lang]) }) : ""; }
   function initial(p) { return (p.display_name || "?").charAt(0).toUpperCase(); }
   async function photoUrl(path) {
     if (!path) return null;
@@ -243,10 +293,10 @@
 
   // ---------- Langue et onglets ----------
   function setLang(l, persist) {
-    S.lang = l === "tr" ? "tr" : "fr";
+    S.lang = T[l] ? l : "fr";
     document.documentElement.lang = S.lang;
     try { localStorage.setItem("iy_lang", S.lang); } catch (e) {}
-    langBtn.textContent = S.lang === "tr" ? "Français" : "Türkçe";
+    langBtn.value = S.lang; langBtn.setAttribute("aria-label", { fr: "Langue", tr: "Dil", de: "Sprache" }[S.lang]);
     if (persist && S.me && S.me.lang !== S.lang) { S.me.lang = S.lang; sb.from("profiles").update({ lang: S.lang }).eq("id", S.user.id).then(function () {}); }
   }
   function unread() { return S.matches.reduce(function (n, m) { return n + (m.unread || 0); }, 0); }
@@ -370,8 +420,8 @@
     var me = S.me || {}, file = null;
     var name = h("input", { type: "text", autocomplete: "given-name", maxlength: "30", value: me.display_name || "" });
     var birth = h("input", { type: "date", max: adultLimit(), min: "1900-01-01" });
-    var country = h("select", null, ["FR", "TR", "OTHER"].map(function (c) { return h("option", { value: c }, t("c_" + c)); }));
-    country.value = me.country || (S.lang === "tr" ? "TR" : "FR");
+    var country = h("select", null, ["FR", "DE", "TR", "OTHER"].map(function (c) { return h("option", { value: c }, t("c_" + c)); }));
+    country.value = me.country || S.lang.toUpperCase();
     var city = h("input", { type: "text", maxlength: "60", autocomplete: "address-level2", value: me.city || "" });
     var bio = h("textarea", { maxlength: "500" }); bio.value = me.bio || "";
     var min = h("input", { type: "number", inputmode: "numeric", min: "18", max: "99", value: me.pref_min_age || 18 });
@@ -438,12 +488,13 @@
     show(h("div", { class: "narrow", style: "max-width:560px" }, profileForm(false),
       h("div", { class: "panel" }, h("h2", { style: "font-size:24px" }, t("settings")),
         h("label", { class: "check", for: "hide" }, hide, h("span", null, t("hide"))),
-        h("p", null, t("plan") + " : ", h("strong", null, t(premium() ? "planPremium" : "planFree")), premium() && S.me.premium_until ? " (" + untilText() + ")" : ""),
+        h("p", null, t("plan") + (S.lang === "fr" ? " : " : ": "), h("strong", null, t(premium() ? "planPremium" : "planFree")), premium() && S.me.premium_until ? " (" + untilText() + ")" : ""),
         premium() ? null : premiumBox(),
         h("p", { class: "small muted" }, S.user.email),
         h("div", { class: "btn-row" },
           h("button", { class: "btn", type: "button", onclick: function () { sb.auth.signOut(); } }, t("logout")),
-          h("a", { class: "btn", href: "legal.html", target: "_blank", rel: "noopener" }, t("legal"))),
+          h("a", { class: "btn", href: "legal.html", target: "_blank", rel: "noopener" }, t("legal")),
+          h("a", { class: "btn", href: "retractation.html", target: "_blank", rel: "noopener" }, t("withdraw"))),
         h("button", { class: "link", type: "button", style: "justify-self:start", onclick: async function () {
           if (!confirm(t("confirmDel"))) return;
           var l = await sb.storage.from("photos").list(S.user.id);
@@ -717,9 +768,9 @@
   }
   var stored = null;
   try { stored = localStorage.getItem("iy_lang"); } catch (e) {}
-  setLang(stored || ((navigator.language || "").toLowerCase().indexOf("tr") === 0 ? "tr" : "fr"));
-  langBtn.addEventListener("click", function () {
-    setLang(S.lang === "tr" ? "fr" : "tr", true);
+  setLang(stored || (navigator.language || "").slice(0, 2).toLowerCase());
+  langBtn.addEventListener("change", function () {
+    setLang(langBtn.value, true);
     if (!S.user) return boot();
     if (S.recovery) return viewNewPassword();
     if (!S.me) return show(profileForm(true));

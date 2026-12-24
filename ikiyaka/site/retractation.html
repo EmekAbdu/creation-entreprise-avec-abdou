@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-i18n="wTitle">Se rétracter du contrat | İki Yaka</title>
+<meta name="theme-color" content="#ff4f7b">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Fredoka:wght@500;600&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=23">
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="/"><img src="logo.svg" alt="" width="40" height="40">İki Yaka</a>
+    <div class="nav__actions"><select class="word" data-lang-select aria-label="Langue" data-i18n-aria="langAria"><option value="fr" lang="fr">Français</option><option value="tr" lang="tr">Türkçe</option><option value="de" lang="de">Deutsch</option></select></div>
+  </div>
+</header>
+<main class="app"><div class="wrap"><div class="narrow panel">
+  <h1 style="font-size:34px" data-i18n="wH">Se rétracter du contrat</h1>
+  <p class="muted" data-i18n="wLead">Vous avez acheté Premium dans les 14 derniers jours ? Vous pouvez vous rétracter sans donner de motif. Remplissez le formulaire : l'accusé de réception arrive tout de suite par e-mail.</p>
+  <form id="retractation" novalidate style="display:grid;gap:18px">
+    <div class="field"><label for="nom" data-i18n="wName">Prénom et nom</label><input type="text" id="nom" autocomplete="name" maxlength="80" required></div>
+    <div class="field"><label for="mail" data-i18n="wMail">Adresse e-mail de votre compte</label><input type="email" id="mail" autocomplete="email" required></div>
+    <div class="field"><label for="achat" data-i18n="wDate">Date d'achat (facultatif)</label><input type="date" id="achat" min="2026-01-01"></div>
+    <p class="boxed" data-i18n="wText">Je vous notifie ma rétractation du contrat portant sur la formule İki Yaka Premium.</p>
+    <p class="status" role="status" id="etat"></p>
+    <button class="btn btn--primary btn--block" type="submit" id="suite" data-i18n="wNext">Continuer</button>
+    <button class="btn btn--primary btn--block" type="button" id="confirmer" data-i18n="wConfirm" hidden>Confirmer la rétractation</button>
+    <button class="link" type="button" id="modifier" data-i18n="wEdit" hidden>Modifier</button>
+  </form>
+  <p class="small"><a class="link" href="legal.html#retractation" data-i18n="wMore">Conditions de la rétractation</a></p>
+</div></div></main>
+<noscript><p style="padding:24px">contact@ikiyaka.fr</p></noscript>
+<script src="langues.js?v=1"></script>
+<script src="site.js?v=23"></script>
+<script src="retractation.js?v=1"></script>
+</body>
+</html>

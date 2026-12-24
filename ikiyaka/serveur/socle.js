@@ -63,6 +63,7 @@ export async function envoyer(app, { a, sujet, titre, lignes, bouton, pied, lang
 /* ─── Contrôles ─── */
 const RE_MAIL = /^[^\s@<>()",;:]{1,64}@[^\s@<>()",;:]{1,190}\.[a-z]{2,24}$/i;
 export const lireMail = (v) => { const m = typeof v === 'string' ? v.trim().toLowerCase() : ''; if (m.length > 254 || !RE_MAIL.test(m)) throw new Erreur('Invalid email'); return m; };
+export const lireLangue = (v) => (v === 'tr' || v === 'de' ? v : 'fr');
 const lireMdp = (v, min) => { if (typeof v !== 'string' || v.length < min || Buffer.byteLength(v) > 72) throw new Erreur(`Password should be at least ${min} characters`); return v; };
 const lireJeton = (v) => { if (typeof v !== 'string' || !/^[\w-]{43}$/.test(v)) throw new Erreur('Lien invalide ou expiré.', 400, 'lien'); return sha(v); };
 const ident = (v) => { if (typeof v !== 'string' || !/^[a-z_][a-z0-9_]{0,50}$/.test(v)) throw new Erreur('Demande invalide.'); return `"${v}"`; };
@@ -72,7 +73,7 @@ export async function limite(genre, valeur, max, minutes) {
     window_start = case when l.window_start < now() - make_interval(mins => $2) then now() else l.window_start end returning count`, [sha(`${genre}:${valeur}`), minutes]);
   if (r.count > max) throw new Erreur('rate limit', 429);
 }
-const ip = (req) => String((EN_LIGNE && (req.headers['x-real-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0])) || req.socket?.remoteAddress || '').slice(0, 64);
+export const ip = (req) => String((EN_LIGNE && (req.headers['x-real-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0])) || req.socket?.remoteAddress || '').slice(0, 64);
 
 /* ─── Sessions ─── */
 const NOM_COOKIE = EN_LIGNE ? '__Host-session' : 'session';
@@ -101,7 +102,7 @@ const comptes = {
     await limite('inscription-ip', ip(req), 10, 60); await limite('inscription', email, 4, 60);
     const h = await bcrypt.hash(mdp, COUT);
     await sql('delete from auth.tokens where expires_at < now()');
-    const langue = corps.langue === 'tr' ? 'tr' : 'fr';
+    const langue = lireLangue(corps.langue);
     if ((await sql('select 1 from auth.users where email = $1', [email])).length) await envoyer(app, { a: email, langue, ...app.textes.dejaInscrit(langue, app.page) });
     else {
       const t = jeton();
@@ -157,7 +158,7 @@ const comptes = {
   },
   async oubli({ req, corps, app }) {
     if (!app.motDePasse) throw new Erreur('Introuvable.', 404);
-    const email = lireMail(corps.email); const langue = corps.langue === 'tr' ? 'tr' : 'fr';
+    const email = lireMail(corps.email); const langue = lireLangue(corps.langue);
     await limite('oubli-ip', ip(req), 10, 60); await limite('oubli', email, 4, 60);
     const [u] = await sql('select id from auth.users where email = $1', [email]);
     if (u) {
@@ -335,6 +336,7 @@ export const application = (app) => async (req, res) => {
     }
     const x = { req, res, corps, brut, q: u.searchParams, app };
     if (groupe === 'compte' && Object.hasOwn(comptes, action)) return repondre(200, await comptes[action](x));
+    if (groupe === 'public' && Object.hasOwn(app.publiques || {}, action)) return repondre(200, await app.publiques[action](x)); // sans compte, avec limites
     const f = groupe === 'donnees' ? { requete, fonction }[action] : groupe === 'fichiers' && Object.hasOwn(fichiers, action) ? fichiers[action] : groupe === 'action' && Object.hasOwn(app.actions || {}, action) ? app.actions[action] : null;
     if (!f) throw new Erreur('Introuvable.', 404);
     x.user = await membre(req);
