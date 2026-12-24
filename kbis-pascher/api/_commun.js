@@ -60,7 +60,7 @@ pg.types.setTypeParser(1184, v => new Date(v).toISOString());
 let bassin;
 export async function sql(requete, valeurs = []) {
   if (!bassin) {
-    bassin = new pg.Pool({ connectionString: urlBase(), max: 3, idleTimeoutMillis: 5000, connectionTimeoutMillis: 10000, query_timeout: 15000 });
+    bassin = new pg.Pool({ connectionString: urlBase().replace('sslmode=require', 'sslmode=verify-full'), max: 3, idleTimeoutMillis: 5000, connectionTimeoutMillis: 10000, query_timeout: 15000 });
     bassin.on('error', e => journalErreur(e, 'base'));
   }
   return (await bassin.query(requete, valeurs)).rows;
