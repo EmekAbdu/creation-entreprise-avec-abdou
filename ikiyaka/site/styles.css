@@ -52,7 +52,7 @@ img{max-width:100%;display:block}
 .nav__actions{display:flex;align-items:center;gap:18px}
 .word{font:700 15px/1 var(--text);background:none;border:0;color:var(--ink);cursor:pointer;padding:14px 0;text-decoration:none}
 .word:hover{color:var(--coral-d)}
-select.word{flex:none;appearance:none;-webkit-appearance:none;padding-right:18px;border-radius:8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%233a1f33' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right center}
+select.word{flex:none;width:auto;min-height:0;appearance:none;-webkit-appearance:none;padding-right:18px;border-radius:8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%233a1f33' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right center}
 .nav .btn{height:44px;padding:0 20px;font-size:15px}
 
 /* Sections */
@@ -245,7 +245,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--coral)}
 
 /* Fredoka n'a pas les lettres ş, ğ, İ : Baloo 2 les a */
 html[lang=tr]{--display:"Baloo 2","Nunito",system-ui,sans-serif}
-@media (max-width:1240px){.nav__links{position:static;transform:none;gap:14px}.nav .wrap{gap:16px}.nav .word{white-space:nowrap}}
+@media (max-width:1340px){.nav__links{position:static;transform:none;gap:14px}.nav .wrap{gap:16px}.nav .word{white-space:nowrap}}
 @media (max-width:1130px){.nav__links a:last-child{display:none}}
 @media (max-width:1023px){
   :root{--gut:40px}
@@ -342,3 +342,4 @@ html[lang=tr]{--display:"Baloo 2","Nunito",system-ui,sans-serif}
   .chat__head .menu { flex: 1 0 100%; justify-content: flex-end; }
   .chat__head .back { white-space: nowrap; }
 }
+@media (max-width:380px){.nav .wrap,.nav__actions{gap:8px}.nav .logo{gap:7px;font-size:20px}.nav .logo img{width:32px;height:32px}.nav .btn{padding:0 11px}}
