@@ -10,3 +10,4 @@ Avant la bascule : reprendre les abonnés (retrouvés chez Stripe par leur e-mai
 
 La base est créée dans Vercel > Storage (Neon, Francfort, formule gratuite). Les tables se mettent à jour seules à chaque mise en ligne (`sql/appliquer.mjs`).
 Après l'ajout d'une clé dans Vercel, une nouvelle mise en ligne est nécessaire pour qu'elle soit prise en compte.
+<!-- 1798121927 -->
