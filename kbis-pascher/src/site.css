@@ -1,6 +1,6 @@
 @font-face{font-family:Figtree;src:url(__POLICE__) format('woff2');font-weight:300 900;font-display:swap}
 :root{--encre:#0f1f3d;--texte:#26324a;--gris:#56637a;--vert:#0f7a43;--vert-f:#0a5c32;--fond:#f1f5f3;--trait:#d5ddE3;--rouge:#b42318;--rayon:10px}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:116px}
 body{margin:0;font:400 17px/1.6 Figtree,system-ui,sans-serif;color:var(--texte);background:#fff}
 h1,h2,h3{color:var(--encre);line-height:1.15;font-weight:700;letter-spacing:-.015em;margin:0;text-wrap:balance}
 h1{font-size:clamp(2.1rem,4.6vw,3.5rem)}h2{font-size:clamp(1.55rem,2.8vw,2.2rem)}h3{font-size:1.15rem;letter-spacing:0}
@@ -16,9 +16,9 @@ h2[tabindex]:focus{outline:0}:focus-visible{outline:3px solid #4ade80;outline-of
 .second{background:#fff;color:var(--encre);border-color:#aab6c4}.second:hover{background:var(--fond);color:var(--encre);border-color:var(--encre)}
 .large{width:100%}.lien{background:none;border:0;padding:8px 0;color:var(--vert);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 /* En-tête */
-.entete{border-bottom:1px solid var(--trait)}.entete .cadre{display:flex;align-items:center;gap:28px;min-height:76px}
-.logo{display:block;flex:none}.logo img{display:block}.entete nav{display:flex;gap:26px;margin-left:auto}
-.entete nav a{color:var(--texte);text-decoration:none;font-weight:500;padding:12px 0}.entete nav a:hover{color:var(--vert)}.entete nav [aria-current]{color:var(--vert);box-shadow:inset 0 -2px var(--vert)}
+.entete{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--trait)}.entete .cadre{display:flex;align-items:center;gap:28px;min-height:96px}
+.logo{display:block;flex:none}.logo img{display:block;width:269px}.entete nav{display:flex;gap:26px;margin-left:auto}
+.entete nav a{color:var(--texte);text-decoration:none;font-weight:500;padding:12px 0;white-space:nowrap}.entete nav a:hover{color:var(--vert)}.entete nav [aria-current]{color:var(--vert);box-shadow:inset 0 -2px var(--vert)}
 .compte{min-height:42px;padding:8px 16px}
 /* Accueil */
 .ouverture{background:var(--fond)}.ouverture-in{display:grid;grid-template-columns:1.15fr .85fr;gap:64px;align-items:center;padding-block:72px 80px}
@@ -52,7 +52,7 @@ figcaption{margin-top:14px;font-size:.92rem;color:var(--gris)}
 .liste-res{list-style:none;margin:0;padding:0;border-top:1px solid var(--trait)}.liste-res li{border-bottom:1px solid var(--trait)}
 .liste-res a{display:block;padding:15px 10px;color:var(--texte);text-decoration:none}.liste-res a:hover{background:var(--fond)}.liste-res strong{color:var(--encre)}.liste-res span{display:block;font-size:.95rem;color:var(--gris)}
 .pages{display:flex;gap:12px;justify-content:center;margin:22px 0}
-.fiche{border:1px solid var(--trait);border-radius:12px;padding:30px;margin-top:14px;scroll-margin-top:16px}.fiche-tete{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:12px}.fiche h2{font-size:1.6rem;overflow-wrap:anywhere}.fiche-tete p{margin:6px 0 0;color:var(--gris)}
+.fiche{border:1px solid var(--trait);border-radius:12px;padding:30px;margin-top:14px;scroll-margin-top:0}.fiche-tete{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:12px}.fiche h2{font-size:1.6rem;overflow-wrap:anywhere}.fiche-tete p{margin:6px 0 0;color:var(--gris)}
 .fiche h3{margin:28px 0 8px}.grille{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}.dirigeants{margin:0;padding-left:1.1em}
 .chiffres{width:100%;border-collapse:collapse}.chiffres th,.chiffres td{text-align:left;padding:8px 12px 8px 0;border-top:1px solid #e6ebef;font-variant-numeric:tabular-nums}.chiffres td{white-space:nowrap}.chiffres th{color:var(--gris);font-weight:500}
 .actions{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:28px}.retour{min-height:1.5em;margin:12px 0 0;color:var(--vert-f)}.source{margin:18px 0 0;font-size:.9rem;color:var(--gris)}
@@ -66,6 +66,7 @@ figcaption{margin-top:14px;font-size:.92rem;color:var(--gris)}
 .carte{border-top:1px solid var(--trait);padding:26px 0}.carte h2{font-size:1.35rem;margin-bottom:12px}.surveillees{list-style:none;margin:0;padding:0}.surveillees li{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;border-top:1px solid #e6ebef;padding:8px 0}.surveillees span{color:var(--gris);font-size:.93rem;margin-right:auto}
 .defile{overflow-x:auto}
 footer{background:var(--encre);color:#c9d4e4;padding-block:40px;font-size:.97rem}footer nav{display:flex;flex-wrap:wrap;gap:6px 26px;margin:18px 0}footer a{color:#fff;padding:6px 0}footer a:hover{color:#86efac}footer .petit{color:#a9b8ce;margin:0}
+@media (max-width:1000px){.logo img{width:210px}.entete .cadre{gap:20px}.entete nav{gap:20px}}
 @media (max-width:900px){.ouverture-in,.deux,.deux.haut{grid-template-columns:minmax(0,1fr);gap:36px}.ouverture-in{padding-block:48px 56px}.bloc{padding-block:60px}.deux.inverse .exemple{order:2}}
-@media (max-width:720px){.cadre{width:calc(100% - 40px)}.entete .cadre{flex-wrap:wrap;gap:0 12px;padding-top:12px}.entete nav{order:3;width:100%;margin:4px 0 0;gap:0;justify-content:space-between}.entete nav a{font-size:.97rem}.compte{margin-left:auto}.logo img{width:138px}.grille,.guides{grid-template-columns:minmax(0,1fr)}.guides{gap:12px}.fiche{padding:22px 18px}.formulaire{padding:22px 18px}.page{padding-block:36px 64px}.barre input{font-size:1rem}.barre .btn{padding-inline:15px}.papier{padding:20px}.tarifs th,.tarifs td{padding-right:10px}.tarifs thead strong{font-size:1.45rem}.tarifs small{display:block;font-size:.9rem}.fiche-tete{flex-wrap:wrap}}
+@media (max-width:720px){.cadre{width:calc(100% - 40px)}.entete .cadre{flex-wrap:wrap;gap:0 12px;min-height:0;padding-top:10px}.entete nav{order:3;width:100%;margin:4px 0 0;gap:0;justify-content:space-between}.entete nav a{font-size:.97rem;padding:8px 0 10px}.compte{margin-left:auto}.logo img{width:196px}.grille,.guides{grid-template-columns:minmax(0,1fr)}.guides{gap:12px}.fiche{padding:22px 18px}.formulaire{padding:22px 18px}.page{padding-block:36px 64px}.barre input{font-size:1rem}.barre .btn{padding-inline:15px}.papier{padding:20px}.tarifs th,.tarifs td{padding-right:10px}.tarifs thead strong{font-size:1.45rem}.tarifs small{display:block;font-size:.9rem}.fiche-tete{flex-wrap:wrap}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}

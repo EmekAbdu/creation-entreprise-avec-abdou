@@ -52,7 +52,7 @@ function recherche(box) {
       dire(''); zone.innerHTML = `<div class="limite"><h2>Vos fiches gratuites du jour sont épuisées</h2><p>${esc(d.message)}</p><div class="actions"><a class="btn" href="/abonnement/">Commencer l’essai</a>${connecte() ? '' : '<a href="/mon-compte/">J’ai déjà un compte</a>'}</div></div>`; return;
     }
     dire(d.abonne ? '' : `${pluriel(d.quota, 'fiche* gratuite* restante*')} aujourd’hui. <a href="/abonnement/">Accès illimité</a>`);
-    zone.innerHTML = rendre(d.fiche, d); brancher(zone, d); $('h2', zone).focus({ preventScroll: true }); $('.fiche', zone).scrollIntoView({ block: 'nearest' });
+    zone.innerHTML = rendre(d.fiche, d); brancher(zone, d); $('h2', zone).focus({ preventScroll: true }); $('.fiche', zone).scrollIntoView({ block: 'start' });
   }
   function depart(garder) { const s = param('siren'), q = param('q'); if (/^\d{9}$/.test(s || '')) { champ.value = siren(s); ouvrir(s, garder); } else if (q) { champ.value = q; lancer(q, Math.max(1, +param('page') || 1), garder); } else { tour++; liste.innerHTML = zone.innerHTML = ''; dire(''); champ.focus({ preventScroll: true }); } }
   addEventListener('popstate', () => depart(true)); depart(true);

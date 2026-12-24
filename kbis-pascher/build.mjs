@@ -24,7 +24,7 @@ ${p.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" 
 <link rel="preload" href="${police}" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="${css}">${p.ld ? `<script type="application/ld+json">${JSON.stringify(p.ld).replace(/</g, '\\u003c')}</script>` : ''}
 <script src="${js}" defer></script></head><body>
 <header class="entete"><div class="cadre"><a class="saut" href="#contenu">Aller au contenu</a>
-<a class="logo" href="/"><img src="/images/logo-kbis-pascher.png" width="158" height="40" alt="kbis-pascher.fr, accueil"></a>
+<a class="logo" href="/"><img src="/images/logo-kbis-pascher.png" width="269" height="68" alt="kbis-pascher.fr, accueil"></a>
 <nav aria-label="Menu principal">${menu.map(([k, t, u]) => `<a href="${u}"${p.menu === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav><a class="btn second compte" href="/mon-compte/">Mon compte</a></div></header>
 <main id="contenu">${espaces(p.html)}</main>
 <footer><div class="cadre"><p>kbis-pascher.fr est un site privé, édité par TOUTAVENDRE. Il ne délivre pas d’extrait Kbis.</p>
