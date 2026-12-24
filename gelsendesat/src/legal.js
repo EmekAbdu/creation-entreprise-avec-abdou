@@ -2,7 +2,7 @@ import { SITE } from './config.js';
 import { esc } from './outils.js';
 
 const E = SITE.editeur;
-const MAJ = '21 Aralık 2026';
+const MAJ = '24 Aralık 2026';
 
 function page(main, titreDoc, html) {
   document.title = `${titreDoc} — GelSendeSat`;
@@ -41,18 +41,20 @@ export function cgu(main) {
   <ul>
     <li>İlan, satma hakkınız olan gerçek bir ürünü veya hizmeti, gerçek bir fiyatla anlatmalıdır.</li>
     <li>Fotoğraflar size ait olmalı veya kullanım hakkına sahip olmalısınız; satılan ürünü göstermelidir.</li>
+    <li>Bir ilana en fazla 10 fotoğraf eklenebilir. Fotoğraflı bir ilan, bütün fotoğrafları kontrol edildikten sonra yayına girer (madde 7).</li>
     <li>İlan, <a href="/regles-de-diffusion">ilan verme kurallarına</a> ve yasalara uygun olmalıdır.</li>
-    <li>Metin ve fotoğraflarınız size aittir. İlan yayında kaldığı sürece GelSendeSat'ın bunları sitede göstermesine ve ilanı tanıtmak için paylaşmasına izin verirsiniz.</li>
+    <li>Metin ve fotoğraflarınız size aittir. İlan yayında kaldığı sürece GelSendeSat'ın bunları sitede göstermesine ve ilanı tanıtmak için paylaşmasına izin verirsiniz. Yayınlanan fotoğraflara küçük « gelsendesat.com » yazısı eklenmesini de kabul edersiniz. Site, yazısız sürümü saklamaz: asıl fotoğraflarınızı kendinizde tutun.</li>
     <li>İlan, siz satıldı olarak işaretleyene, yayından kaldırana veya silene kadar yayında kalır.</li>
   </ul>
   <h2>5. İlanların sıralanması</h2>
   <p>Sonuçlar, fiyata göre sıralamayı seçmediğiniz sürece en yeniden en eskiye doğru listelenir. Hiçbir ilan ücret karşılığında öne çıkarılmaz.</p>
   <h2>6. Mesajlaşma</h2>
   <p>Mesajlaşma yalnızca bir ilanla ilgili iletişim içindir. Reklam, toplu mesaj, hakaret ve dolandırıcılık girişimleri yasaktır.</p>
-  <h2>7. Şikâyet ve moderasyon</h2>
+  <h2>7. Fotoğraf kontrolü, şikâyet ve moderasyon</h2>
+  <p>Fotoğraflar ilan yayına girmeden önce kontrol edilir. Otomatik bir araç yasak içerikleri arar (çıplaklık, şiddet, silah, yasak ürünler, nefret sembolleri, kişisel belgeler). Sorun yoksa ilan hemen yayınlanır. Şüphe varsa ekibimizden biri fotoğrafa bakar ve karar verir. Cinsel veya şiddet içerdiği neredeyse kesin olan bir fotoğraf otomatik olarak reddedilir. Ret nedeni ilan sahibine gösterilir; <a href="/contact">bize yazarak</a> fotoğrafa bir kişinin bakmasını isteyebilirsiniz.</p>
   <p>Her ilanda « Bu ilanı şikâyet et » bağlantısı bulunur. Şikâyetleri inceleriz; bu koşullara, ilan kurallarına veya yasalara aykırı ilanları kaldırabilir veya engelleyebilir, hesapları askıya alabiliriz. Engellenen ilan « İlanlarım » sayfasında belirtilir. Kararın nedenini <a href="/contact">iletişim formundan</a> sorabilir veya itiraz edebilirsiniz.</p>
   <h2>8. Sorumluluk</h2>
-  <p>Üyelerin yayınladığı içerikler bakımından GelSendeSat, 5651 sayılı Kanun kapsamında yer sağlayıcı ve 6563 sayılı Kanun kapsamında aracı hizmet sağlayıcıdır: içerikleri yayından önce kontrol etmekle yükümlü değildir, ancak hukuka aykırı olduğu bildirilen içerikleri kaldırır. Üyeler arasındaki satışlardan, ürünlerin kalitesinden veya teslimatından sorumlu değildir. Sitenin çalışması için gereken özeni gösteririz, ancak kesintisiz çalışmayı garanti edemeyiz.</p>
+  <p>Üyelerin yayınladığı içerikler bakımından GelSendeSat, 5651 sayılı Kanun kapsamında yer sağlayıcı ve 6563 sayılı Kanun kapsamında aracı hizmet sağlayıcıdır: içerikleri yayından önce kontrol etmekle yükümlü değildir. Fotoğraf kontrolü yasak içerikleri ayıklamak içindir; ilanların doğruluğunu, ürünlerin kalitesini veya kaynağını garanti etmez. GelSendeSat hukuka aykırı olduğu bildirilen içerikleri kaldırır. Üyeler arasındaki satışlardan, ürünlerin kalitesinden veya teslimatından sorumlu değildir. Sitenin çalışması için gereken özeni gösteririz, ancak kesintisiz çalışmayı garanti edemeyiz.</p>
   <h2>9. Kişisel veriler</h2>
   <p><a href="/confidentialite">KVKK aydınlatma metnine</a> bakın.</p>
   <h2>10. Hesabın kapatılması</h2>
@@ -67,6 +69,7 @@ export function regles(main) {
   page(main, 'İlan verme kuralları', `
   <h1>İlan verme kuralları</h1>
   <p>Bu kurallar alıcıları ve satıcıları korur. Kurallara uymayan ilanlar haber verilmeden kaldırılabilir.</p>
+  <p>Fotoğraflar yayından önce kontrol edilir. Bir fotoğraf onaylanana kadar ilan başkalarına görünmez.</p>
   <h2>Bir ilan = gerçek bir ürün</h2>
   <ul>
     <li>Her ilanda tek ürün veya tek parti, doğru kategoride.</li>
@@ -106,6 +109,8 @@ export function confidentialite(main) {
   <ul>
     <li><strong>Hesap</strong>: e-posta adresi, şifre (şifrelenmiş olarak saklanır), görünen ad, il, bireysel/kurumsal bilgisi ve vergi numarası. Hesabınızı oluşturmak ve yönetmek için (KVKK md. 5/2-c, sözleşmenin ifası).</li>
     <li><strong>İlanlar ve fotoğraflar</strong>: yayınlamak için (md. 5/2-c). Yayında oldukları sürece herkes görebilir.</li>
+    <li><strong>Fotoğraf kontrolü</strong>: her fotoğraf yayından önce yasak içerikleri ayıklamak için otomatik olarak incelenir, şüphe varsa bir kişi bakar (md. 5/2-f, ziyaretçileri korumaya yönelik meşru menfaat). Kontrolün sonucunu saklarız, fotoğrafın ayrı bir kopyasını saklamayız. İnceleme kişileri tanımak için kullanılmaz.</li>
+    <li><strong>Yapıştırılan ilan metni</strong>: « Alanları doldur » butonunu kullanırsanız metin, alanları doldurmak için otomatik olarak okunur (md. 5/2-c). Bu metni saklamayız.</li>
     <li><strong>Mesajlar</strong>: üyeler arası iletişim için (md. 5/2-c). Sitede yalnızca konuşmanın iki tarafı okuyabilir. Kanunen gerekli olduğunda yetkili makamlarla paylaşılabilir (md. 5/2-ç).</li>
     <li><strong>Telefon</strong>: yalnızca bir ilanda siz yazarsanız, giriş yapmış üyelere gösterilir.</li>
     <li><strong>Şikâyetler ve iletişim mesajları</strong>: moderasyon ve size yanıt vermek için (md. 5/2-f, meşru menfaat; md. 5/2-ç, hukuki yükümlülük).</li>
@@ -115,7 +120,7 @@ export function confidentialite(main) {
   <h2>Saklama süresi</h2>
   <p>Hesap verileri hesap var olduğu sürece saklanır. Silinen bir ilan fotoğraflarıyla birlikte silinir. Mevzuatın öngördüğü kayıtlar, ilgili mevzuatta belirtilen süre boyunca saklanır.</p>
   <h2>Aktarım</h2>
-  <p>Veriler yalnızca siteyi çalıştıran teknik hizmet sağlayıcılarımıza aktarılır: Supabase (veritabanı ve fotoğraflar, sunucular Almanya'da) ve Vercel (sitenin yayınlanması, ABD). Yurt dışına aktarım KVKK'nın 9. maddesine uygun olarak yapılır.</p>
+  <p>Veriler yalnızca siteyi çalıştıran teknik hizmet sağlayıcılarımıza aktarılır: Supabase (veritabanı ve fotoğraflar, sunucular Almanya'da), Vercel (sitenin yayınlanması, ABD) ve OpenAI (fotoğrafların otomatik kontrolü ve yapıştırılan metinlerin okunması, Vercel aracılığıyla, ABD; yalnızca fotoğraf veya yapıştırdığınız metin iletilir, adınız iletilmez). Yurt dışına aktarım KVKK'nın 9. maddesine uygun olarak yapılır.</p>
   <h2>Çerezler</h2>
   <p>Sitede reklam çerezi veya ziyaretçi ölçüm aracı kullanılmaz. Tarayıcınıza yalnızca oturumunuzu açık tutmak için gerekli bilgiler kaydedilir.</p>
   <h2>Haklarınız (KVKK md. 11)</h2>

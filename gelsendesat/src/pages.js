@@ -44,6 +44,21 @@ function brancherFavoris(racine, aller) {
 
 function initiale(pseudo) { return esc((pseudo || '?').trim().charAt(0).toUpperCase()); }
 
+// Fotoğraf kontrolünün durumu (yalnızca ilan sahibi görür)
+const VERIF = {
+  attente: ['Kontrol ediliyor', 'Fotoğraflarınız kontrol ediliyor. Onaylandığında ilanınız yayına girecek.'],
+  doute: ['Onay bekliyor', 'Bir fotoğrafa ekibimizin bakması gerekiyor. Onaylandığında ilanınız yayına girecek.'],
+  refusee: ['Fotoğraf reddedildi', 'Bir fotoğraf reddedildi. İlanınızın görünmesi için onu kaldırın veya değiştirin.'],
+};
+function etiquetteStatut(a, LIB) {
+  if (a.statut === 'en_ligne' && VERIF[a.verif]) return `<span class="statut statut-verif-${a.verif}">${VERIF[a.verif][0]}</span>`;
+  return `<span class="statut statut-${a.statut}">${LIB[a.statut]}</span>`;
+}
+function messageVerif(etat) {
+  if (etat === 'validee') message('İlanınız yayında.');
+  else message(VERIF[etat]?.[1] || VERIF.attente[1], etat === 'refusee' ? 'erreur' : 'ok');
+}
+
 function retourVers(query, defaut = '/') {
   const r = query.get('retour') || defaut;
   return r.startsWith('/') && !r.startsWith('//') ? r : defaut;
@@ -174,14 +189,14 @@ export async function ficheAnnonce(main, { params, aller }) {
   titre(a.titre);
   const v = a.profils;
   const proprio = moi && moi.id === a.vendeur_id;
-  const photos = (a.photos || []).slice().sort((x, y) => x.ordre - y.ordre).map(p => api.urlPhoto(p.chemin));
+  const photos = (await api.avecAdresses(a.photos)).filter(p => p.url && (p.verif === 'validee' || proprio)).map(p => p.url);
   const favs = await api.mesFavorisIds();
   const fav = favs.has(a.id);
   let i = 0;
 
   main.innerHTML = `
   <nav class="fil" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/recherche?cat=${a.categorie_id}">${esc(a.categories?.nom)}</a> › ${esc(a.titre)}</nav>
-  ${a.statut !== 'en_ligne' ? `<p class="carte" style="margin-bottom:16px"><span class="statut statut-${a.statut}">${{ vendue: 'Satıldı', retiree: 'Yayından kaldırıldı', bloquee: 'Moderasyon tarafından engellendi', brouillon: 'Taslak' }[a.statut]}</span> ${a.statut === 'bloquee' ? 'Bu ilan artık diğer kullanıcılar tarafından görülemez.' : ''}</p>` : ''}
+  ${a.statut !== 'en_ligne' ? `<p class="carte" style="margin-bottom:16px"><span class="statut statut-${a.statut}">${{ vendue: 'Satıldı', retiree: 'Yayından kaldırıldı', bloquee: 'Moderasyon tarafından engellendi', brouillon: 'Taslak' }[a.statut]}</span> ${a.statut === 'bloquee' ? 'Bu ilan artık diğer kullanıcılar tarafından görülemez.' : ''}</p>` : VERIF[a.verif] ? `<p class="carte" style="margin-bottom:16px"><span class="statut statut-verif-${a.verif}">${VERIF[a.verif][0]}</span> ${VERIF[a.verif][1]}</p>` : ''}
   <div class="page-annonce">
     <div>
       ${photos.length ? `<div class="galerie">
@@ -212,7 +227,7 @@ export async function ficheAnnonce(main, { params, aller }) {
           ${proprio ? `<a class="btn" href="/modifier/${a.id}">İlanımı düzenle</a><a class="btn btn-second" href="/mes-annonces">İlanlarımı yönet</a>`
           : a.statut === 'en_ligne' ? `<button class="btn" type="button" id="contacter">${ICONES.bulle}<span>Mesaj gönder</span></button>
             ${a.telephone ? `<button class="btn btn-second" type="button" id="voir-tel">${ICONES.tel}<span>Numarayı gör</span></button>` : ''}` : ''}
-          <button class="btn btn-second" type="button" id="fav" aria-pressed="${fav}">${ICONES.coeur}<span>${fav ? 'Dans vos favoris' : 'Favorilere ekle'}</span></button>
+          <button class="btn btn-second" type="button" id="fav" aria-pressed="${fav}">${ICONES.coeur}<span>${fav ? 'Favorilerinizde' : 'Favorilere ekle'}</span></button>
           <button class="btn btn-second" type="button" id="partager">${ICONES.partage}<span>Paylaş</span></button>
         </div>
       </div>
@@ -268,7 +283,7 @@ export async function ficheAnnonce(main, { params, aller }) {
     try {
       const n = await api.basculerFavori(a.id, actif);
       b.setAttribute('aria-pressed', String(n));
-      b.querySelector('span').textContent = n ? 'Dans vos favoris' : 'Favorilere ekle';
+      b.querySelector('span').textContent = n ? 'Favorilerinizde' : 'Favorilere ekle';
     } catch (err) { message(erreurLisible(err), 'erreur'); }
   });
   $('#partager').addEventListener('click', async () => {
@@ -308,7 +323,7 @@ export async function deposer(main, { params, aller }) {
   }
   titre(id ? 'İlanımı düzenle' : 'İlan ver');
   // Photos : existantes (déjà en ligne) + nouvelles (pas encore envoyées)
-  let photos = (a?.photos || []).slice().sort((x, y) => x.ordre - y.ordre).map(p => ({ ...p, url: api.urlPhoto(p.chemin), existante: true }));
+  let photos = (await api.avecAdresses(a?.photos)).map(p => ({ ...p, existante: true }));
   const aRetirer = [];
   const lieu = (a?.ville || profil?.ville || '').split(',').map(x => x.trim());
   const ilActuel = lieu.length > 1 ? lieu[1] : lieu[0];
@@ -317,6 +332,15 @@ export async function deposer(main, { params, aller }) {
   main.innerHTML = `
   <div class="moyen">
     <h1>${id ? 'İlanımı düzenle' : 'İlan ver'}</h1>
+    ${id ? '' : `<section class="carte coller" id="metin" style="margin-bottom:16px">
+      <h2>İlanınız başka bir sitede var mı?</h2>
+      <p style="margin-top:0">Metnini kopyalayıp buraya yapıştırın: alanlar kendiliğinden dolar. Siz kontrol eder, fotoğraflarınızı eklersiniz.</p>
+      <div class="champ"><label for="colle">İlanınızın metni</label>
+        <textarea id="colle" rows="4" maxlength="12000" placeholder="Başlığı, fiyatı ve açıklamayı buraya yapıştırın"></textarea>
+        <span class="aide">Yalnızca kendi ilanlarınız ve kendi fotoğraflarınız.</span></div>
+      <button class="btn" type="button" id="remplir">Alanları doldur</button>
+      <p id="etat-colle" class="petit" role="status" style="margin:10px 0 0"></p>
+    </section>`}
     <form id="form-annonce" novalidate>
       <section class="carte" style="margin-bottom:16px">
         <h2>Ne satıyorsunuz?</h2>
@@ -334,8 +358,9 @@ export async function deposer(main, { params, aller }) {
       </section>
       <section class="carte" style="margin-bottom:16px">
         <h2>Fotoğraflar</h2>
-        <p class="aide gris" style="margin-top:0">En fazla ${MAX_PHOTOS} fotoğraf (JPG, PNG veya WebP). İlk fotoğraf vitrin fotoğrafıdır. Fotoğraflı ilanlar çok daha fazla görüntülenir.</p>
+        <p class="aide gris" style="margin-top:0">En fazla ${MAX_PHOTOS} fotoğraf (JPG, PNG veya WebP). İlk fotoğraf vitrin fotoğrafıdır. Her fotoğraf yayından önce kontrol edilir ve sağ alt köşesine küçük « gelsendesat.com » yazısı eklenir.</p>
         <div class="zone-photos" id="zone-photos"></div>
+        ${(a?.photos || []).filter(p => p.verif === 'refusee').map(p => `<p class="petit" style="color:var(--rouge);margin-bottom:0">Reddedilen fotoğraf: ${esc(p.motif || 'ilan kurallarına aykırı')}. İlanınızın görünmesi için kaldırın. Bir hata olduğunu düşünüyorsanız <a href="/contact">bize yazın</a>.</p>`).slice(0, 1).join('')}
         <input id="fichiers" type="file" accept="image/jpeg,image/png,image/webp" multiple class="cache">
       </section>
       <section class="carte" style="margin-bottom:16px">
@@ -367,6 +392,7 @@ export async function deposer(main, { params, aller }) {
 
   const dessinerPhotos = () => {
     $('#zone-photos').innerHTML = photos.map((p, n) => `<div class="ph"><img src="${esc(p.url)}" alt="Fotoğraf ${n + 1}">
+      ${p.verif === 'refusee' ? '<span class="tag-refus">Reddedildi</span>' : p.verif === 'doute' ? '<span class="tag-refus tag-doute">Onay bekliyor</span>' : ''}
       ${n === 0 ? '<span class="principale-tag">Vitrin</span>' : `<button type="button" class="monter" data-monter="${n}">Başa al</button>`}
       <button type="button" class="retirer" data-retirer="${n}" aria-label="${n + 1}. fotoğrafı kaldır">✕</button></div>`).join('')
       + (photos.length < MAX_PHOTOS ? `<label class="ajout-photo" for="fichiers">${ICONES.photo}<span>Fotoğraf ekle</span></label>` : '');
@@ -394,6 +420,36 @@ export async function deposer(main, { params, aller }) {
     dessinerPhotos();
   });
 
+  // Başka sitede yayınlanmış kendi ilanı: metin yapıştırılır, alanlar dolar
+  $('#remplir')?.addEventListener('click', async e => {
+    const btn = e.currentTarget, etat = $('#etat-colle'), texte = $('#colle').value.trim();
+    if (texte.length < 15) { message('Önce ilanınızın metnini yapıştırın.', 'erreur'); $('#colle').focus(); return; }
+    if (($('#titre').value.trim() || desc.value.trim()) && !confirm('Alanlara yazdıklarınızın yerine bu metin konsun mu?')) return;
+    boutonOccupe(btn, true, 'Metin okunuyor…');
+    etat.textContent = '';
+    try {
+      const { champs: c, partiel } = await api.remplirAnnonce(texte);
+      if (!btn.isConnected) return;
+      const eksik = [];
+      const koy = (sel, v, ad) => { if (v === null || v === undefined || v === '') eksik.push(ad); else $(sel).value = v; };
+      koy('#titre', c.titre, 'başlık');
+      koy('#categorie', cats.some(x => x.id === c.categorie) ? String(c.categorie) : null, 'kategori');
+      koy('#description', c.description, 'açıklama');
+      koy('#prix', c.prix === null ? null : c.prix.toLocaleString('tr-TR', { maximumFractionDigits: 2 }), 'fiyat');
+      const sade = t => String(t || '').toLocaleLowerCase('tr-TR').trim();
+      const il = ILLER.find(x => sade(x) === sade(c.il));
+      if (il) { $('#il').value = il; $('#ilce').value = sade(c.ilce) !== sade(il) ? (c.ilce || '') : ''; }
+      if (!$('#il').value) eksik.push('il');
+      compter();
+      etat.textContent = partiel ? 'Metin açıklamaya kondu. Diğer alanları kendiniz doldurun.'
+        : `Alanlar dolduruldu. ${eksik.length ? `Eksik: ${eksik.join(', ')}. ` : ''}Kontrol edin, sonra fotoğraflarınızı ekleyin.`;
+      $('#form-annonce').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      message(etat.textContent);
+    } catch (err) { etat.textContent = erreurLisible(err); message(erreurLisible(err), 'erreur'); }
+    boutonOccupe(btn, false);
+  });
+
+  let cree = null;
   $('#form-annonce').addEventListener('submit', async e => {
     e.preventDefault();
     const f = new FormData(e.target);
@@ -418,8 +474,9 @@ export async function deposer(main, { params, aller }) {
     const etat = $('#etat-envoi');
     boutonOccupe(btn, true, 'Gönderiliyor…');
     try {
-      const enreg = await api.enregistrerAnnonce(champs, id);
-      for (const p of aRetirer) await api.retirerPhoto(p);
+      while (aRetirer.length) { await api.retirerPhoto(aRetirer[0]); aRetirer.shift(); }
+      const enreg = await api.enregistrerAnnonce(champs, id || cree);
+      cree = enreg.id; // bir fotoğraf gönderilemezse yeni deneme ikinci bir ilan oluşturmaz
       const nouvelles = photos.filter(p => !p.existante);
       let n = 0;
       for (const [ordre, p] of photos.entries()) {
@@ -430,7 +487,11 @@ export async function deposer(main, { params, aller }) {
         Object.assign(p, ph, { existante: true });
       }
       await api.reordonnerPhotos(photos);
-      message(id ? 'İlan güncellendi.' : 'İlanınız yayında.');
+      etat.textContent = 'Fotoğraflar kontrol ediliyor…';
+      // Kontrol yapılamazsa ilan gizli kalır, « İlanlarım » açıldığında yeniden denenir
+      const v = await api.verifierPhotos(enreg.id).catch(err => { console.error(err); return { etat: 'attente' }; });
+      if (v.etat === 'refusee') { messageVerif(v.etat); aller('/modifier/' + enreg.id); return; }
+      if (id && v.etat === 'validee') message('İlan güncellendi.'); else messageVerif(v.etat);
       aller('/annonce/' + enreg.id);
     } catch (err) {
       console.error(err);
@@ -546,8 +607,8 @@ export async function nouveauMotDePasse(main, { aller }) {
     e.preventDefault();
     const mdp = new FormData(e.target).get('mdp');
     if (mdp.length < 8) return message('Şifre en az 8 karakter olmalıdır.', 'erreur');
-    if (!(await api.utilisateur())) return message('Le lien a expiré. Demandez un nouveau lien depuis « Mot de passe oublié ».', 'erreur');
-    try { await api.changerMotDePasse(mdp); message('Mot de passe modifié.'); aller('/profil', true); }
+    if (!(await api.utilisateur())) return message('Bağlantının süresi dolmuş. « Şifremi unuttum » sayfasından yeni bir bağlantı isteyin.', 'erreur');
+    try { await api.changerMotDePasse(mdp); message('Şifreniz değiştirildi.'); aller('/profil', true); }
     catch (err) { message(erreurLisible(err), 'erreur'); }
   });
 }
@@ -578,9 +639,9 @@ export async function profil(main, { aller }) {
           <label><input type="radio" name="pro" value="non" ${!p?.pro ? 'checked' : ''}><span>Bireysel</span></label>
           <label><input type="radio" name="pro" value="oui" ${p?.pro ? 'checked' : ''}><span>Kurumsal (firma)</span></label>
         </div>
-        <span class="aide">Ticari satış yapıyorsanız bunu belirtmeniz gerekir. Vergi numaranız ilanlarınızda gösterilir.</span>
+        <span class="aide">Ticari satış yapıyorsanız bunu belirtmeniz gerekir. Vergi numaranız ilanlarınızda gösterilir. T.C. kimlik numaranızı yazmayın.</span>
       </fieldset>
-      <div class="champ" id="bloc-siret" ${p?.pro ? '' : 'hidden'}><label for="siret">Vergi numarası (10 veya 11 hane)</label><input id="siret" name="siret" type="text" inputmode="numeric" maxlength="11" value="${esc(p?.siret || '')}"></div>
+      <div class="champ" id="bloc-siret" ${p?.pro ? '' : 'hidden'}><label for="siret">Vergi numarası (10 hane)</label><input id="siret" name="siret" type="text" inputmode="numeric" maxlength="10" value="${esc(p?.siret || '')}"></div>
       <button class="btn" type="submit">Kaydet</button>
     </form>
     <div class="carte">
@@ -601,7 +662,7 @@ export async function profil(main, { aller }) {
     const siret = (f.get('siret') || '').replace(/\s/g, '');
     const pseudo = f.get('pseudo').trim();
     if (pseudo.length < 2) return message('Görünen ad en az 2 karakter olmalıdır.', 'erreur');
-    if (pro && !/^\d{14}$/.test(siret)) return message('Le SIRET doit contenir 14 chiffres.', 'erreur');
+    if (pro && !/^\d{10}$/.test(siret)) return message('Vergi numarası 10 haneli olmalıdır.', 'erreur');
     try {
       await api.majProfil({ pseudo, ville: f.get('ville').trim() || null, pro, siret: pro ? siret : null });
       message('Bilgileriniz kaydedildi.');
@@ -617,17 +678,23 @@ export async function profil(main, { aller }) {
 // ---------- Mes annonces ----------
 export async function mesAnnonces(main, { aller }) {
   titre('İlanlarım');
-  const liste = await api.mesAnnonces();
+  let liste = await api.mesAnnonces();
+  // Yarıda kalan fotoğraf kontrolü yeniden başlatılır
+  const bekleyen = liste.filter(a => a.verif === 'attente').slice(0, 10);
+  if (bekleyen.length) {
+    await Promise.all(bekleyen.map(a => api.verifierPhotos(a.id).catch(() => {})));
+    liste = await api.mesAnnonces();
+  }
   const LIB = { en_ligne: 'Yayında', vendue: 'Satıldı', retiree: 'Kaldırıldı', bloquee: 'Engellendi', brouillon: 'Taslak' };
   main.innerHTML = `
   <div class="titre-section"><h1>İlanlarım</h1><a class="btn" href="/deposer">${ICONES.plus}<span>İlan ver</span></a></div>
   ${liste.length ? `<div class="liste-lignes">${liste.map(a => {
     const img = api.premierePhoto(a);
     return `<div class="ligne">
-      <a class="image" href="/annonce/${a.id}">${img ? `<img src="${esc(img)}" alt="">` : 'Fotoğraf yok'}</a>
+      <a class="image" href="/annonce/${a.id}">${img ? `<img src="${esc(img)}" alt="">` : (a.photos?.length ? 'Kontrol ediliyor' : 'Fotoğraf yok')}</a>
       <div><a href="/annonce/${a.id}" style="font-weight:600;text-decoration:none">${esc(a.titre)}</a><br>
-        <span>${prix(a.prix_centimes)}</span> · <span class="statut statut-${a.statut}">${LIB[a.statut]}</span><br>
-        <span class="petit gris">Yayın: ${depuis(a.cree_le)}</span></div>
+        <span>${prix(a.prix_centimes)}</span> · ${etiquetteStatut(a, LIB)}<br>
+        <span class="petit gris">${a.statut === 'en_ligne' && VERIF[a.verif] ? VERIF[a.verif][1] : 'Yayın: ' + depuis(a.cree_le)}</span></div>
       <div class="boutons">
         ${a.statut !== 'bloquee' ? `<a class="btn btn-second" href="/modifier/${a.id}">Düzenle</a>` : ''}
         ${a.statut === 'en_ligne' ? `<button class="btn btn-second" data-statut="vendue" data-id="${a.id}">Satıldı olarak işaretle</button><button class="btn btn-second" data-statut="retiree" data-id="${a.id}">Yayından kaldır</button>` : ''}
@@ -777,10 +844,19 @@ export async function contact(main) {
 export async function moderation(main, { aller }) {
   titre('Moderasyon');
   if (!(await api.estAdmin())) { main.innerHTML = `<div class="vide"><h1>Erişim kısıtlı</h1><p>Bu sayfa yalnızca moderasyon ekibine açıktır.</p></div>`; return; }
-  const [sig, contacts] = await Promise.all([api.signalementsATraiter(), api.contactsATraiter()]);
+  const [sig, contacts, photos] = await Promise.all([api.signalementsATraiter(), api.contactsATraiter(), api.photosAVerifier()]);
   main.innerHTML = `
   <h1>Moderasyon</h1>
-  <h2>Bekleyen şikâyetler (${sig.length})</h2>
+  <h2>Kontrol edilecek fotoğraflar (${photos.length})</h2>
+  ${photos.length ? `<p class="gris petit" style="margin-top:0">Fotoğraflar bulanık gösterilir. Görmek için dokunun. Siz karar verene kadar ilan gizli kalır.</p>
+  <div class="photos-moderation">${photos.map(p => `<div class="carte">
+    <button type="button" class="photo-floue" data-voir aria-label="Fotoğrafı göster">${p.url ? `<img src="${esc(p.url)}" alt="${esc(p.annonces.titre)} ilanının kontrol edilecek fotoğrafı">` : '<span>Fotoğraf bulunamadı</span>'}</button>
+    <p style="margin:10px 0 4px"><strong>${p.verif === 'attente' ? 'Kontrol yarıda kaldı' : esc(p.motif || 'Şüpheli')}</strong></p>
+    <p class="petit" style="margin:0 0 10px"><a href="/annonce/${p.annonces.id}" target="_blank">${esc(p.annonces.titre)}</a> · ${prix(p.annonces.prix_centimes)}<br><span class="gris">${esc(p.annonces.profils?.pseudo)}${p.annonces.profils?.pro ? ' (kurumsal)' : ''} · ${depuis(p.annonces.cree_le)}</span></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${p.verif === 'attente' ? `<button class="btn" data-relancer="${p.annonces.id}">Kontrolü yeniden başlat</button>`
+      : `<button class="btn" data-photo-ok="${p.id}">Kabul et</button>`}<button class="btn btn-danger" data-photo-non="${p.id}">Reddet</button></div>
+  </div>`).join('')}</div>` : '<p class="gris">Bekleyen fotoğraf yok.</p>'}
+  <h2 style="margin-top:28px">Bekleyen şikâyetler (${sig.length})</h2>
   ${sig.length ? `<div class="liste-lignes">${sig.map(s => `<div class="ligne" style="grid-template-columns:1fr auto">
     <div><a href="/annonce/${s.annonces?.id}" target="_blank" style="font-weight:600">${esc(s.annonces?.titre || 'Silinmiş ilan')}</a>
       ${s.annonces ? `<span class="statut statut-${s.annonces.statut}">${esc(s.annonces.statut)}</span>` : ''}<br>
@@ -793,6 +869,15 @@ export async function moderation(main, { aller }) {
   ${contacts.length ? `<div class="liste-lignes">${contacts.map(c => `<div class="ligne" style="grid-template-columns:1fr auto">
     <div><strong>${esc(c.nom)}</strong> · <a href="mailto:${esc(c.email)}">${esc(c.email)}</a><br><span class="description">${esc(c.message)}</span><br><span class="petit gris">${depuis(c.cree_le)}</span></div>
     <div class="boutons"><button class="btn btn-second" data-contact="${c.id}">İşlendi olarak işaretle</button></div></div>`).join('')}</div>` : '<p class="gris">Bekleyen mesaj yok.</p>'}`;
+  $$('[data-voir]').forEach(b => b.addEventListener('click', () => b.classList.toggle('vue')));
+  const karar = (sel, islem, metin) => $$(sel).forEach(b => b.addEventListener('click', async () => {
+    boutonOccupe(b, true);
+    try { await islem(b); message(metin); aller('/moderation', true); }
+    catch (err) { message(err.message, 'erreur'); boutonOccupe(b, false); }
+  }));
+  karar('[data-photo-ok]', b => api.modererPhoto(b.dataset.photoOk, true), 'Fotoğraf kabul edildi.');
+  karar('[data-photo-non]', b => api.modererPhoto(b.dataset.photoNon, false), 'Fotoğraf reddedildi. İlan gizli kalıyor.');
+  karar('[data-relancer]', b => api.verifierPhotos(b.dataset.relancer), 'Kontrol yeniden başlatıldı.');
   $$('[data-bloquer]').forEach(b => b.addEventListener('click', async () => {
     if (!confirm('Bu ilan engellensin mi? Artık görünmeyecek ve sahibi düzenleyemeyecek.')) return;
     try { await api.changerStatut(b.dataset.bloquer, 'bloquee'); await api.traiterSignalement(b.dataset.sig); message('İlan engellendi.'); aller('/moderation', true); }

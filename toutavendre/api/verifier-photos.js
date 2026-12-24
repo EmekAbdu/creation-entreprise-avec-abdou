@@ -1,4 +1,4 @@
-import { SITE_URL, cleServeur, utilisateurDepuisJeton, base, repondre, lireCorps, lireFichier, ecrireFichier, supprimerFichier, journal } from './_commun.js';
+import { SITES, siteDemande, dire, cleServeur, utilisateurDepuisJeton, base, repondre, lireCorps, lireFichier, ecrireFichier, supprimerFichier, journal } from './_commun.js';
 import { analyserPhoto, typeImage } from './_photos.js';
 import { marquer } from './_filigrane.js';
 import { prevenirAdmin } from './_mail.js';
@@ -8,17 +8,18 @@ const MAX_PAR_JOUR = 150; // au-delà, plus d'analyse automatique pour ce compte
 
 // Vérifie les photos en attente d'une annonce, puis publie l'annonce si tout est bon
 export default async function handler(req, res) {
-  if (req.method !== 'POST') return repondre(res, 405, { erreur: 'Méthode non autorisée' });
-  if (!cleServeur()) return repondre(res, 503, { erreur: 'Vérification indisponible.' });
+  const site = siteDemande(req);
+  if (req.method !== 'POST') return repondre(res, 405, { erreur: dire(site, 'Méthode non autorisée') });
+  if (!cleServeur()) return repondre(res, 503, { erreur: dire(site, 'Vérification indisponible.') });
   try {
     const user = await utilisateurDepuisJeton(req);
-    if (!user?.id) return repondre(res, 401, { erreur: 'Connectez-vous pour continuer.' });
+    if (!user?.id) return repondre(res, 401, { erreur: dire(site, 'Connectez-vous pour continuer.') });
     const { annonceId } = await lireCorps(req);
-    if (!/^[0-9a-f-]{36}$/.test(annonceId || '')) return repondre(res, 400, { erreur: 'Demande invalide.' });
+    if (!/^[0-9a-f-]{36}$/.test(annonceId || '')) return repondre(res, 400, { erreur: dire(site, 'Demande invalide.') });
     const [a] = await base(`annonces?id=eq.${annonceId}&select=id,titre,vendeur_id,site`);
     // L'administrateur peut aussi relancer une vérification interrompue
     const admin = a && a.vendeur_id !== user.id ? (await base(`admins?user_id=eq.${user.id}&select=user_id`)).length > 0 : false;
-    if (!a || a.site !== 'toutavendre' || (a.vendeur_id !== user.id && !admin)) return repondre(res, 403, { erreur: 'Cette annonce ne vous appartient pas.' });
+    if (!a || a.site !== site || (a.vendeur_id !== user.id && !admin)) return repondre(res, 403, { erreur: dire(site, 'Cette annonce ne vous appartient pas.') });
 
     // Photos qui attendaient un paiement ou une place : on prend celles qui sont maintenant permises
     await base('rpc/liberer_photos', { method: 'POST', body: JSON.stringify({ p_annonce: a.id }) });
@@ -33,7 +34,7 @@ export default async function handler(req, res) {
       try { octets = await lireFichier('photos-attente', p.chemin); }
       catch (e) { // fichier absent (envoi interrompu) : la photo ne sera jamais affichable
         journal(e);
-        await base(`photos?id=eq.${p.id}&verif=eq.attente`, { method: 'PATCH', body: JSON.stringify({ verif: 'refusee', motif: "La photo n'est pas arrivée jusqu'au site", verif_le: new Date().toISOString() }) });
+        await base(`photos?id=eq.${p.id}&verif=eq.attente`, { method: 'PATCH', body: JSON.stringify({ verif: 'refusee', motif: dire(site, "La photo n'est pas arrivée jusqu'au site"), verif_le: new Date().toISOString() }) });
         return 'refusee';
       }
       let { decision, motif, scores } = await analyserPhoto(octets, jetonIA);
@@ -41,9 +42,10 @@ export default async function handler(req, res) {
       // Photo acceptée : on pose le filigrane sur les octets analysés. Si c'est impossible, l'administrateur regarde.
       let aEcrire = octets, typeEcrit = type;
       if (decision === 'validee' && type) {
-        try { aEcrire = await marquer(octets); typeEcrit = 'image/webp'; }
+        try { aEcrire = await marquer(octets, site); typeEcrit = 'image/webp'; }
         catch (e) { journal(e); decision = 'doute'; motif = "Le filigrane n'a pas pu être posé"; }
       }
+      motif = dire(site, motif);
       // On écrit la photo analysée (jamais une nouvelle lecture) dans un dossier où le membre ne peut pas écrire :
       // il ne peut donc pas remplacer la photo après la vérification.
       let chemin = p.chemin;
@@ -61,10 +63,10 @@ export default async function handler(req, res) {
 
     const etat = await base('rpc/recalcul_verif', { method: 'POST', body: JSON.stringify({ p_annonce: a.id }) });
     const doutes = resultats.filter(r => r === 'doute').length;
-    if (doutes) await prevenirAdmin(`toutavendre : ${doutes} photo(s) à vérifier`, `Annonce : ${a.titre}\n\n${doutes} photo(s) attendent votre décision. L'annonce reste cachée en attendant.\n\nOuvrir : ${SITE_URL}/moderation`);
+    if (doutes) await prevenirAdmin(`${SITES[site].nom} : ${doutes} photo(s) à vérifier`, `Annonce : ${a.titre}\n\n${doutes} photo(s) attendent votre décision. L'annonce reste cachée en attendant.\n\nOuvrir : ${SITES[site].url}/moderation`);
     return repondre(res, 200, { etat, validees: resultats.filter(r => r === 'validee').length, doutes, refusees: resultats.filter(r => r === 'refusee').length });
   } catch (e) {
     journal(e);
-    return repondre(res, 500, { erreur: 'La vérification des photos a échoué. Elle sera relancée depuis « Mes annonces ».' });
+    return repondre(res, 500, { erreur: dire(site, 'La vérification des photos a échoué. Elle sera relancée depuis « Mes annonces ».') });
   }
 }

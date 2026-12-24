@@ -78,6 +78,7 @@ export function erreurLisible(e) {
   if (/User already registered/i.test(m)) return 'Bu e-posta adresiyle zaten bir hesap var. Giriş yapın.';
   if (/Password should be at least/i.test(m)) return 'Şifre en az 8 karakter olmalıdır.';
   if (/weak/i.test(m) && /password/i.test(m)) return 'Bu şifre çok basit. Daha uzun bir şifre seçin.';
+  if (/limite_photos/.test(m)) return 'Bu ilan için en fazla fotoğraf sayısına ulaşıldı.';
   if (/rate limit/i.test(m)) return 'Çok fazla deneme. Birkaç dakika sonra tekrar deneyin.';
   if (/Failed to fetch|NetworkError/i.test(m)) return 'Bağlantı kurulamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.';
   if (/row-level security/i.test(m)) return 'İşlem reddedildi: bu işlem için yetkiniz yok.';

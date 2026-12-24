@@ -1,5 +1,5 @@
 import './style.css';
-import { sb, utilisateur, categories, nombreNonLus } from './api.js';
+import { sb, utilisateur, categories, nombreNonLus, estAdmin, nombreAVerifier } from './api.js';
 import { esc, $ } from './outils.js';
 import { ICONES } from './icones.js';
 import { SITE } from './config.js';
@@ -86,7 +86,12 @@ async function majEntete() {
     const lm = $('#lien-messages');
     lm.querySelector('.pastille')?.remove();
     if (n > 0) lm.insertAdjacentHTML('beforeend', `<span class="pastille" aria-label="${n} okunmamış mesaj">${n > 99 ? '99+' : n}</span>`);
+    // Yönetici için: kararını bekleyen fotoğraf sayısı
+    const v = await estAdmin().then(oui => (oui ? nombreAVerifier() : 0)).catch(() => 0);
+    lien.querySelector('.pastille')?.remove();
+    if (v > 0) { lien.href = '/moderation'; lien.insertAdjacentHTML('beforeend', `<span class="pastille" aria-label="${v} fotoğraf kontrol bekliyor">${v}</span>`); }
   } else {
+    lien.querySelector('.pastille')?.remove();
     lien.href = '/connexion';
     lien.querySelector('.libelle').textContent = 'Giriş yap';
     $('#lien-messages .pastille')?.remove();

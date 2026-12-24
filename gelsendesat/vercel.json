@@ -4,6 +4,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/api/:fonction(verifier-photos|moderer-photo|remplir-annonce)",
+      "destination": "https://toutavendre.fr/api/:fonction?site=gelsendesat"
+    },
+    {
       "source": "/((?!assets/|api/|.*\\.(?:png|ico|svg|txt|xml|webmanifest|html)$).*)",
       "destination": "/index.html"
     }

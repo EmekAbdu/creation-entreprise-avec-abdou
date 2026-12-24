@@ -2,6 +2,47 @@
 export const SUPABASE_URL = 'https://fkdypqncaharqjqpsoaw.supabase.co';
 export const SUPABASE_PUBLIC_KEY = 'sb_publishable_BcYZ1QUq1ySltnQnsIJhng_gYCfJgoR';
 export const SITE_URL = 'https://toutavendre.fr';
+// GelSendeSat partage la base et ces fonctions : son serveur transmet ses demandes ici avec « ?site=gelsendesat »
+export const SITES = {
+  toutavendre: { nom: 'toutavendre', url: SITE_URL },
+  gelsendesat: { nom: 'GelSendeSat', url: 'https://gelsendesat.com' },
+};
+export const siteDemande = req => (new URL(req.url || '/', 'https://x').searchParams.get('site') === 'gelsendesat' ? 'gelsendesat' : 'toutavendre');
+const TURC = {
+  'Méthode non autorisée': 'İzin verilmeyen istek.',
+  'Vérification indisponible.': 'Fotoğraf kontrolü şu anda kullanılamıyor.',
+  'Connectez-vous pour continuer.': 'Devam etmek için giriş yapın.',
+  'Demande invalide.': 'Geçersiz istek.',
+  'Cette annonce ne vous appartient pas.': 'Bu ilan size ait değil.',
+  'La vérification des photos a échoué. Elle sera relancée depuis « Mes annonces ».': 'Fotoğraflar kontrol edilemedi. « İlanlarım » sayfasını açtığınızda yeniden denenecek.',
+  'Modération indisponible : la clé du serveur manque.': 'Moderasyon şu anda kullanılamıyor.',
+  "Réservé à l'administrateur.": 'Bu işlem yalnızca yöneticiye açıktır.',
+  'Cette photo a été retirée par son auteur.': 'Bu fotoğraf sahibi tarafından kaldırılmış.',
+  'Lancez d’abord la vérification de cette photo.': 'Önce bu fotoğrafın kontrolünü başlatın.',
+  "Ce fichier n'est pas une photo lisible.": 'Bu dosya okunabilir bir fotoğraf değil.',
+  "Le filigrane n'a pas pu être posé : ce fichier est abîmé. Refusez la photo, le vendeur pourra en envoyer une autre.": 'Dosya bozuk olduğu için site adı eklenemedi. Fotoğrafı reddedin, satıcı başka bir fotoğraf gönderebilir.',
+  'La photo a changé entre-temps. Rechargez la page.': 'Fotoğraf bu arada değişti. Sayfayı yenileyin.',
+  "La décision n'a pas pu être enregistrée. Réessayez.": 'Karar kaydedilemedi. Tekrar deneyin.',
+  'Service indisponible. Remplissez les cases ci-dessous.': 'Bu hizmet şu anda kullanılamıyor. Alanları kendiniz doldurun.',
+  "Collez le texte de l'annonce, pas son lien.": 'İlanın bağlantısını değil, metnini yapıştırın.',
+  "Collez d'abord le texte de votre annonce.": 'Önce ilanınızın metnini yapıştırın.',
+  "Le texte n'a pas pu être lu. Remplissez les cases ci-dessous.": 'Metin okunamadı. Alanları kendiniz doldurun.',
+  // Raisons affichées au vendeur
+  'Contenu sexuel ou nudité': 'Cinsel içerik veya çıplaklık',
+  'Violence ou image choquante': 'Şiddet veya rahatsız edici görüntü',
+  'Arme, munition ou explosif': 'Silah, mühimmat veya patlayıcı',
+  'Produit interdit à la vente': 'Satışı yasak ürün',
+  'Symbole haineux ou insulte': 'Nefret sembolü veya hakaret',
+  'Document ou information personnelle': 'Kişisel belge veya bilgi',
+  "Ne ressemble pas à une photo d'annonce": 'İlan fotoğrafına benzemiyor',
+  'Vérification automatique incomplète': 'Otomatik kontrol tamamlanamadı',
+  'Vérification automatique indisponible': 'Otomatik kontrol kullanılamadı',
+  "Le fichier n'est pas une photo lisible": 'Dosya okunabilir bir fotoğraf değil',
+  "La photo n'est pas arrivée jusqu'au site": 'Fotoğraf siteye ulaşmadı',
+  "Le filigrane n'a pas pu être posé": 'Site adı fotoğrafa eklenemedi',
+  'Photo contraire aux règles de diffusion': 'Fotoğraf ilan kurallarına aykırı',
+};
+export const dire = (site, texte) => (site === 'gelsendesat' && texte ? TURC[texte] || Object.entries(TURC).reduce((t, [fr, tr]) => t.replaceAll(fr, tr), texte) : texte);
 
 // Options payantes : prix en centimes, toujours sous le minimum relevé chez leboncoin (décembre 2026)
 export const OPTIONS = {
