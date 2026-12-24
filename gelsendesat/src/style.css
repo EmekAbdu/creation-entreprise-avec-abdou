@@ -3,7 +3,6 @@
   --ana: #0f766e; --koyu: #0a4d48; --acik: #dcefeb; --yazi: #11211f; --gris: #52625f; --soluk: #87958f;
   --cizgi: #d3dcd9; --zemin: #f0f5f3; --beyaz: #fff; --rouge: #b3261e; --vert: #1c6b3a; --kose: 6px;
   /* adları pages.js içinde de kullanılır */
-  --acilis: var(--ana); --acilis-yazi: #fff; --vurgu: #7fd6ca; --alt-yazi: #bcd9d4;
   --bord: var(--cizgi); --orange-fonce: var(--koyu);
   --baslik: "Gabarito Variable", system-ui, sans-serif;
 }
@@ -30,13 +29,13 @@ main.conteneur { padding-top: 32px; padding-bottom: 72px; min-height: 60vh; outl
 .logo { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; font: 800 1.55rem/1 var(--baslik); letter-spacing: -.01em; color: #fff; }
 .logo svg { width: 34px; height: 34px; }
 .logo .logo-ic { fill: var(--koyu); }
-.logo b { font-weight: 800; color: var(--vurgu); }
+.logo b { font-weight: 800; color: #7fd6ca; }
 .recherche-entete { flex: 1; display: flex; max-width: 460px; background: #fff; border-radius: var(--kose); color: var(--yazi); }
 .recherche-entete input[type=search] { flex: 1; border: 0; background: none; min-width: 0; min-height: 44px; }
 .recherche-entete button { border: 0; background: none; width: 48px; cursor: pointer; display: grid; place-items: center; color: var(--ana); border-radius: var(--kose); }
 .menu { display: flex; gap: 22px; margin-left: auto; }
 .menu a { position: relative; text-decoration: none; font-size: 1rem; padding: 10px 0; box-shadow: inset 0 -2px transparent; }
-.menu a:hover, .menu a[aria-current="page"] { box-shadow: inset 0 -2px var(--vurgu); }
+.menu a:hover, .menu a[aria-current="page"] { box-shadow: inset 0 -2px #7fd6ca; }
 .menu svg, .menu .menu-tel { display: none; }
 .pastille { position: absolute; top: 0; right: -14px; background: #fff; color: var(--koyu); font-size: .75rem; font-weight: 700; border-radius: 999px; min-width: 18px; height: 18px; display: grid; place-items: center; padding: 0 5px; }
 .entete .btn-deposer { background: #fff; color: var(--koyu); }
@@ -72,11 +71,11 @@ input[type=checkbox], input[type=radio] { accent-color: var(--ana); width: 18px;
 .coller { background: var(--zemin); border: 0; }
 
 /* Açılış: tüm genişlikte, etiket biçimli form */
-.acilis { background: var(--acilis); color: var(--acilis-yazi); margin: -32px calc(50% - 50vw) 0; padding: 0 calc(50vw - 50%); }
+.acilis { background: var(--ana); color: #fff; margin: -32px calc(50% - 50vw) 0; padding: 0 calc(50vw - 50%); }
 .acilis-ic { padding: 56px 0 48px; }
 .acilis h1 { font-size: clamp(4rem, 1.2rem + 11.6vw, 10.5rem); font-weight: 900; line-height: .86; letter-spacing: -.035em; margin: 0 0 40px -.04em; }
 .etiket-form { position: relative; display: grid; grid-template-columns: 1.5fr .8fr auto; align-items: end; gap: 28px; background: #fff; color: var(--yazi); padding: 26px 96px 26px 84px; max-width: 1010px; border-radius: 14px 0 0 14px; clip-path: polygon(0 0, calc(100% - 70px) 0, 100% 50%, calc(100% - 70px) 100%, 0 100%); }
-.etiket-delik { position: absolute; left: 30px; top: 50%; width: 26px; height: 26px; margin-top: -13px; border-radius: 50%; background: var(--acilis); }
+.etiket-delik { position: absolute; left: 30px; top: 50%; width: 26px; height: 26px; margin-top: -13px; border-radius: 50%; background: var(--ana); }
 .etiket-alan { display: grid; gap: 2px; min-width: 0; }
 .etiket-alan label { font-weight: 600; }
 .etiket-form input[type=text] { border: 0; border-bottom: 2px solid var(--yazi); border-radius: 0; padding: 4px 0 6px; font: 600 1.6rem/1.2 var(--baslik); min-height: 50px; }
@@ -158,7 +157,7 @@ input[type=checkbox], input[type=radio] { accent-color: var(--ana); width: 18px;
 .sans-photo svg, .ajout-photo svg { width: 36px; height: 36px; }
 .description { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1.08rem; line-height: 1.6; max-width: 66ch; margin: 0 0 28px; }
 .colonne-vendeur { position: sticky; top: 100px; }
-.fiyat-etiketi { position: relative; margin: 0 0 24px; background: var(--acilis); color: var(--acilis-yazi); font: 800 clamp(1.5rem, 1.2rem + 1vw, 2.1rem)/1.1 var(--baslik); padding: 22px 44px 22px 60px; border-radius: 10px 0 0 10px; clip-path: polygon(0 0, calc(100% - 34px) 0, 100% 50%, calc(100% - 34px) 100%, 0 100%); overflow-wrap: anywhere; }
+.fiyat-etiketi { position: relative; margin: 0 0 24px; background: var(--ana); color: #fff; font: 800 clamp(1.5rem, 1.2rem + 1vw, 2.1rem)/1.1 var(--baslik); padding: 22px 44px 22px 60px; border-radius: 10px 0 0 10px; clip-path: polygon(0 0, calc(100% - 34px) 0, 100% 50%, calc(100% - 34px) 100%, 0 100%); overflow-wrap: anywhere; }
 .fiyat-etiketi .etiket-delik { left: 22px; width: 18px; height: 18px; margin-top: -9px; background: #fff; }
 .vendeur { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
 .avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--acik); color: var(--koyu); display: grid; place-items: center; font: 700 1.3rem/1 var(--baslik); flex: none; }
@@ -233,7 +232,7 @@ input[type=checkbox], input[type=radio] { accent-color: var(--ana); width: 18px;
 .pied li { break-inside: avoid; }
 .pied li a { display: inline-block; padding: 5px 0; text-decoration: none; }
 .pied a:hover { text-decoration: underline; }
-.pied .legal { grid-column: 1 / -1; margin: 0; font-size: .9rem; color: var(--alt-yazi); }
+.pied .legal { grid-column: 1 / -1; margin: 0; font-size: .9rem; color: #bcd9d4; }
 
 #messages-flash { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 100; display: grid; gap: 8px; width: min(92vw, 460px); }
 .flash { padding: 14px 18px; border-radius: var(--kose); color: #fff; background: var(--yazi); }
@@ -286,9 +285,3 @@ dialog::backdrop { background: rgba(8,30,28,.6); }
   .pied { padding: 36px 0 calc(92px + env(safe-area-inset-bottom)); } .pied .conteneur { grid-template-columns: 1fr; } .pied ul { columns: 2; } .pied li a { padding: 9px 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
-
-/* DENEME: Balensa turuncusu (yalnızca karşılaştırma için, ?renk=turuncu) */
-:root[data-renk="turuncu"] {
-  --ana: #b34d06; --koyu: #46200a; --acik: #fde6d2; --yazi: #26150b; --gris: #66544a; --soluk: #9a877b; --cizgi: #e5d9d0; --zemin: #fcf4ed;
-  --acilis: #f0821f; --acilis-yazi: #26120a; --vurgu: #ffb36b; --alt-yazi: #ecd3c2;
-}

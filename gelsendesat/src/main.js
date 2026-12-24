@@ -7,13 +7,6 @@ import { SITE } from './config.js';
 import * as P from './pages.js';
 import * as L from './legal.js';
 
-// DENEME: iki rengi karşılaştırmak için (?renk=turuncu veya ?renk=yesil)
-try {
-  const renk = new URLSearchParams(location.search).get('renk');
-  if (renk) sessionStorage.setItem('renk', renk);
-  if (sessionStorage.getItem('renk') === 'turuncu') document.documentElement.dataset.renk = 'turuncu';
-} catch {}
-
 const ROUTES = [
   [/^\/$/, P.accueil],
   [/^\/recherche$/, P.recherche],
