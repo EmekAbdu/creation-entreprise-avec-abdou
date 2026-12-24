@@ -1,0 +1,18 @@
+{
+  "name": "kbis-pascher",
+  "private": true,
+  "version": "3.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node tests/serveur.test.mjs && node tests/navigateur.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "^5.2.0",
+    "jspdf": "^4.2.1",
+    "nodemailer": "^11.1.0"
+  },
+  "engines": {
+    "node": "22.x"
+  }
+}
