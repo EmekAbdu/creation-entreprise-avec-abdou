@@ -6,7 +6,7 @@
   --grad:linear-gradient(135deg,#e8336a 0%,#f2584a 55%,#f57a3d 100%);
   --grad-soft:linear-gradient(160deg,#ffe6ec 0%,#ffeadb 45%,#fff4cf 100%);
   --ok:#1f7a55;--r-sm:12px;--r-md:18px;--r-lg:28px;--nav:72px;--gut:80px;
-  --display:"Fredoka","Nunito",system-ui,sans-serif;--text:"Nunito",system-ui,sans-serif;
+  --display:"Fredoka","Baloo 2","Nunito",system-ui,sans-serif;--text:"Nunito",system-ui,sans-serif;
   --shadow:0 18px 40px -18px rgba(223,47,95,.45);
 }
 *{box-sizing:border-box}
@@ -241,6 +241,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--coral)}
 .app .window__list{overflow-y:auto}
 .back{display:none}
 
+/* Fredoka n'a pas les lettres ş, ğ, İ : Baloo 2 les a */
+html[lang=tr]{--display:"Baloo 2","Nunito",system-ui,sans-serif}
+@media (max-width:1240px){.nav__links{position:static;transform:none;gap:14px}.nav .wrap{gap:16px}.nav .word{white-space:nowrap}}
 @media (max-width:1023px){
   :root{--gut:40px}
   .nav__links{display:none}
