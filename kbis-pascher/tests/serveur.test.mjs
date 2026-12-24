@@ -1,5 +1,5 @@
 import { demarrer, etat, ok, total, sql, dernierCode } from './banc.mjs';
-const { url, base, fin } = await demarrer(3100);
+const { url, fin } = await demarrer(3100);
 class Visiteur { constructor(ip) { this.ip = ip; this.jar = {}; }
   async api(c, corps, h = {}) { const r = await fetch(`${url}/api/${c}`, { method: corps === undefined ? 'GET' : 'POST', body: corps === undefined ? undefined : JSON.stringify(corps), headers: { 'x-real-ip': this.ip, cookie: Object.entries(this.jar).map(x => x.join('=')).join('; '), ...(corps === undefined ? {} : { 'Content-Type': 'application/json', Origin: url }), ...h } });
     for (const s of r.headers.getSetCookie()) { const [k, v] = s.split(';')[0].split('='); if (v) this.jar[k] = v; else delete this.jar[k]; } this.cookies = r.headers.getSetCookie(); const d = await r.json().catch(() => ({})); d.s = r.status; d.cache = r.headers.get('cache-control'); return d; } }
@@ -28,8 +28,11 @@ try {
   ok((await a.api('code', { email: 'a@exemple.fr' }, { Origin: 'https://pirate.fr' })).s === 403, 'demande venue d’un autre site refusée'); ok((await a.api('code', { email: 'a@exemple.fr' }, { 'Content-Type': 'text/plain' })).s === 415, 'formulaire externe refusé');
   ok((await a.api('code')).s === 405, 'mauvaise méthode refusée'); for (const c of ['compte']) ok((await a.api(c)).s === 401, `${c} : connexion demandée`); for (const c of ['paiement', 'portail', 'resilier', 'alertes']) ok((await a.api(c, { siren: EDF })).s === 401, `${c} : connexion demandée`);
   ok((await fetch(`${url}/api/taches`)).status === 401, 'tâches planifiées fermées au public');
-  for (const t of ['comptes', 'codes', 'sessions', 'alertes', 'compteurs', 'journal']) { const x = await fetch(`${base}/${t}`); ok(x.status === 401 || x.status === 403, `base : ${t} fermée au public`); }
-  for (const f of ['compter', 'consommer_fiche', 'verifier_code']) { const x = await fetch(`${base}/rpc/${f}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(f === 'compter' ? { p_cle: 'x', p_max: 1, p_secondes: 1 } : f === 'verifier_code' ? { p_email: 'x', p_hash: 'x' } : { p_cle: 'x', p_siren: 'x', p_max: 1, p_essai: true }) }); ok(x.status >= 400, `base : ${f} fermée au public`); }
+  const refuse = q => { try { sql(`set role visiteur; ${q}`); return false; } catch (e) { return /permission denied/.test(String(e.stderr)); } };
+  for (const t of ['comptes', 'codes', 'sessions', 'alertes', 'compteurs', 'journal']) ok(refuse(`select * from ${t}`), `base : ${t} fermée aux autres utilisateurs`);
+  for (const f of ["compter('x',1,1)", "consommer_fiche('x','x',1,true)", "verifier_code('x','x')"]) ok(refuse(`select ${f}`), `base : ${f.split('(')[0]} fermée aux autres utilisateurs`);
+  const C = await import('../api/_commun.js'); ok((await C.lire('comptes', { email: "x' or '1'='1" })).length === 0, 'injection : valeur traitée comme du texte');
+  for (const f of [() => C.modifier('comptes', {}, { nom: 'x' }), () => C.supprimer('comptes', {}), () => C.lire('comptes; drop', { email: 'x' }), () => C.lire('comptes', { 'email = email or 1': 1 })]) { let r = false; try { await f(); } catch { r = true; } ok(r, 'requête sans filtre ou nom détourné : refusée'); }
 
   // Inscription
   const e1 = 'client@exemple.fr', profil = { creation: true, nom: 'Jeanne Client', email: 'Client@Exemple.fr', entreprise: 'Ma Boîte', siren: '903 341 949', cgv: true };

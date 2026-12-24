@@ -1,5 +1,6 @@
 // Outils partagés du serveur (jamais envoyés au navigateur)
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import pg from 'pg';
 
 export const OFFRE = { centimes: 3990, prix: '39,90 €', essaiHeures: 48, gratuites: 5, alertesMax: 50, tva: 'TVA non applicable, art. 293 B du CGI' };
 export const CONTACT = 'info@kbis-pascher.fr';
@@ -14,8 +15,8 @@ export function cle(nom) {
   console.error(`Clé ${nom} illisible (${c.length} caractères)`);
   return '';
 }
-const urlBase = () => (process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
-export const baseActive = () => Boolean(urlBase() && cle('SUPABASE_SECRET_KEY'));
+const urlBase = () => cle('DATABASE_URL');
+export const baseActive = () => Boolean(urlBase());
 
 export function site(req) {
   const h = String(req.headers['x-forwarded-host'] || req.headers.host || '');
@@ -25,7 +26,8 @@ export function site(req) {
 }
 
 export function journalErreur(e, contexte = '') {
-  const t = String(e?.stack || e?.message || e).replace(/(sb_secret_|sk_live_|sk_test_|rk_live_|rk_test_|whsec_)[\s\S]{0,120}/g, '$1[masquée]').replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, '[jeton masqué]');
+  const t = String(e?.stack || e?.message || e).replace(/(sb_secret_|sk_live_|sk_test_|rk_live_|rk_test_|whsec_)[\s\S]{0,120}/g, '$1[masquée]')
+    .replace(/(postgres(?:ql)?:\/\/)\S+/g, '$1[masquée]').replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, '[jeton masqué]');
   console.error(contexte, t);
 }
 
@@ -52,27 +54,30 @@ export const route = (methode, fn) => async (req, res) => {
   }
 };
 
-/* ─── Base ─── */
-export async function base(chemin, options = {}) {
-  const k = cle('SUPABASE_SECRET_KEY');
-  const r = await fetch(`${urlBase()}${adresse('BASE_PREFIXE', '/rest/v1/')}${chemin}`, {
-    ...options, signal: AbortSignal.timeout(10000),
-    headers: { apikey: k, Authorization: `Bearer ${k}`, 'Content-Type': 'application/json', Prefer: 'return=representation', ...(options.headers || {}) },
-  });
-  const t = await r.text();
-  if (!r.ok) throw new Error(`Base ${r.status}: ${t.slice(0, 200)}`);
-  return t ? JSON.parse(t) : null;
+/* ─── Base (Postgres) ─── */
+// Les dates sortent en texte ISO, comme elles sont comparées et affichées ailleurs
+pg.types.setTypeParser(1184, v => new Date(v).toISOString());
+let bassin;
+export async function sql(requete, valeurs = []) {
+  if (!bassin) {
+    bassin = new pg.Pool({ connectionString: urlBase(), max: 3, idleTimeoutMillis: 5000, connectionTimeoutMillis: 10000, query_timeout: 15000 });
+    bassin.on('error', e => journalErreur(e, 'base'));
+  }
+  return (await bassin.query(requete, valeurs)).rows;
 }
-export const rpc = (nom, corps) => base('rpc/' + nom, { method: 'POST', body: JSON.stringify(corps) });
-export const modifier = (table, filtre, corps) => base(`${table}?${filtre}`, { method: 'PATCH', body: JSON.stringify(corps) });
-export const inserer = (table, corps, plus = '') => base(`${table}${plus}`, { method: 'POST', body: JSON.stringify(corps), headers: plus ? { Prefer: 'return=representation,resolution=merge-duplicates' } : {} });
-export const supprimer = (table, filtre) => base(`${table}?${filtre}`, { method: 'DELETE' });
+// Les noms de tables et de colonnes viennent du code, jamais du visiteur ; les valeurs passent toujours à part
+const nom = n => { if (!/^[a-z_]+$/.test(n)) throw new Error('Nom de colonne refusé'); return n; };
+const ou = (filtre, v) => { const k = Object.keys(filtre); if (!k.length) throw new Error('Filtre manquant'); return k.map(c => filtre[c] === null ? `${nom(c)} is null` : `${nom(c)} = $${v.push(filtre[c])}`).join(' and '); };
+export const lire = (table, filtre) => { const v = []; return sql(`select * from ${nom(table)} where ${ou(filtre, v)}`, v); };
+export const modifier = (table, filtre, corps) => { const v = []; const s = Object.keys(corps).map(c => `${nom(c)} = $${v.push(corps[c])}`).join(', '); return sql(`update ${nom(table)} set ${s} where ${ou(filtre, v)} returning *`, v); };
+export const supprimer = (table, filtre) => { const v = []; return sql(`delete from ${nom(table)} where ${ou(filtre, v)}`, v); };
+export const inserer = (table, corps, conflit = []) => { const c = Object.keys(corps).map(nom); return sql(`insert into ${nom(table)} (${c.join(', ')}) values (${c.map((_, i) => `$${i + 1}`).join(', ')})${conflit.length ? ` on conflict (${conflit.map(nom).join(', ')}) do update set ${c.filter(x => !conflit.includes(x)).map(x => `${x} = excluded.${x}`).join(', ')}` : ''} returning *`, Object.values(corps)); };
 export const noter = ligne => inserer('journal', { ligne: String(ligne).slice(0, 300) }).catch(e => journalErreur(e, 'journal'));
 export const exigerBase = () => { if (!baseActive()) throw new Erreur("Les comptes ouvrent bientôt sur cette version du site. La recherche fonctionne déjà.", 503); };
 
 /* ─── Empreintes et visiteurs ─── */
 const secours = randomBytes(32).toString('hex');
-export const empreinte = t => createHmac('sha256', cle('SUPABASE_SECRET_KEY') || secours).update(t).digest('hex');
+export const empreinte = t => createHmac('sha256', urlBase() || secours).update(t).digest('hex');
 export const sha = t => createHash('sha256').update(t).digest('hex');
 export function memeTexte(a, b) { const x = Buffer.from(sha(String(a))), y = Buffer.from(sha(String(b))); return timingSafeEqual(x, y); }
 export function visiteur(req) {
@@ -90,12 +95,12 @@ const memoire = new Map();
 const enMemoire = (k, secondes) => { let c = memoire.get(k); if (!c || c.fin < Date.now()) { if (memoire.size > 5000) memoire.clear(); c = { n: 0, vus: new Set(), fin: Date.now() + secondes * 1000 }; memoire.set(k, c); } return c; };
 export async function limiter(req, nom, max, secondes, message = "Trop de demandes d'affilée. Patientez quelques minutes.", qui = visiteur(req)) {
   const k = `l:${nom}:${qui}`;
-  const ok = baseActive() ? await rpc('compter', { p_cle: k, p_max: max, p_secondes: secondes }) : ++enMemoire(k, secondes).n <= max;
+  const ok = baseActive() ? (await sql('select compter($1, $2, $3) as r', [k, max, secondes]))[0].r : ++enMemoire(k, secondes).n <= max;
   if (!ok) throw new Erreur(message, 429);
 }
 export async function fichesRestantes(req, siren, essai) {
   const k = `q:${visiteur(req)}`;
-  if (baseActive()) return rpc('consommer_fiche', { p_cle: k, p_siren: siren, p_max: OFFRE.gratuites, p_essai: essai });
+  if (baseActive()) return (await sql('select consommer_fiche($1, $2, $3, $4) as r', [k, siren, OFFRE.gratuites, Boolean(essai)]))[0].r;
   const c = enMemoire(k, 86400);
   if (c.vus.has(siren)) return OFFRE.gratuites - c.n;
   if (c.n >= OFFRE.gratuites) return -1;
@@ -115,13 +120,13 @@ export async function ouvrirSession(res, compteId) {
 }
 export async function fermerSession(req, res) {
   const j = lireCookie(req, NOM);
-  if (j && baseActive()) await supprimer('sessions', `hash=eq.${sha(j)}`);
+  if (j && baseActive()) await supprimer('sessions', { hash: sha(j) });
   res.setHeader('Set-Cookie', [`${NOM}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${sur}`, `kbp_ici=; Path=/; SameSite=Lax; Max-Age=0${sur}`]);
 }
 export async function compteCourant(req, obligatoire = false) {
   const j = lireCookie(req, NOM);
   let c = null;
-  if (j && baseActive()) c = (await base(`sessions?hash=eq.${sha(j)}&expire_le=gt.${new Date().toISOString()}&select=comptes(*)`))[0]?.comptes || null;
+  if (j && baseActive()) c = (await sql('select c.* from sessions s join comptes c on c.id = s.compte_id where s.hash = $1 and s.expire_le > now()', [sha(j)]))[0] || null;
   if (!c && obligatoire) throw new Erreur('Connectez-vous pour continuer.', 401);
   return c;
 }

@@ -1,6 +1,6 @@
 // Envoie un code de connexion à 6 chiffres. Avec un profil complet, le code sert aussi à créer le compte.
 import { randomInt } from 'node:crypto';
-import { Erreur, base, courriel, empreinte, exigerBase, inserer, limiter, route, sirenValide, texte } from './_commun.js';
+import { Erreur, courriel, empreinte, exigerBase, inserer, limiter, lire, route, sirenValide, texte } from './_commun.js';
 import { clientExistant } from './_abonnement.js';
 import { envoyer, mailActif } from './_mail.js';
 export default route('POST', async ({ req, corps }) => {
@@ -18,7 +18,7 @@ export default route('POST', async ({ req, corps }) => {
     if (profil.siren && !sirenValide(profil.siren)) throw new Erreur('Le SIREN doit compter 9 chiffres valides. Vous pouvez laisser le champ vide.');
     if (corps.cgv !== true) throw new Erreur("Merci d'accepter les conditions générales de vente.");
     profil.cgv = true;
-  } else if (!(await base(`comptes?email=eq.${encodeURIComponent(email)}&select=id`)).length) {
+  } else if (!(await lire('comptes', { email })).length) {
     const ancien = await clientExistant(email);
     // Même réponse que le compte existe ou non : personne ne peut tester des adresses
     if (!ancien) return {};

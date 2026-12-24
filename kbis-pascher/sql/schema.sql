@@ -68,8 +68,5 @@ begin
   return jsonb_build_object('ok', true, 'profil', v.profil);
 end $$;
 
-revoke all on all tables in schema public from anon, authenticated;
-revoke all on function compter(text,int,int), consommer_fiche(text,text,int,boolean), verifier_code(text,text) from public, anon, authenticated;
-grant all on all tables in schema public to service_role;
-grant usage on all sequences in schema public to service_role;
-grant execute on function compter(text,int,int), consommer_fiche(text,text,int,boolean), verifier_code(text,text) to service_role;
+revoke all on all tables in schema public from public;
+revoke all on function compter(text,int,int), consommer_fiche(text,text,int,boolean), verifier_code(text,text) from public;

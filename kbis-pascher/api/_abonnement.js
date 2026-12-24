@@ -1,5 +1,5 @@
 // Abonnement : Stripe est la seule référence. Le site relit l'état chez Stripe, il ne croit jamais le navigateur.
-import { OFFRE, Erreur, adresse, base, cle, dateFr, dateHeure, inserer, modifier, noter } from './_commun.js';
+import { OFFRE, Erreur, adresse, cle, dateFr, dateHeure, inserer, modifier, noter } from './_commun.js';
 import { envoyer } from './_mail.js';
 export const SITE = 'kbis-pascher.fr';
 
@@ -60,7 +60,7 @@ export async function synchroniser(c) {
     abonnement_stripe: s.id, statut: s.status, fin_essai: date(s.trial_end), fin_periode: date(s.current_period_end ?? s.items.data[0]?.current_period_end),
     resiliation_prevue: Boolean(s.cancel_at_period_end || s.cancel_at) && ACCES.includes(s.status), essai_utilise: true, paiement_ouvert_le: null,
   });
-  const n = (await modifier('comptes', `id=eq.${c.id}`, maj))[0] || c;
+  const n = (await modifier('comptes', { id: c.id }, maj))[0] || c;
   if (s && s.status !== c.statut) {
     await noter(`${c.email} : ${LIBELLES[c.statut] || c.statut} → ${LIBELLES[s.status] || s.status}`);
     if (s.status === 'past_due') await envoyer(c.email, 'Paiement refusé sur kbis-pascher.fr', `Bonjour,\n\nLe paiement de votre abonnement kbis-pascher.fr n'a pas pu être effectué.\nPour garder l'accès, mettez votre carte à jour depuis votre compte :\nhttps://kbis-pascher.fr/mon-compte/`);
@@ -83,14 +83,14 @@ export async function clientExistant(email) {
 export async function bienvenue(c) {
   if (c.bienvenue_le || c.statut !== 'trialing') return;
   // La date est posée d'abord : deux demandes simultanées n'envoient qu'un seul e-mail
-  const pris = await modifier('comptes', `id=eq.${c.id}&bienvenue_le=is.null`, { bienvenue_le: new Date().toISOString() });
+  const pris = await modifier('comptes', { id: c.id, bienvenue_le: null }, { bienvenue_le: new Date().toISOString() });
   if (!pris.length) return;
   const ok = await envoyer(c.email, 'Votre essai kbis-pascher.fr a commencé', `Bonjour ${c.nom},\n\nVotre essai gratuit de ${OFFRE.essaiHeures} heures a commencé. Il se termine le ${dateHeure(c.fin_essai)}.\nSans résiliation avant cette date, l'abonnement continue à ${OFFRE.prix} par mois (${OFFRE.tva}).\nNous vous enverrons un rappel la veille.\n\nVotre compte et la résiliation en un clic :\nhttps://kbis-pascher.fr/mon-compte/\n\nVous vous connectez avec votre adresse e-mail : un code vous est envoyé à chaque fois, il n'y a pas de mot de passe à retenir.`);
-  if (!ok) await modifier('comptes', `id=eq.${c.id}`, { bienvenue_le: null });
+  if (!ok) await modifier('comptes', { id: c.id }, { bienvenue_le: null });
   else await envoyer('info@kbis-pascher.fr', 'Nouvel essai sur kbis-pascher.fr', `Nouvel essai : ${c.nom} <${c.email}>\nEntreprise : ${c.entreprise || 'non indiquée'}\nSIREN : ${c.siren || 'non indiqué'}`);
 }
 export const vueCompte = c => ({
   nom: c.nom, email: c.email, statut: c.statut, statutTexte: LIBELLES[c.statut] || c.statut, abonne: abonne(c), essaiPossible: !c.essai_utilise,
   finEssai: c.statut === 'trialing' ? dateHeure(c.fin_essai) : '', finPeriode: dateFr(c.fin_periode), resiliationPrevue: c.resiliation_prevue, aUnClientStripe: Boolean(c.client_stripe && c.abonnement_stripe),
 });
-export { base, inserer };
+export { inserer };

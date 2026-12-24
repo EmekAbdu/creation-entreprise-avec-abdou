@@ -86,7 +86,7 @@ Téléphone (WhatsApp) : +33 7 45 28 18 28</p>
 <p>Les fiches affichent des informations publiques issues des registres officiels (INSEE, INPI), dont le nom et la fonction des dirigeants. Nous n'affichons ni leur date de naissance ni leur adresse personnelle. Les entreprises ayant demandé la non-diffusion de leurs données sont affichées sans leurs informations personnelles. Pour faire corriger une donnée, adressez-vous à l'INSEE ou au greffe ; pour toute question, écrivez-nous.</p>
 
 <h2>Qui reçoit vos données</h2>
-<p>Seulement nos prestataires techniques : Vercel (hébergement du site, États-Unis), Supabase (base des comptes, serveurs dans l'Union européenne), Stripe (paiement) et Hostinger (envoi des e-mails). Les transferts vers les États-Unis sont encadrés par les garanties prévues par le RGPD. Aucune donnée n'est vendue.</p>
+<p>Seulement nos prestataires techniques : Vercel (hébergement du site, États-Unis), Neon (base des comptes, serveurs dans l'Union européenne), Stripe (paiement) et Hostinger (envoi des e-mails). Les transferts vers les États-Unis sont encadrés par les garanties prévues par le RGPD. Aucune donnée n'est vendue.</p>
 
 <h2>Cookies</h2>
 <p>Le site n'utilise que les cookies nécessaires à son fonctionnement (connexion à votre compte, pendant 30 jours au plus). La page de paiement de Stripe utilise ses propres cookies de sécurité. Aucun cookie publicitaire.</p>

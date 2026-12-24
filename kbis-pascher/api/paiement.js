@@ -4,11 +4,11 @@ export default route('POST', async ({ req, corps }) => {
   exigerBase();
   let c = await compteCourant(req, true);
   await limiter(req, 'paie', 10, 3600);
-  if (corps.cgv === true) c = (await modifier('comptes', `id=eq.${c.id}`, { cgv_le: new Date().toISOString() }))[0];
+  if (corps.cgv === true) c = (await modifier('comptes', { id: c.id }, { cgv_le: new Date().toISOString() }))[0];
   if (!c.cgv_le) throw new Erreur("Merci d'accepter les conditions générales de vente.");
   if (!c.client_stripe) {
     const s = await stripe('POST', 'customers', { email: c.email, name: c.nom, metadata: { site: SITE, compte: c.id, entreprise: c.entreprise, siren: c.siren }, preferred_locales: ['fr'] }, `kbp3-client-${c.id}`);
-    c = (await modifier('comptes', `id=eq.${c.id}`, { client_stripe: s.id }))[0];
+    c = (await modifier('comptes', { id: c.id }, { client_stripe: s.id }))[0];
   } else c = await synchroniser(c);
   if (abonne(c)) throw new Erreur('Votre abonnement est déjà actif.', 409, { actif: true });
   // Une seule page de paiement ouverte à la fois : impossible de s'abonner deux fois
@@ -23,6 +23,6 @@ export default route('POST', async ({ req, corps }) => {
     custom_text: { submit: { message: essai ? `Aucun débit pendant ${OFFRE.essaiHeures} h. Ensuite ${suite}` : suite } },
     success_url: `${racine}/mon-compte/?bienvenue=1`, cancel_url: `${racine}/abonnement/?annule=1`,
   });
-  await modifier('comptes', `id=eq.${c.id}`, { paiement_ouvert_le: new Date().toISOString() });
+  await modifier('comptes', { id: c.id }, { paiement_ouvert_le: new Date().toISOString() });
   return { url: s.url };
 });

@@ -1,5 +1,5 @@
-// Banc d'essai local : vrai serveur du site, vraie base (Postgres + PostgREST), faux Stripe, faux service public, fausse boîte mail
-import http from 'node:http'; import net from 'node:net'; import { readFileSync, existsSync, statSync } from 'node:fs'; import { join, extname } from 'node:path'; import { createHmac, randomUUID } from 'node:crypto'; import { execFileSync, spawn } from 'node:child_process';
+// Banc d'essai local : vrai serveur du site, vraie base (Postgres), faux Stripe, faux service public, fausse boîte mail
+import http from 'node:http'; import net from 'node:net'; import { readFileSync, existsSync, statSync } from 'node:fs'; import { join, extname } from 'node:path'; import { randomUUID } from 'node:crypto'; import { execFileSync } from 'node:child_process';
 const RACINE = new URL('..', import.meta.url).pathname;
 const lire = f => JSON.parse(readFileSync(join(RACINE, 'tests', f), 'utf8').replace(/^\uFEFF/, ''));
 const SQL = (q, b = 'kbp') => execFileSync('psql', ['-h', '/tmp', '-p', '5499', '-U', 'postgres', '-d', b, '-qAt', '-v', 'ON_ERROR_STOP=1', '-c', q], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
@@ -10,14 +10,11 @@ export const etat = { mails: [], entreprises: {}, stripe: { clients: {}, subs: {
 const arbre = p => { const o = {}; for (const [k, v] of new URLSearchParams(p)) { const c = k.replace(/\]/g, '').split('['); let x = o; c.forEach((n, i) => i === c.length - 1 ? x[n] = v : x = x[n] ??= {}); } return o; };
 
 export async function demarrer(port = 3100) {
-  const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url'), sec = 'un-secret-de-test-assez-long-pour-hs256-123456';
-  const h = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ role: 'service_role' })}`, jeton = `${h}.${createHmac('sha256', sec).update(h).digest('base64url')}`;
   SQL('drop database if exists kbp with (force)', 'postgres'); SQL('create database kbp', 'postgres');
-  for (const r of ['anon', 'authenticated', 'service_role']) try { SQL(`create role ${r} ${r === 'service_role' ? 'bypassrls' : ''}`, 'postgres'); } catch {}
-  SQL('grant usage on schema public to anon, authenticated, service_role; alter default privileges in schema public grant all on tables to anon, authenticated, service_role; alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;');
-  execFileSync('psql', ['-h', '/tmp', '-p', '5499', '-U', 'postgres', '-d', 'kbp', '-q', '-v', 'ON_ERROR_STOP=1', '-1', '-f', join(RACINE, 'sql/schema.sql')], { stdio: ['ignore', 'ignore', 'inherit'] });
-  const conf = '/tmp/kbp-pgrst.conf'; (await import('node:fs')).writeFileSync(conf, `db-uri = "postgres://postgres@localhost:5499/kbp"\ndb-schemas = "public"\ndb-anon-role = "anon"\njwt-secret = "${sec}"\nserver-port = ${port + 3}\n`);
-  const pg = spawn('/tmp/banc/postgrest', [conf], { stdio: 'ignore' });
+  try { SQL('create role visiteur', 'postgres'); } catch {}
+  const DATABASE_URL = 'postgres://postgres@127.0.0.1:5499/kbp';
+  // Deux passages : la mise à jour doit pouvoir être rejouée sans rien casser
+  for (let i = 0; i < 2; i++) execFileSync('node', [join(RACINE, 'sql/appliquer.mjs')], { env: { ...process.env, DATABASE_URL }, stdio: ['ignore', 'ignore', 'inherit'] });
 
   const edf = lire('kbis-pascher-exemple-fiche.json').results[0], liste = lire('kbis-pascher-exemple-recherche.json');
   etat.entreprises[edf.siren] = edf; for (const e of liste.results) etat.entreprises[e.siren] = e;
@@ -56,7 +53,7 @@ export async function demarrer(port = 3100) {
   function decoder(b) { const [e, ...c] = b.split('\r\n\r\n'); const tete = e.replace(/\r\n[ \t]+/g, ' '), g = n => (tete.match(new RegExp(`^${n}: (.*)$`, 'mi')) || [])[1] || ''; let t = c.join('\r\n\r\n'); const m = g('Content-Transfer-Encoding'); if (/base64/i.test(m)) t = Buffer.from(t, 'base64').toString(); else if (/quoted/i.test(m)) t = Buffer.from(t.replace(/=\r\n/g, '').replace(/=([0-9A-F]{2})/g, (_, x) => String.fromCharCode(parseInt(x, 16))), 'latin1').toString();
     const suj = g('Subject').replace(/\?=\s+=\?/g, '?==?').replace(/=\?UTF-8\?([QB])\?(.*?)\?=/gi, (_, k, v) => k.toUpperCase() === 'B' ? Buffer.from(v, 'base64').toString() : Buffer.from(v.replace(/_/g, ' ').replace(/=([0-9A-F]{2})/g, (_, x) => String.fromCharCode(parseInt(x, 16))), 'latin1').toString()); return { a: g('To').replace(/[<>]/g, '').trim(), de: g('From'), repondre: g('Reply-To'), sujet: suj, texte: t }; }
 
-  Object.assign(process.env, { SUPABASE_URL: `http://127.0.0.1:${port + 3}`, BASE_PREFIXE: '/', SUPABASE_SECRET_KEY: jeton, STRIPE_SECRET_KEY: 'sk_test_banc', STRIPE_ESSAI: `http://127.0.0.1:${port + 1}`, API_PUBLIQUE: `http://127.0.0.1:${port + 2}`, SMTP_ESSAI: String(port + 4), CRON_SECRET: 'secret-taches', ADMIN_EMAIL: 'patron@exemple.fr' });
+  Object.assign(process.env, { DATABASE_URL, STRIPE_SECRET_KEY: 'sk_test_banc', STRIPE_ESSAI: `http://127.0.0.1:${port + 1}`, API_PUBLIQUE: `http://127.0.0.1:${port + 2}`, SMTP_ESSAI: String(port + 4), CRON_SECRET: 'secret-taches', ADMIN_EMAIL: 'patron@exemple.fr' });
   const conf2 = JSON.parse(readFileSync(join(RACINE, 'vercel.json'))), entetes = conf2.headers[0].headers;
   const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.png': 'image/png', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.xml': 'text/xml', '.txt': 'text/plain' };
   const web = http.createServer(async (req, res) => {
@@ -73,8 +70,7 @@ export async function demarrer(port = 3100) {
     res.setHeader('Content-Type', TYPES[extname(f)] || 'application/octet-stream'); res.end(readFileSync(f));
   });
   await Promise.all([ecoute(web, port), ecoute(str, port + 1), ecoute(pub, port + 2), ecoute(smtp, port + 4)]);
-  for (let i = 0; i < 40; i++) { try { if ((await fetch(`http://127.0.0.1:${port + 3}/comptes`, { headers: { Authorization: `Bearer ${jeton}` } })).ok) break; } catch {} await new Promise(r => setTimeout(r, 150)); }
-  return { url: `http://127.0.0.1:${port}`, base: `http://127.0.0.1:${port + 3}`, fin: () => { pg.kill(); web.close(); str.close(); pub.close(); smtp.close(); setTimeout(() => process.exit(process.exitCode || 0), 100); } };
+  return { url: `http://127.0.0.1:${port}`, fin: () => { web.close(); str.close(); pub.close(); smtp.close(); setTimeout(() => process.exit(process.exitCode || 0), 100); } };
 }
 let ko = 0, n = 0; export const ok = (c, m) => { n++; if (!c) { ko++; process.exitCode = 1; } console.log((c ? '✅ ' : '❌ ') + m); }; export const total = () => console.log(`\n${n} contrôles, ${ko} échec(s)`);
 export const dernierCode = a => etat.mails.filter(m => m.a === a && /votre code/.test(m.sujet)).at(-1)?.sujet.slice(0, 6);

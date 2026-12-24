@@ -1,4 +1,4 @@
-import { Erreur, OFFRE, base, compteCourant, fichesRestantes, limiter, route, sirenValide } from './_commun.js';
+import { Erreur, OFFRE, compteCourant, fichesRestantes, limiter, lire, route, sirenValide } from './_commun.js';
 import { entreprise, fiche } from './_donnees.js';
 import { aJour, abonne } from './_abonnement.js';
 export default route('GET', async ({ req, q }) => {
@@ -12,6 +12,6 @@ export default route('GET', async ({ req, q }) => {
   // La fiche n'est décomptée que si elle existe vraiment
   const quota = acces ? null : await fichesRestantes(req, siren, false);
   if (quota !== null && quota < 0) throw epuise();
-  const alerte = acces ? (await base(`alertes?compte_id=eq.${c.id}&siren=eq.${siren}&select=siren`)).length > 0 : false;
+  const alerte = acces ? (await lire('alertes', { compte_id: c.id, siren })).length > 0 : false;
   return { fiche: fiche(e), abonne: acces, quota, alerte };
 });
