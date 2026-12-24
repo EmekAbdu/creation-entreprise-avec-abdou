@@ -21,7 +21,7 @@ export function mentions(main) {
   <p>Site: Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, ABD.<br>
   Veritabanı ve fotoğraflar: Supabase Inc., sunucular Frankfurt (Almanya).</p>
   <h2>Kullanıcı içerikleri</h2>
-  <p>İlanlar, fotoğraflar ve mesajlar, bunları yayınlayan kullanıcıların sorumluluğundadır. GelSendeSat bu içerikler bakımından yer sağlayıcı ve aracı hizmet sağlayıcıdır: hukuka aykırı olduğu bildirilen içerikleri inceler ve kaldırır. Bir ilanı bildirmek için ilan sayfasındaki « Bu ilanı şikâyet et » bağlantısını veya <a href="/contact">iletişim formunu</a> kullanın.</p>
+  <p>İlanlar, fotoğraflar ve mesajlar, bunları yayınlayan kullanıcıların sorumluluğundadır. GelSendeSat bu içerikler bakımından yer sağlayıcı ve aracı hizmet sağlayıcıdır: hukuka aykırı olduğu bildirilen içerikleri inceler ve kaldırır. Bir ilanı bildirmek için ilan sayfasındaki “Bu ilanı şikâyet et” bağlantısını veya <a href="/contact">iletişim formunu</a> kullanın.</p>
   <h2>Fikri mülkiyet</h2>
   <p>GelSendeSat adı, logosu ve site tasarımı korunmaktadır. İzinsiz kullanılamaz.</p>`);
 }
@@ -29,21 +29,21 @@ export function mentions(main) {
 export function cgu(main) {
   page(main, 'Kullanım koşulları', `
   <h1>Kullanım koşulları</h1>
-  <p>Bu koşullar, ${esc(E.nom)} tarafından işletilen ${esc(SITE.domaine)} sitesini (« site ») kullanan herkes için geçerlidir. Hesap oluşturarak veya ilan yayınlayarak bu koşulları kabul etmiş olursunuz.</p>
+  <p>Bu koşullar, ${esc(E.nom)} tarafından işletilen ${esc(SITE.domaine)} sitesini (“site”) kullanan herkes için geçerlidir. Hesap oluşturarak veya ilan yayınlayarak bu koşulları kabul etmiş olursunuz.</p>
   <h2>1. Hizmet</h2>
   <p>Site; ilan yayınlamayı, ilanlara göz atmayı ve üyeler arasında site içi mesajlaşmayı sağlar. İlanlara bakmak, hesap açmak ve ilan vermek ücretsizdir.</p>
   <p>GelSendeSat satıcı veya alıcı değildir. Satışlar doğrudan üyeler arasında yapılır; fiyatı ve koşulları üyeler belirler. Site ödeme almaz ve satılan ürün veya hizmetler için garanti vermez.</p>
   <h2>2. Hesabınız</h2>
   <p>Hesap oluşturmak için 18 yaşını doldurmuş olmanız gerekir. Geçerli bir e-posta adresi vermeli ve şifrenizi gizli tutmalısınız. Hesabınızla yapılan işlemlerden siz sorumlusunuz.</p>
   <h2>3. Bireysel ve kurumsal satıcılar</h2>
-  <p>Ticari amaçla satış yapıyorsanız hesabınızda « Kurumsal » seçeneğini işaretlemeli ve vergi numaranızı girmelisiniz. Bu durumda 6502 sayılı Tüketicinin Korunması Hakkında Kanun başta olmak üzere ilgili mevzuattan doğan yükümlülükler size aittir. Her ilanda satıcının bireysel mi kurumsal mı olduğu gösterilir.</p>
+  <p>Ticari amaçla satış yapıyorsanız hesabınızda “Kurumsal” seçeneğini işaretlemeli ve vergi numaranızı girmelisiniz. Bu durumda 6502 sayılı Tüketicinin Korunması Hakkında Kanun başta olmak üzere ilgili mevzuattan doğan yükümlülükler size aittir. Her ilanda satıcının bireysel mi kurumsal mı olduğu gösterilir.</p>
   <h2>4. İlanlarınız</h2>
   <ul>
     <li>İlan, satma hakkınız olan gerçek bir ürünü veya hizmeti, gerçek bir fiyatla anlatmalıdır.</li>
     <li>Fotoğraflar size ait olmalı veya kullanım hakkına sahip olmalısınız; satılan ürünü göstermelidir.</li>
     <li>Bir ilana en fazla 10 fotoğraf eklenebilir. Fotoğraflı bir ilan, bütün fotoğrafları kontrol edildikten sonra yayına girer (madde 7).</li>
     <li>İlan, <a href="/regles-de-diffusion">ilan verme kurallarına</a> ve yasalara uygun olmalıdır.</li>
-    <li>Metin ve fotoğraflarınız size aittir. İlan yayında kaldığı sürece GelSendeSat'ın bunları sitede göstermesine ve ilanı tanıtmak için paylaşmasına izin verirsiniz. Yayınlanan fotoğraflara küçük « gelsendesat.com » yazısı eklenmesini de kabul edersiniz. Site, yazısız sürümü saklamaz: asıl fotoğraflarınızı kendinizde tutun.</li>
+    <li>Metin ve fotoğraflarınız size aittir. İlan yayında kaldığı sürece GelSendeSat'ın bunları sitede göstermesine ve ilanı tanıtmak için paylaşmasına izin verirsiniz. Yayınlanan fotoğraflara küçük “gelsendesat.com” yazısı eklenmesini de kabul edersiniz. Site, yazısız sürümü saklamaz: asıl fotoğraflarınızı kendinizde tutun.</li>
     <li>İlan, siz satıldı olarak işaretleyene, yayından kaldırana veya silene kadar yayında kalır.</li>
   </ul>
   <h2>5. İlanların sıralanması</h2>
@@ -52,7 +52,7 @@ export function cgu(main) {
   <p>Mesajlaşma yalnızca bir ilanla ilgili iletişim içindir. Reklam, toplu mesaj, hakaret ve dolandırıcılık girişimleri yasaktır.</p>
   <h2>7. Fotoğraf kontrolü, şikâyet ve moderasyon</h2>
   <p>Fotoğraflar ilan yayına girmeden önce kontrol edilir. Otomatik bir araç yasak içerikleri arar (çıplaklık, şiddet, silah, yasak ürünler, nefret sembolleri, kişisel belgeler). Sorun yoksa ilan hemen yayınlanır. Şüphe varsa ekibimizden biri fotoğrafa bakar ve karar verir. Cinsel veya şiddet içerdiği neredeyse kesin olan bir fotoğraf otomatik olarak reddedilir. Ret nedeni ilan sahibine gösterilir; <a href="/contact">bize yazarak</a> fotoğrafa bir kişinin bakmasını isteyebilirsiniz.</p>
-  <p>Her ilanda « Bu ilanı şikâyet et » bağlantısı bulunur. Şikâyetleri inceleriz; bu koşullara, ilan kurallarına veya yasalara aykırı ilanları kaldırabilir veya engelleyebilir, hesapları askıya alabiliriz. Engellenen ilan « İlanlarım » sayfasında belirtilir. Kararın nedenini <a href="/contact">iletişim formundan</a> sorabilir veya itiraz edebilirsiniz.</p>
+  <p>Her ilanda “Bu ilanı şikâyet et” bağlantısı bulunur. Şikâyetleri inceleriz; bu koşullara, ilan kurallarına veya yasalara aykırı ilanları kaldırabilir veya engelleyebilir, hesapları askıya alabiliriz. Engellenen ilan “İlanlarım” sayfasında belirtilir. Kararın nedenini <a href="/contact">iletişim formundan</a> sorabilir veya itiraz edebilirsiniz.</p>
   <h2>8. Sorumluluk</h2>
   <p>Üyelerin yayınladığı içerikler bakımından GelSendeSat, 5651 sayılı Kanun kapsamında yer sağlayıcı ve 6563 sayılı Kanun kapsamında aracı hizmet sağlayıcıdır: içerikleri yayından önce kontrol etmekle yükümlü değildir. Fotoğraf kontrolü yasak içerikleri ayıklamak içindir; ilanların doğruluğunu, ürünlerin kalitesini veya kaynağını garanti etmez. GelSendeSat hukuka aykırı olduğu bildirilen içerikleri kaldırır. Üyeler arasındaki satışlardan, ürünlerin kalitesinden veya teslimatından sorumlu değildir. Sitenin çalışması için gereken özeni gösteririz, ancak kesintisiz çalışmayı garanti edemeyiz.</p>
   <h2>9. Kişisel veriler</h2>
@@ -110,7 +110,7 @@ export function confidentialite(main) {
     <li><strong>Hesap</strong>: e-posta adresi, şifre (şifrelenmiş olarak saklanır), görünen ad, il, bireysel/kurumsal bilgisi ve vergi numarası. Hesabınızı oluşturmak ve yönetmek için (KVKK md. 5/2-c, sözleşmenin ifası).</li>
     <li><strong>İlanlar ve fotoğraflar</strong>: yayınlamak için (md. 5/2-c). Yayında oldukları sürece herkes görebilir.</li>
     <li><strong>Fotoğraf kontrolü</strong>: her fotoğraf yayından önce yasak içerikleri ayıklamak için otomatik olarak incelenir, şüphe varsa bir kişi bakar (md. 5/2-f, ziyaretçileri korumaya yönelik meşru menfaat). Kontrolün sonucunu saklarız, fotoğrafın ayrı bir kopyasını saklamayız. İnceleme kişileri tanımak için kullanılmaz.</li>
-    <li><strong>Yapıştırılan ilan metni</strong>: « Alanları doldur » butonunu kullanırsanız metin, alanları doldurmak için otomatik olarak okunur (md. 5/2-c). Bu metni saklamayız.</li>
+    <li><strong>Yapıştırılan ilan metni</strong>: “Alanları doldur” butonunu kullanırsanız metin, alanları doldurmak için otomatik olarak okunur (md. 5/2-c). Bu metni saklamayız.</li>
     <li><strong>Mesajlar</strong>: üyeler arası iletişim için (md. 5/2-c). Sitede yalnızca konuşmanın iki tarafı okuyabilir. Kanunen gerekli olduğunda yetkili makamlarla paylaşılabilir (md. 5/2-ç).</li>
     <li><strong>Telefon</strong>: yalnızca bir ilanda siz yazarsanız, giriş yapmış üyelere gösterilir.</li>
     <li><strong>Şikâyetler ve iletişim mesajları</strong>: moderasyon ve size yanıt vermek için (md. 5/2-f, meşru menfaat; md. 5/2-ç, hukuki yükümlülük).</li>
@@ -124,5 +124,5 @@ export function confidentialite(main) {
   <h2>Çerezler</h2>
   <p>Sitede reklam çerezi veya ziyaretçi ölçüm aracı kullanılmaz. Tarayıcınıza yalnızca oturumunuzu açık tutmak için gerekli bilgiler kaydedilir.</p>
   <h2>Haklarınız (KVKK md. 11)</h2>
-  <p>Verilerinizin işlenip işlenmediğini öğrenme, bilgi talep etme, düzeltilmesini veya silinmesini isteme, aktarıldığı kişileri öğrenme, itiraz etme ve zararın giderilmesini talep etme haklarına sahipsiniz. Bilgilerinizin bir kısmını « Hesabım » sayfasından kendiniz değiştirebilirsiniz. Diğer talepler için <a href="/contact">iletişim formunu</a> kullanın.</p>`);
+  <p>Verilerinizin işlenip işlenmediğini öğrenme, bilgi talep etme, düzeltilmesini veya silinmesini isteme, aktarıldığı kişileri öğrenme, itiraz etme ve zararın giderilmesini talep etme haklarına sahipsiniz. Bilgilerinizin bir kısmını “Hesabım” sayfasından kendiniz değiştirebilirsiniz. Diğer talepler için <a href="/contact">iletişim formunu</a> kullanın.</p>`);
 }

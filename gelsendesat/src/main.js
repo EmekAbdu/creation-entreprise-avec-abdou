@@ -1,5 +1,6 @@
+import '@fontsource-variable/gabarito';
 import './style.css';
-import { sb, utilisateur, categories, nombreNonLus, estAdmin, nombreAVerifier } from './api.js';
+import { sb, utilisateur, nombreNonLus, estAdmin, nombreAVerifier } from './api.js';
 import { esc, $ } from './outils.js';
 import { ICONES } from './icones.js';
 import { SITE } from './config.js';
@@ -32,46 +33,44 @@ const ROUTES = [
 
 let nettoyage = null;
 
+const LOGO = `<svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="currentColor"/><path class="logo-ic" d="M10 11h11l6 7-6 7H10z"/><circle cx="14.5" cy="18" r="2.4" fill="currentColor"/></svg><span>Gel<b>Sende</b>Sat</span>`;
+
 function cadre() {
   document.getElementById('app').innerHTML = `
   <a class="cache" href="#contenu">İçeriğe geç</a>
   <header class="entete">
     <div class="conteneur entete-ligne">
-      <a class="logo" href="/" aria-label="GelSendeSat ana sayfa"><img src="/logo-gelsendesat.svg" alt="GelSendeSat" width="200" height="34"></a>
-      <a class="btn btn-deposer" href="/deposer">${ICONES.plus}<span>İlan ver</span></a>
+      <a class="logo" href="/" aria-label="GelSendeSat ana sayfa">${LOGO}</a>
       <form class="recherche-entete" role="search" action="/recherche">
-        <label class="cache" for="q-entete">Ara</label>
-        <input id="q-entete" name="q" type="search" placeholder="GelSendeSat'ta ara" autocomplete="off">
+        <label class="cache" for="q-entete">İlanlarda ara</label>
+        <input id="q-entete" name="q" type="search" placeholder="İlanlarda ara" autocomplete="off">
         <button type="submit" aria-label="Ara">${ICONES.loupe}</button>
       </form>
-      <nav class="nav-compte" aria-label="Hesabım">
-        <a href="/mes-annonces">${ICONES.liste}<span class="libelle">İlanlarım</span></a>
+      <nav class="menu" aria-label="Menü">
+        <a href="/" class="menu-tel">${ICONES.ev}<span class="libelle">Ana sayfa</span></a>
         <a href="/favoris">${ICONES.coeur}<span class="libelle">Favoriler</span></a>
+        <a href="/deposer" class="menu-tel menu-ver">${ICONES.plus}<span class="libelle">İlan ver</span></a>
+        <a href="/mes-annonces" class="menu-masa">${ICONES.liste}<span class="libelle">İlanlarım</span></a>
         <a href="/messages" id="lien-messages">${ICONES.bulle}<span class="libelle">Mesajlar</span></a>
         <a href="/connexion" id="lien-compte">${ICONES.personne}<span class="libelle">Giriş yap</span></a>
       </nav>
+      <a class="btn btn-deposer" href="/deposer">İlan ver</a>
     </div>
-    <nav class="bande-categories" aria-label="Kategoriler"><div class="conteneur" id="bande-cat"></div></nav>
   </header>
   <main id="contenu" class="conteneur" tabindex="-1"></main>
   <footer class="pied">
     <div class="conteneur">
-      <div>
-        <img src="/logo-gelsendesat.svg" alt="GelSendeSat" width="160" height="27" style="height:27px;width:auto;margin-bottom:10px">
-        <p style="margin:0">Bireysel ve kurumsal ikinci el ilanlar. İlan vermek ücretsizdir.</p>
-      </div>
+      <a class="logo" href="/" aria-label="GelSendeSat ana sayfa">${LOGO}</a>
       <ul>
         <li><a href="/deposer">İlan ver</a></li>
         <li><a href="/recherche">Tüm ilanlar</a></li>
         <li><a href="/regles-de-diffusion">İlan verme kuralları</a></li>
         <li><a href="/contact">Bize ulaşın</a></li>
-      </ul>
-      <ul>
         <li><a href="/cgu">Kullanım koşulları</a></li>
         <li><a href="/mentions-legales">Künye</a></li>
         <li><a href="/confidentialite">KVKK aydınlatma metni</a></li>
       </ul>
-      <p class="legal">GelSendeSat — ${esc(SITE.editeur.nom)}, ${esc(SITE.editeur.adresse)} · ${esc(SITE.editeur.vergiDairesi)}</p>
+      <p class="legal">${esc(SITE.editeur.nom)}, ${esc(SITE.editeur.adresse)} · ${esc(SITE.editeur.vergiDairesi)}</p>
     </div>
   </footer>`;
 }
@@ -98,13 +97,6 @@ async function majEntete() {
   }
 }
 
-async function bandeCategories() {
-  try {
-    const cats = await categories();
-    $('#bande-cat').innerHTML = cats.map(c => `<a href="/recherche?cat=${c.id}" data-cat="${c.id}">${esc(c.nom)}</a>`).join('');
-  } catch { /* la page reste utilisable sans la bande */ }
-}
-
 export function aller(url, remplacer = false) {
   if (remplacer) history.replaceState(null, '', url); else history.pushState(null, '', url);
   afficher();
@@ -120,8 +112,7 @@ async function afficher() {
 
   const qEntete = $('#q-entete');
   if (qEntete) qEntete.value = chemin === '/recherche' ? (query.get('q') || '') : '';
-  document.querySelectorAll('#bande-cat a').forEach(a => a.classList.toggle('actif', chemin === '/recherche' && a.dataset.cat === query.get('cat')));
-  document.querySelectorAll('.nav-compte a').forEach(a => { if (a.getAttribute('href') === chemin) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  document.querySelectorAll('.menu a').forEach(a => { if (a.getAttribute('href') === chemin) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 
   for (const [re, page, connecte] of ROUTES) {
     const m = chemin.match(re);
@@ -170,5 +161,4 @@ sb.auth.onAuthStateChange((evt) => {
 setInterval(() => { if (document.visibilityState === 'visible') majEntete(); }, 30000);
 
 cadre();
-bandeCategories();
 afficher();

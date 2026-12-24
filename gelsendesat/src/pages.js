@@ -6,26 +6,25 @@ import { SITE, PAR_PAGE, MAX_PHOTOS, ILLER } from './config.js';
 const titre = t => { document.title = t ? `${t} — GelSendeSat` : 'GelSendeSat — ücretsiz ikinci el ilanlar, al sat'; };
 
 // ---------- Morceaux réutilisés ----------
-function vignette(a, favoris) {
+function satir(a, favoris) {
   const img = api.premierePhoto(a);
   const fav = favoris?.has(a.id);
-  const statut = a.statut === 'vendue' ? '<span class="etiquette-statut">Satıldı</span>' : '';
-  return `<article class="vignette">
+  return `<article class="satir">
     <a href="/annonce/${a.id}">
-      <div class="image">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ICONES.photo}</div>
-      <div class="corps">
-        <div class="titre">${esc(a.titre)}</div>
-        <div class="prix">${prix(a.prix_centimes)}</div>
-        <div class="meta">${esc(a.ville)}${a.code_postal ? ' ' + esc(a.code_postal) : ''}</div>
-        <div class="meta">${depuis(a.cree_le)}${a.profils?.pro ? '<span class="badge-pro">Pro</span>' : ''}</div>
-      </div>
-    </a>${statut}
+      <span class="satir-foto">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ICONES.photo}${a.statut === 'vendue' ? '<span class="satildi">Satıldı</span>' : ''}</span>
+      <span class="satir-metin">
+        <span class="satir-baslik">${esc(a.titre)}</span>
+        <span class="satir-bilgi">${esc(a.ville)}</span>
+        <span class="satir-bilgi">${depuis(a.cree_le)}${a.profils?.pro ? ' · Kurumsal' : ''}</span>
+      </span>
+      <span class="satir-fiyat">${prix(a.prix_centimes)}</span>
+    </a>
     <button class="btn-favori" type="button" data-fav="${a.id}" aria-pressed="${fav ? 'true' : 'false'}" aria-label="${fav ? 'Favorilerden çıkar' : 'Favorilere ekle'}">${ICONES.coeur}</button>
   </article>`;
 }
 
 function grille(annonces, favoris) {
-  return `<div class="grille">${annonces.map(a => vignette(a, favoris)).join('')}</div>`;
+  return `<div class="satirlar">${annonces.map(a => satir(a, favoris)).join('')}</div>`;
 }
 
 function brancherFavoris(racine, aller) {
@@ -74,35 +73,50 @@ export async function accueil(main, { aller }) {
   titre('');
   const [cats, dernieres, favs] = await Promise.all([api.categories(), api.dernieres(12), api.mesFavorisIds()]);
   main.innerHTML = `
-  <section class="accueil-haut">
-    <div>
-      <h1>Yakınınızda al, sat</h1>
-      <p>Vasıta, emlak, elektronik, ev eşyası, giyim ve daha fazlası. Bireysel ve kurumsal satıcılardan ilanlar.</p>
-      <form class="form-accueil" id="form-accueil">
-        <label class="cache" for="q-accueil">Ne arıyorsunuz?</label>
-        <input id="q-accueil" name="q" type="search" placeholder="Ne arıyorsunuz?">
-        <label class="cache" for="ville-accueil">İl veya ilçe</label>
-        <input id="ville-accueil" name="ville" type="text" placeholder="İl veya ilçe">
-        <button class="btn" type="submit">${ICONES.loupe}<span>Ara</span></button>
+  <section class="acilis">
+    <div class="acilis-ic">
+      <h1>Gel, sen <br>de sat.</h1>
+      <form class="etiket-form" id="form-hizli" novalidate>
+        <span class="etiket-delik" aria-hidden="true"></span>
+        <div class="etiket-alan etiket-urun"><label for="h-baslik">Ne satıyorsunuz?</label>
+          <input id="h-baslik" name="baslik" type="text" maxlength="100" autocomplete="off" placeholder="Örn. çamaşır makinesi"></div>
+        <div class="etiket-alan etiket-para"><label for="h-fiyat">Fiyat (TL)</label>
+          <input id="h-fiyat" name="fiyat" type="text" inputmode="decimal" autocomplete="off" placeholder="4.500"></div>
+        <button class="btn" type="submit">İlana başla</button>
       </form>
-    </div>
-    <div class="accueil-depot">
-      <h2>Satacak bir şeyiniz mi var?</h2>
-      <p>İlanınızı birkaç dakikada verin. Ücretsizdir.</p>
-      <a class="btn" href="/deposer">${ICONES.plus}<span>İlan ver</span></a>
+      <p class="acilis-not">İlan vermek ücretsiz. İlanınız başka bir sitede varsa <a href="/deposer">metnini yapıştırın</a>, alanlar dolsun.</p>
     </div>
   </section>
-  <h2>Kategoriler</h2>
-  <div class="grille-categories">${cats.map(c => `<a href="/recherche?cat=${c.id}">${ICONES[c.slug] || ICONES.divers}<span>${esc(c.nom)}</span></a>`).join('')}</div>
-  <div class="titre-section"><h2>Son ilanlar</h2><a href="/recherche">Tüm ilanları gör</a></div>
-  ${dernieres.length ? grille(dernieres, favs) : `<div class="vide carte"><p>Henüz ilan yok. İlk ilanı siz verin.</p><a class="btn" href="/deposer">İlan ver</a></div>`}`;
-  $('#form-accueil').addEventListener('submit', e => {
+  <div class="ana-iki">
+    <nav class="kategori-listesi" aria-labelledby="b-kat">
+      <h2 id="b-kat">Kategoriler</h2>
+      <ul>${cats.map(c => `<li><a href="/recherche?cat=${c.id}">${ICONES[c.slug] || ICONES.divers}<span>${esc(c.nom)}</span></a></li>`).join('')}</ul>
+    </nav>
+    <section aria-labelledby="b-son">
+      <div class="titre-section"><h2 id="b-son">Son ilanlar</h2>${dernieres.length ? '<a href="/recherche">Tüm ilanları gör</a>' : ''}</div>
+      ${dernieres.length ? grille(dernieres, favs) : `<div class="ilk-ilan"><p>Henüz ilan yok. İlk ilanı siz verin, burada en üstte görünsün.</p><a class="btn" href="/deposer">İlan ver</a></div>`}
+    </section>
+  </div>
+  <section class="iller" aria-labelledby="b-il">
+    <h2 id="b-il">Kendi ilinizde arayın</h2>
+    <ul>${ILLER.slice().sort((x, y) => x.localeCompare(y, 'tr')).map(il => `<li><a href="/recherche?ville=${encodeURIComponent(il)}">${esc(il)}</a></li>`).join('')}</ul>
+  </section>
+  <section class="bilgiler" aria-labelledby="b-bil">
+    <h2 id="b-bil">İlanınız nasıl yayınlanır?</h2>
+    <dl>
+      <div><dt>Fotoğraflar önce kontrol edilir</dt><dd>Yasak içerik varsa ilan yayına girmez. Şüphe varsa ekibimizden biri bakar.</dd></div>
+      <div><dt>Site adı fotoğrafa eklenir</dt><dd>Yayınlanan her fotoğrafın sağ altında küçük “gelsendesat.com” yazısı olur.</dd></div>
+      <div><dt>E-postanız görünmez</dt><dd>Alıcılar size site içinden yazar. Telefon numaranızı yalnızca siz yazarsanız ve yalnızca üyelere gösteririz.</dd></div>
+      <div><dt>Site ödeme almaz</dt><dd>Alıcıyla siz anlaşırsınız. Ürünü görmeden para göndermeyin.</dd></div>
+    </dl>
+    <p><a href="/regles-de-diffusion">İlan verme kurallarını okuyun</a></p>
+  </section>`;
+  $('#form-hizli').addEventListener('submit', e => {
     e.preventDefault();
-    const f = new FormData(e.target);
-    const p = new URLSearchParams();
-    if (f.get('q').trim()) p.set('q', f.get('q').trim());
-    if (f.get('ville').trim()) p.set('ville', f.get('ville').trim());
-    aller('/recherche' + (p.toString() ? '?' + p : ''));
+    const f = new FormData(e.target), p = new URLSearchParams();
+    if (f.get('fiyat').trim() && Number.isNaN(versCentimes(f.get('fiyat')))) { message('Fiyat bir sayı olmalıdır, örneğin 4.500.', 'erreur'); $('#h-fiyat').focus(); return; }
+    for (const k of ['baslik', 'fiyat']) if (f.get(k).trim()) p.set(k, f.get(k).trim());
+    aller('/deposer' + (p.toString() ? '?' + p : ''));
   });
   brancherFavoris(main, aller);
 }
@@ -127,7 +141,7 @@ export async function recherche(main, { query, aller }) {
   const lienPage = n => { const p = new URLSearchParams(query); p.set('page', n); return '/recherche?' + p; };
 
   main.innerHTML = `
-  <h1>${cat ? esc(cat.nom) : crit.q ? `« ${esc(crit.q)} » ilanları` : 'Tüm ilanlar'}</h1>
+  <h1>${cat ? esc(cat.nom) : crit.q ? `“${esc(crit.q)}” ilanları` : 'Tüm ilanlar'}</h1>
   <div class="mise-en-page-recherche">
     <button class="btn btn-second btn-filtres" type="button" id="btn-filtres" aria-expanded="false" aria-controls="filtres">Filtrele ve sırala</button>
     <form class="filtres carte ferme" id="filtres">
@@ -197,30 +211,28 @@ export async function ficheAnnonce(main, { params, aller }) {
   main.innerHTML = `
   <nav class="fil" aria-label="Konum"><a href="/">Ana sayfa</a> › <a href="/recherche?cat=${a.categorie_id}">${esc(a.categories?.nom)}</a> › ${esc(a.titre)}</nav>
   ${a.statut !== 'en_ligne' ? `<p class="carte" style="margin-bottom:16px"><span class="statut statut-${a.statut}">${{ vendue: 'Satıldı', retiree: 'Yayından kaldırıldı', bloquee: 'Moderasyon tarafından engellendi', brouillon: 'Taslak' }[a.statut]}</span> ${a.statut === 'bloquee' ? 'Bu ilan artık diğer kullanıcılar tarafından görülemez.' : ''}</p>` : VERIF[a.verif] ? `<p class="carte" style="margin-bottom:16px"><span class="statut statut-verif-${a.verif}">${VERIF[a.verif][0]}</span> ${VERIF[a.verif][1]}</p>` : ''}
+  <header class="ilan-ust"><h1>${esc(a.titre)}</h1>
+    <p>${esc(a.ville)} · Yayın: ${depuis(a.cree_le)} · <a href="/recherche?cat=${a.categorie_id}">${esc(a.categories?.nom)}</a></p></header>
   <div class="page-annonce">
-    <div>
+    <div class="ilan-foto">
       ${photos.length ? `<div class="galerie">
         <div class="principale"><img id="photo-principale" src="${esc(photos[0])}" alt="${esc(a.titre)} ilanının 1. fotoğrafı"></div>
         ${photos.length > 1 ? `<button class="fleche g" type="button" id="prec" aria-label="Önceki fotoğraf">${ICONES.gauche}</button><button class="fleche d" type="button" id="suiv" aria-label="Sonraki fotoğraf">${ICONES.droite}</button><span class="compteur" id="compteur">1 / ${photos.length}</span>` : ''}
       </div>
       ${photos.length > 1 ? `<div class="miniatures">${photos.map((p, n) => `<button type="button" data-n="${n}" aria-label="${n + 1}. fotoğrafı gör" ${n === 0 ? 'aria-current="true"' : ''}><img src="${esc(p)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}`
       : `<div class="sans-photo">${ICONES.photo}<span>Fotoğraf yok</span></div>`}
-      <div class="bloc-titre">
-        <h1>${esc(a.titre)}</h1>
-        <p class="prix">${prix(a.prix_centimes)}</p>
-        <ul class="criteres"><li>${esc(a.ville)}${a.code_postal ? ' ' + esc(a.code_postal) : ''}</li><li>Yayın: ${depuis(a.cree_le)}</li><li>${esc(a.categories?.nom)}</li></ul>
-      </div>
-      <hr style="border:0;border-top:1px solid var(--bord);margin:20px 0">
+    </div>
+    <div class="ilan-metin">
       <h2>Açıklama</h2>
       <p class="description">${esc(a.description)}</p>
-      <hr style="border:0;border-top:1px solid var(--bord);margin:20px 0">
       <p class="petit gris">İlan no: ${esc(a.id.slice(0, 8))}</p>
     </div>
     <aside class="colonne-vendeur">
-      <div class="carte">
+      <p class="fiyat-etiketi"><span class="etiket-delik" aria-hidden="true"></span><span class="cache">Fiyat: </span>${prix(a.prix_centimes)}</p>
+      <div class="satici">
         <a class="vendeur" href="/vendeur/${v.id}" style="text-decoration:none">
           <span class="avatar">${initiale(v.pseudo)}</span>
-          <span><strong>${esc(v.pseudo)}</strong>${v.pro ? '<span class="badge-pro">Pro</span>' : ''}<br><span class="petit gris">${moisAnnee(v.cree_le)} tarihinden beri üye</span></span>
+          <span><strong>${esc(v.pseudo)}</strong><br><span class="petit gris">${moisAnnee(v.cree_le)} tarihinden beri üye</span></span>
         </a>
         ${v.pro ? `<p class="petit gris" style="margin-top:0">Kurumsal satıcı${v.siret ? ` · Vergi no ${esc(v.siret)}` : ''}</p>` : `<p class="petit gris" style="margin-top:0">Bireysel satıcı</p>`}
         <div class="actions-annonce">
@@ -231,7 +243,7 @@ export async function ficheAnnonce(main, { params, aller }) {
           <button class="btn btn-second" type="button" id="partager">${ICONES.partage}<span>Paylaş</span></button>
         </div>
       </div>
-      <div class="carte securite">
+      <div class="securite">
         <strong>Güvenli alışveriş için</strong>
         <ul><li>Ödeme yapmadan önce ürünü görün, mümkünse kalabalık bir yerde buluşun.</li><li>Ürünü görmeden para veya kart bilgisi göndermeyin.</li><li>Çok düşük fiyatlara ve acele eden satıcılara dikkat edin.</li></ul>
       </div>
@@ -311,7 +323,7 @@ export async function ficheAnnonce(main, { params, aller }) {
 }
 
 // ---------- Déposer / modifier une annonce ----------
-export async function deposer(main, { params, aller }) {
+export async function deposer(main, { params, query, aller }) {
   const id = params[0] || null;
   const [cats, profil] = await Promise.all([api.categories(), api.monProfil()]);
   let a = null;
@@ -345,7 +357,7 @@ export async function deposer(main, { params, aller }) {
       <section class="carte" style="margin-bottom:16px">
         <h2>Ne satıyorsunuz?</h2>
         <div class="champ"><label for="titre">İlan başlığı</label>
-          <input id="titre" name="titre" type="text" maxlength="100" required value="${esc(a?.titre)}" placeholder="Örn. 28 jant şehir bisikleti, çok temiz">
+          <input id="titre" name="titre" type="text" maxlength="100" required value="${esc(a?.titre ?? (id ? '' : (query.get('baslik') || '').slice(0, 100)))}" placeholder="Örn. 28 jant şehir bisikleti, çok temiz">
           <span class="aide">3 ile 100 karakter arası. Marka, model ve ölçü yazın.</span></div>
         <div class="champ"><label for="categorie">Kategori</label>
           <select id="categorie" name="categorie" required><option value="">Kategori seçin</option>${cats.map(c => `<option value="${c.id}" ${a?.categorie_id === c.id ? 'selected' : ''}>${esc(c.nom)}</option>`).join('')}</select></div>
@@ -353,12 +365,12 @@ export async function deposer(main, { params, aller }) {
           <textarea id="description" name="description" maxlength="4000" required placeholder="Durumu, ölçüleri, varsa kusurları, satış nedeni, teslim şekli…">${esc(a?.description)}</textarea>
           <span class="aide"><span id="nb-car">0</span> / 4000 karakter</span></div>
         <div class="champ"><label for="prix">Fiyat (TL)</label>
-          <input id="prix" name="prix" type="text" inputmode="decimal" value="${a && a.prix_centimes !== null ? (a.prix_centimes / 100).toString().replace('.', ',') : ''}" placeholder="Örn. 1.500">
+          <input id="prix" name="prix" type="text" inputmode="decimal" value="${a && a.prix_centimes !== null ? (a.prix_centimes / 100).toString().replace('.', ',') : id ? '' : esc((query.get('fiyat') || '').slice(0, 20))}" placeholder="Örn. 1.500">
           <span class="aide">Ücretsiz vermek için 0 yazın. Fiyat sorulacaksa boş bırakın.</span></div>
       </section>
       <section class="carte" style="margin-bottom:16px">
         <h2>Fotoğraflar</h2>
-        <p class="aide gris" style="margin-top:0">En fazla ${MAX_PHOTOS} fotoğraf (JPG, PNG veya WebP). İlk fotoğraf vitrin fotoğrafıdır. Her fotoğraf yayından önce kontrol edilir ve sağ alt köşesine küçük « gelsendesat.com » yazısı eklenir.</p>
+        <p class="aide gris" style="margin-top:0">En fazla ${MAX_PHOTOS} fotoğraf (JPG, PNG veya WebP). İlk fotoğraf vitrin fotoğrafıdır. Her fotoğraf yayından önce kontrol edilir ve sağ alt köşesine küçük “gelsendesat.com” yazısı eklenir.</p>
         <div class="zone-photos" id="zone-photos"></div>
         ${(a?.photos || []).filter(p => p.verif === 'refusee').map(p => `<p class="petit" style="color:var(--rouge);margin-bottom:0">Reddedilen fotoğraf: ${esc(p.motif || 'ilan kurallarına aykırı')}. İlanınızın görünmesi için kaldırın. Bir hata olduğunu düşünüyorsanız <a href="/contact">bize yazın</a>.</p>`).slice(0, 1).join('')}
         <input id="fichiers" type="file" accept="image/jpeg,image/png,image/webp" multiple class="cache">
@@ -375,7 +387,7 @@ export async function deposer(main, { params, aller }) {
         <p class="petit gris" style="margin-top:0">Alıcılar size site içi mesajla yazar. E-posta adresiniz asla gösterilmez.</p>
         <div class="champ"><label for="tel">Telefon (isteğe bağlı)</label>
           <input id="tel" name="tel" type="tel" maxlength="20" value="${esc(a?.telephone || '')}" placeholder="Örn. 0532 123 45 67">
-          <span class="aide">Doldurursanız, « Numarayı gör » butonuna tıklayan giriş yapmış üyelere gösterilir.</span></div>
+          <span class="aide">Doldurursanız, “Numarayı gör” butonuna tıklayan giriş yapmış üyelere gösterilir.</span></div>
       </section>
       <p class="petit gris">Yayınlayarak <a href="/cgu" target="_blank">kullanım koşullarını</a> ve <a href="/regles-de-diffusion" target="_blank">ilan verme kurallarını</a> kabul etmiş olursunuz.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -411,8 +423,8 @@ export async function deposer(main, { params, aller }) {
     const place = MAX_PHOTOS - photos.length;
     const choisis = [...e.target.files];
     for (const f of choisis.slice(0, place)) {
-      if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { message(`« ${f.name} » JPG, PNG veya WebP fotoğrafı değil.`, 'erreur'); continue; }
-      if (f.size > 20 * 1024 * 1024) { message(`« ${f.name} » çok büyük (20 MB üzeri).`, 'erreur'); continue; }
+      if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { message(`“${f.name}” JPG, PNG veya WebP fotoğrafı değil.`, 'erreur'); continue; }
+      if (f.size > 20 * 1024 * 1024) { message(`“${f.name}” çok büyük (20 MB üzeri).`, 'erreur'); continue; }
       photos.push({ fichier: f, url: URL.createObjectURL(f), existante: false });
     }
     if (choisis.length > place) message(`En fazla ${MAX_PHOTOS} fotoğraf: ${choisis.length - place} fotoğraf eklenmedi.`, 'erreur');
@@ -488,7 +500,7 @@ export async function deposer(main, { params, aller }) {
       }
       await api.reordonnerPhotos(photos);
       etat.textContent = 'Fotoğraflar kontrol ediliyor…';
-      // Kontrol yapılamazsa ilan gizli kalır, « İlanlarım » açıldığında yeniden denenir
+      // Kontrol yapılamazsa ilan gizli kalır, “İlanlarım” açıldığında yeniden denenir
       const v = await api.verifierPhotos(enreg.id).catch(err => { console.error(err); return { etat: 'attente' }; });
       if (v.etat === 'refusee') { messageVerif(v.etat); aller('/modifier/' + enreg.id); return; }
       if (id && v.etat === 'validee') message('İlan güncellendi.'); else messageVerif(v.etat);
@@ -607,7 +619,7 @@ export async function nouveauMotDePasse(main, { aller }) {
     e.preventDefault();
     const mdp = new FormData(e.target).get('mdp');
     if (mdp.length < 8) return message('Şifre en az 8 karakter olmalıdır.', 'erreur');
-    if (!(await api.utilisateur())) return message('Bağlantının süresi dolmuş. « Şifremi unuttum » sayfasından yeni bir bağlantı isteyin.', 'erreur');
+    if (!(await api.utilisateur())) return message('Bağlantının süresi dolmuş. “Şifremi unuttum” sayfasından yeni bir bağlantı isteyin.', 'erreur');
     try { await api.changerMotDePasse(mdp); message('Şifreniz değiştirildi.'); aller('/profil', true); }
     catch (err) { message(erreurLisible(err), 'erreur'); }
   });
@@ -743,7 +755,7 @@ export async function messagerie(main, { params, aller }) {
           <span class="mini">${img ? `<img src="${esc(img)}" alt="">` : ''}</span>
           <span style="min-width:0"><strong>${esc(autre(c))}</strong><br><span class="petit">${esc(c.annonces.titre)}</span>
           <span class="apercu" style="display:block">${c.dernier ? (c.dernier.auteur_id === moi.id ? 'Siz: ' : '') + esc(c.dernier.texte) : 'Henüz mesaj yok'}</span></span></a>`;
-      }).join('') : `<div class="vide"><p>Henüz konuşma yok. Bir satıcıya yazmak için ilanı açıp « Mesaj gönder » butonuna dokunun.</p></div>`}
+      }).join('') : `<div class="vide"><p>Henüz konuşma yok. Bir satıcıya yazmak için ilanı açıp “Mesaj gönder” butonuna dokunun.</p></div>`}
     </div>
     <div class="fil-conv" id="fil-conv">${actuelle ? '<p class="chargement">Yükleniyor…</p>' : '<div class="vide" style="margin:auto"><p>Bir konuşma seçin.</p></div>'}</div>
   </div>`;
@@ -805,7 +817,7 @@ export async function vendeur(main, { params, aller }) {
   main.innerHTML = `
   <div class="carte" style="margin-bottom:20px">
     <div class="vendeur" style="margin:0"><span class="avatar">${initiale(v.pseudo)}</span>
-    <span><strong style="font-size:1.2rem">${esc(v.pseudo)}</strong>${v.pro ? '<span class="badge-pro">Pro</span>' : ''}<br>
+    <span><strong style="font-size:1.2rem">${esc(v.pseudo)}</strong>${v.pro ? '<span class="badge-pro">Kurumsal</span>' : ''}<br>
     <span class="petit gris">${v.ville ? esc(v.ville) + ' · ' : ''}${moisAnnee(v.cree_le)} tarihinden beri üye${v.pro && v.siret ? ' · Vergi no ' + esc(v.siret) : ''}</span></span></div>
   </div>
   <h2>Yayında ${liste.length} ilan</h2>
@@ -820,7 +832,7 @@ export async function contact(main) {
   main.innerHTML = `
   <div class="moyen carte">
     <h1>Bize ulaşın</h1>
-    <p class="gris">Bir sorunuz, bir ilanla ilgili sorununuz veya kişisel verilerinizle ilgili talebiniz mi var? Bize yazın. Belirli bir ilanı şikâyet etmek için ilanın altındaki « Bu ilanı şikâyet et » bağlantısını kullanın.</p>
+    <p class="gris">Bir sorunuz, bir ilanla ilgili sorununuz veya kişisel verilerinizle ilgili talebiniz mi var? Bize yazın. Belirli bir ilanı şikâyet etmek için ilanın altındaki “Bu ilanı şikâyet et” bağlantısını kullanın.</p>
     <form id="form-contact" novalidate>
       <div class="champ"><label for="nom">Adınız</label><input id="nom" name="nom" type="text" maxlength="100" required></div>
       <div class="champ"><label for="email">E-posta adresiniz</label><input id="email" name="email" type="email" maxlength="200" required value="${esc(u?.email || '')}"><span class="aide">Size yanıt verebilmemiz için.</span></div>
