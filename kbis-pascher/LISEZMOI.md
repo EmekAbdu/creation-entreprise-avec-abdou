@@ -11,3 +11,4 @@ Avant la bascule : reprendre les abonnés (retrouvés chez Stripe par leur e-mai
 La base est créée dans Vercel > Storage (Neon, Francfort, formule gratuite). Les tables se mettent à jour seules à chaque mise en ligne (`sql/appliquer.mjs`).
 Après l'ajout d'une clé dans Vercel, une nouvelle mise en ligne est nécessaire pour qu'elle soit prise en compte.
 La boîte info@ a la double sécurité : `SMTP_PASS` est un mot de passe d'application Hostinger, pas le mot de passe habituel.
+Stripe : clé de test posée le 24/12/2026, à remplacer par la vraie clé avant la bascule du domaine.
