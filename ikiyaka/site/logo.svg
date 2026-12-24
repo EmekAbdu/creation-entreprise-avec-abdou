@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="İki Yaka">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff4f7b"/>
+      <stop offset="1" stop-color="#ff9a5c"/>
+    </linearGradient>
+  </defs>
+  <rect width="48" height="48" rx="14" fill="url(#g)"/>
+  <!-- rive d'Europe (gauche) et rive d'Asie (droite) -->
+  <path d="M0 33 Q7 27 15 31 L15 48 L0 48 Z" fill="#9be8cf"/>
+  <path d="M48 33 Q41 27 33 31 L33 48 L48 48 Z" fill="#ffe08a"/>
+  <!-- le Bosphore -->
+  <path d="M15 37 q4.5 -2.6 9 0 t9 0" fill="none" stroke="#bfe6ff" stroke-width="2" stroke-linecap="round"/>
+  <path d="M15 42 q4.5 -2.6 9 0 t9 0" fill="none" stroke="#bfe6ff" stroke-width="2" stroke-linecap="round"/>
+  <!-- le pont suspendu qui relie les deux rives -->
+  <g fill="none" stroke="#fff" stroke-linecap="round">
+    <path d="M5 30.5 H43" stroke-width="2.4"/>
+    <path d="M15 30.5 V15.5 M33 30.5 V15.5" stroke-width="2.4"/>
+    <path d="M4 27 L15 15.5 Q24 27.5 33 15.5 L44 27" stroke-width="1.6"/>
+    <path d="M19.5 20.3 V30.5 M24 21.7 V30.5 M28.5 20.3 V30.5" stroke-width="1.1"/>
+  </g>
+</svg>

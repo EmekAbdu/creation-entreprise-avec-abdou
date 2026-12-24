@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-i18n="title">İki Yaka : site de rencontres entre la France et la Turquie</title>
+<meta name="description" content="Rencontres entre célibataires de France et de Turquie, en français ou en turc. Inscription gratuite, 20 j'aime par jour, messagerie dès que l'intérêt est réciproque.">
+<meta property="og:title" content="İki Yaka : rencontres entre les deux rives">
+<meta property="og:description" content="Site de rencontres bilingue français-turc. Inscription gratuite, réservé aux adultes.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://iki-yaka.vercel.app/logo.svg">
+<meta name="theme-color" content="#ff4f7b">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=21">
+<!-- Mesure d'audience PostHog (UE) : sans cookie, sans enregistrement des sessions, adresse IP non conservée -->
+<script>
+!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagPayload isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+posthog.init('phc_sm6523RzkgHrArvdDRp7fyo7AXqUDD3WdH3eoW7KXLUQ',{api_host:'https://eu.i.posthog.com',defaults:'2025-05-24',persistence:'memory',person_profiles:'identified_only',disable_session_recording:true,disable_surveys:true,capture_performance:false});
+</script>
+</head>
+<body class="landing">
+<!-- Taste Skill : type logiciel grand public · héros = l'appli elle-même (téléphone, cartes à glisser) · nav-centre · close-type · footer-columns · boutons pill · pas de violet. Photos de la démo : banque Unsplash (illustration), à remplacer par de vrais membres consentants si souhaité. -->
+<header class="nav">
+  <div class="wrap">
+    <a class="skip" href="#top" data-i18n="skip">Aller au contenu</a>
+    <a class="logo" href="#top"><img src="logo.svg" alt="" width="40" height="40">İki Yaka</a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="#fonctionnement" data-i18n="n2">Fonctionnement</a>
+      <a href="#messagerie" data-i18n="n1">Messagerie</a>
+      <a href="#securite" data-i18n="n3">Sécurité</a>
+      <a href="#tarifs" data-i18n="n4">Tarifs</a>
+      <a href="#questions" data-i18n="n5">Questions</a>
+    </nav>
+    <div class="nav__actions">
+      <button class="word" type="button" data-lang-toggle>Türkçe</button>
+      <a class="word" href="app.html" data-i18n="login">Se connecter</a>
+      <a class="btn btn--primary" href="app.html?mode=signup" data-i18n="ctaShort">S'inscrire</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero__text">
+        <h1><span data-i18n="h1a">Rencontrez quelqu'un</span> <span class="hl" data-i18n="h1b">de l'autre rive</span></h1>
+        <p class="lead" data-i18n="lead">Le site de rencontres entre la France et la Turquie. Glissez à droite pour aimer, à gauche pour passer : dès que l'intérêt est réciproque, la conversation s'ouvre, en français ou en turc.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="app.html?mode=signup" data-i18n="cta">Créer mon profil gratuitement</a>
+          <a class="btn" href="app.html" data-i18n="login">Se connecter</a>
+        </div>
+        <ul class="facts">
+          <li data-i18n="f1">Inscription gratuite</li>
+          <li data-i18n="f2">Français et turc</li>
+          <li data-i18n="f3">20 j'aime par jour offerts</li>
+          <li data-i18n="f4">Réservé aux 18 ans et plus</li>
+        </ul>
+      </div>
+      <div class="hero__visual">
+        <div class="phone">
+          <div class="phone__top"><span class="logo"><img src="logo.svg" alt="" width="30" height="30">İki Yaka</span><span class="chip" data-i18n="demo">Démo à essayer</span></div>
+          <div class="deck" id="demoDeck" aria-label="Démonstration : cartes de profils à glisser" data-i18n-aria="deckAria"></div>
+          <div class="deck__actions">
+            <button class="round round--nope" type="button" id="demoNope" aria-label="Passer" data-i18n-aria="pass"></button>
+            <button class="round round--like" type="button" id="demoLike" aria-label="J'aime" data-i18n-aria="like"></button>
+          </div>
+          <p class="hint" data-i18n="hint">Glissez la carte ou utilisez les boutons</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="fonctionnement">
+    <div class="wrap">
+      <div class="section__head">
+        <span class="kicker" data-i18n="k2">Fonctionnement</span>
+        <h2 data-i18n="s2h">Trois gestes jusqu'au premier message</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="step__n">1</span><h3 data-i18n="st1h">Créez votre profil</h3><p data-i18n="st1p">Une photo, votre prénom, votre ville, les langues que vous parlez et quelques mots sur vous. Deux minutes suffisent.</p></div>
+        <div class="step"><span class="step__n">2</span><h3 data-i18n="st2h">Glissez à droite ou à gauche</h3><p data-i18n="st2p">Les profils qui correspondent à votre recherche et à votre tranche d'âge défilent un par un, des deux côtés du Bosphore.</p></div>
+        <div class="step"><span class="step__n">3</span><h3 data-i18n="st3h">C'est réciproque ? Écrivez</h3><p data-i18n="st3p">Quand vous vous aimez tous les deux, l'affinité est créée et la messagerie s'ouvre pour vous deux.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="messagerie" class="sec-pink">
+    <div class="wrap">
+      <div class="section__head">
+        <span class="kicker" data-i18n="k1">Messagerie</span>
+        <h2 data-i18n="s1h">Une conversation privée, dans votre langue</h2>
+        <p class="lead" data-i18n="s1p">Personne ne peut vous écrire sans que vous l'ayez aimé en retour. Chacun écrit en français ou en turc, les messages arrivent en direct.</p>
+      </div>
+      <div class="window" role="img" aria-label="Aperçu de la messagerie : liste des affinités et conversation ouverte" data-i18n-aria="winAria">
+        <div class="window__list" id="demoList"></div>
+        <div class="chat">
+          <div class="chat__head" id="demoChatHead"></div>
+          <div class="chat__msgs">
+            <div class="msg">Merhaba ! Tu connais İzmir ?</div>
+            <div class="msg msg--me">Pas encore, seulement İstanbul. Et toi, Lyon ?</div>
+            <div class="msg">Bir kere gittim, çok sevdim. J'y retourne en mai.</div>
+            <div class="msg msg--me">Alors on se retrouve place Bellecour ☕</div>
+          </div>
+          <div class="chat__form" aria-hidden="true"><input type="text" tabindex="-1" placeholder="Votre message" data-i18n-ph="msgPh" readonly><span class="btn btn--primary" data-i18n="send">Envoyer</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="securite" class="sec-mint">
+    <div class="wrap split">
+      <div class="section__head">
+        <span class="kicker" data-i18n="k3">Sécurité</span>
+        <h2 data-i18n="s3h">Des rencontres en confiance</h2>
+        <p class="lead" data-i18n="s3p">Ces règles s'appliquent dès l'inscription et restent à portée de main sur chaque profil et dans chaque conversation.</p>
+      </div>
+      <div class="cards">
+        <div class="card"><span class="card__dot"></span><h3 data-i18n="c1h">Adultes uniquement</h3><p data-i18n="c1p">La date de naissance est demandée à l'inscription : impossible de créer un profil avant 18 ans.</p></div>
+        <div class="card"><span class="card__dot"></span><h3 data-i18n="c2h">Photos réservées aux membres</h3><p data-i18n="c2p">Les photos des profils ne s'affichent qu'aux personnes connectées à leur compte.</p></div>
+        <div class="card"><span class="card__dot"></span><h3 data-i18n="c3h">Bloquer et signaler</h3><p data-i18n="c3p">Un profil bloqué disparaît et ne peut plus vous écrire. Chaque signalement est examiné.</p></div>
+        <div class="card"><span class="card__dot"></span><h3 data-i18n="c4h">Vous gardez la main</h3><p data-i18n="c4p">Masquez votre profil ou supprimez votre compte, vos photos et vos conversations en un clic.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tarifs">
+    <div class="wrap">
+      <div class="section__head">
+        <span class="kicker" data-i18n="k4">Tarifs</span>
+        <h2 data-i18n="s4h">Gratuit pour rencontrer, Premium pour aller plus vite</h2>
+      </div>
+      <div class="plans">
+        <div class="plan">
+          <h3 data-i18n="p1h">Gratuit</h3>
+          <div class="plan__price">0 €</div>
+          <ul><li data-i18n="p1a">Profil complet avec photo</li><li data-i18n="p1b">20 j'aime par 24 heures</li><li data-i18n="p1c">Messagerie illimitée avec vos affinités</li><li data-i18n="p1d">Blocage et signalement</li></ul>
+          <a class="btn btn--primary" href="app.html?mode=signup" data-i18n="cta2">Commencer gratuitement</a>
+        </div>
+        <div class="plan plan--hot">
+          <h3>Premium</h3>
+          <div class="plan__price">12,99 € <small data-i18n="perMonth">/ mois</small></div>
+          <ul><li data-i18n="p2a">J'aime illimités</li><li data-i18n="p2b">Voir qui vous a aimé</li><li data-i18n="p2c">Toutes les fonctions de la formule gratuite</li></ul>
+          <p class="muted" data-i18n="p2note">Ou 29,99 € pour 3 mois, 47,99 € pour 6 mois. Prix TTC, sans reconduction automatique.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="questions" class="sec-sky">
+    <div class="wrap split">
+      <div class="section__head"><span class="kicker" data-i18n="k5">Questions</span><h2 data-i18n="s5h">Questions fréquentes</h2></div>
+      <div class="faq">
+        <div><h3 data-i18n="q1">L'inscription est-elle gratuite ?</h3><p data-i18n="a1">Oui. La création du profil, 20 j'aime par jour et la messagerie avec vos affinités sont gratuits, sans carte bancaire.</p></div>
+        <div><h3 data-i18n="q2">Dans quelles langues fonctionne İki Yaka ?</h3><p data-i18n="a2">En français et en turc. Vous changez de langue à tout moment, et chaque membre indique celles qu'il parle.</p></div>
+        <div><h3 data-i18n="q3">Qui peut voir mon profil ?</h3><p data-i18n="a3">Les membres connectés dont la recherche correspond à votre profil. Vous pouvez le masquer depuis la page Profil.</p></div>
+        <div><h3 data-i18n="q4">Comment supprimer mon compte ?</h3><p data-i18n="a4">Depuis la page Profil, bouton « Supprimer mon compte ». Le profil, les photos et les conversations sont effacés.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="closing" id="contact">
+  <div class="wrap">
+    <div class="close">
+      <h2 data-i18n="clh">Votre prochaine rencontre est peut-être sur l'autre rive.</h2>
+      <p class="lead" data-i18n="clp">Créez votre profil en deux minutes : il est visible dès qu'il est enregistré.</p>
+      <div class="btn-row"><a class="btn btn--primary" href="app.html?mode=signup" data-i18n="cta">Créer mon profil gratuitement</a><a class="btn" href="app.html" data-i18n="login">Se connecter</a></div>
+    </div>
+    <div>
+      <div class="foot">
+        <div><a class="logo" href="#top"><img src="logo.svg" alt="" width="40" height="40">İki Yaka</a></div>
+        <div><h3 data-i18n="fo1">Site</h3><a href="#fonctionnement" data-i18n="n2">Fonctionnement</a><a href="#messagerie" data-i18n="n1">Messagerie</a><a href="#securite" data-i18n="n3">Sécurité</a><a href="#tarifs" data-i18n="n4">Tarifs</a></div>
+        <div><h3 data-i18n="fo2">Compte</h3><a href="app.html?mode=signup" data-i18n="ctaShort">S'inscrire</a><a href="app.html" data-i18n="login">Se connecter</a><button type="button" data-lang-toggle>Türkçe</button></div>
+        <div><h3 data-i18n="fo3">Informations légales</h3><a href="legal.html#mentions" data-i18n="fo3a">Mentions légales</a><a href="legal.html#cgv" data-i18n="fo3b">Conditions générales (CGU-CGV)</a><a href="legal.html#confidentialite" data-i18n="fo3d">Confidentialité</a></div>
+      </div>
+      <p class="legalrow"><span>© 2026 İki Yaka · TOUTAVENDRE, EI Abdurrahman CAKIR</span><span data-i18n="credits">Photos de la démo : illustrations Unsplash</span></p>
+    </div>
+  </div>
+</footer>
+<script src="swipe.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
