@@ -735,7 +735,7 @@ export async function profil(main, { aller }) {
       ${forfait ? `<p style="margin-top:0"><strong>Forfait Pro ${forfait.arret_prevu ? 'arrêté' : 'actif'}</strong><br><span class="gris">${forfait.arret_prevu ? `Il reste valable jusqu'au ${jour(forfait.fin)}. Ensuite, vos annonces ne seront plus visibles.` : forfait.statut === 'impaye' ? 'Le dernier paiement a été refusé. Une nouvelle tentative aura lieu ces prochains jours.' : 'Renouvelé chaque mois. Vous pouvez l\'arrêter à tout moment : il reste valable jusqu\'à la fin du mois payé.'}</span></p>
         <button class="btn btn-second" type="button" id="action-forfait" data-action="${forfait.arret_prevu ? 'reprendre' : 'arreter'}">${forfait.arret_prevu ? 'Garder mon forfait' : 'Arrêter mon forfait'}</button>`
       : p?.pro ? '<p class="gris" style="margin-top:0">Pas de forfait en cours. <a href="/tarifs">Voir les tarifs</a></p>' : ''}
-      ${factures.length ? `<ul class="liste-factures">${factures.map(x => `<li><a href="/facture/${x.id}">${esc(x.facture_no)}</a><span class="gris petit">${jour(x.applique_le)}</span><strong>${prix(x.montant_centimes)}</strong></li>`).join('')}</ul>` : ''}
+      ${factures.length ? `<ul class="liste-factures">${factures.map(x => `<li><a href="/facture/${x.id}">${esc(x.facture_no)}</a><span class="gris petit">${jour(x.applique_le)}</span><strong>${prix(x.montant_centimes)}</strong></li>`).join('')}</ul><p class="petit gris" style="margin-bottom:0"><a href="/retractation">Renoncer au contrat ici</a> (achat de moins de 14 jours, à titre personnel)</p>` : ''}
     </div>` : ''}
     <div class="carte">
       <h2>Sécurité</h2>
@@ -939,6 +939,47 @@ export async function contact(main) {
       await api.envoyerContact(d);
       main.querySelector('.carte').innerHTML = '<h1>Message envoyé</h1><p>Merci. Nous vous répondrons par e-mail.</p><a class="btn" href="/">Retour à l\'accueil</a>';
     } catch (err) { message(erreurLisible(err), 'erreur'); }
+  });
+}
+
+// ---------- Rétractation : remplir, relire, confirmer ----------
+export async function retractation(main) {
+  titre('Renoncer au contrat');
+  const u = await api.utilisateur();
+  main.innerHTML = `
+  <div class="moyen carte">
+    <h1>Renoncer au contrat</h1>
+    <p class="gris">Vous avez acheté une option ou des photos supplémentaires à titre personnel, il y a 14 jours ou moins ? Vous pouvez vous rétracter ici, sans frais et sans donner de motif. L'accusé de réception arrive par e-mail.</p>
+    <form id="form-retractation" novalidate>
+      <div class="champ"><label for="nom">Prénom et nom</label><input id="nom" name="nom" type="text" autocomplete="name" maxlength="100" required></div>
+      <div class="champ"><label for="email">Adresse e-mail de votre compte</label><input id="email" name="email" type="email" autocomplete="email" maxlength="200" required value="${esc(u?.email || '')}"></div>
+      <div class="champ"><label for="service">Service concerné</label><select id="service" name="service"><option value="options">Option de visibilité (remontée, urgent, à la une)</option><option value="photos">Photos supplémentaires</option><option value="autre">Autre service payant</option></select></div>
+      <div class="champ"><label for="achat">Date d'achat (facultatif)</label><input id="achat" name="achat" type="date" min="2026-01-01" max="${new Date().toISOString().slice(0, 10)}"></div>
+      <p>« Je vous notifie ma rétractation du contrat portant sur un service payant de toutavendre.fr. »</p>
+      <p id="relire" role="status" hidden><strong>Relisez vos informations, puis confirmez.</strong></p>
+      <div class="boutons" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit" id="suite">Continuer</button><button class="btn" type="button" id="confirmer" hidden>Confirmer la rétractation</button><button class="btn btn-second" type="button" id="modifier" hidden>Modifier</button></div>
+    </form>
+    <p class="petit gris" style="margin-bottom:0">Le droit de rétractation est expliqué dans les <a href="/cgu">conditions générales</a>, article 6.</p>
+  </div>`;
+  const f = $('#form-retractation'), lire = () => Object.fromEntries([...new FormData(f)].map(([k, v]) => [k, v.trim()]));
+  let relu = null;
+  const relecture = oui => { ['#nom', '#email', '#achat'].forEach(s => { $(s).readOnly = oui; }); $('#service').disabled = oui; $('#suite').hidden = oui; ['#confirmer', '#modifier', '#relire'].forEach(s => { $(s).hidden = !oui; }); };
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    if ($('#suite').hidden) return;
+    const d = lire();
+    if (!/^(?=.*\p{L} \p{L})[\p{L}\p{M}' ’-]{3,100}$/u.test(d.nom)) return message('Écrivez votre prénom et votre nom, en lettres.', 'erreur');
+    if (!/^\S+@\S+\.\S+$/.test(d.email)) return message('Écrivez une adresse e-mail valide.', 'erreur');
+    if (!$('#achat').validity.valid) return message("Vérifiez la date d'achat.", 'erreur');
+    relu = d; relecture(true); $('#confirmer').focus();
+  });
+  $('#modifier').addEventListener('click', () => { relecture(false); $('#nom').focus(); });
+  $('#confirmer').addEventListener('click', async e => {
+    const b = e.currentTarget; boutonOccupe(b, true, 'Envoi…');
+    try {
+      const r = await api.retracter(relu);
+      main.querySelector('.carte').innerHTML = `<h1>Rétractation enregistrée</h1><p role="status">Votre référence : <strong>${esc(r.reference)}</strong>. ${r.accuse ? "L'accusé de réception vient de partir par e-mail." : "L'e-mail de confirmation n'est pas parti : notez cette référence."}</p><a class="btn" href="/">Retour à l'accueil</a>`;
+    } catch (err) { message(err.message, 'erreur'); boutonOccupe(b, false); relecture(false); }
   });
 }
 

@@ -27,9 +27,13 @@ create table if not exists alertes (
 create index if not exists alertes_verif on alertes (verifie_le);
 create table if not exists compteurs (cle text primary key, n int not null default 0, vus text[] not null default '{}', expire_le timestamptz not null);
 create table if not exists journal (id bigint generated always as identity primary key, le timestamptz not null default now(), ligne text not null);
+create table if not exists retractations (
+  id bigint generated always as identity primary key, nom text not null check (length(nom) between 3 and 100), email text not null check (length(email) <= 254),
+  achat date, recue_le timestamptz not null default now(), traitee boolean not null default false
+);
 
 alter table comptes enable row level security; alter table codes enable row level security; alter table sessions enable row level security;
-alter table alertes enable row level security; alter table compteurs enable row level security; alter table journal enable row level security;
+alter table alertes enable row level security; alter table compteurs enable row level security; alter table journal enable row level security; alter table retractations enable row level security;
 
 -- Limite anti-abus : vrai tant que le nombre maximum n'est pas dépassé
 create or replace function compter(p_cle text, p_max int, p_secondes int) returns boolean language plpgsql set search_path = public as $$

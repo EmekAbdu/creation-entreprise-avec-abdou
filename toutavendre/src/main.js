@@ -36,6 +36,7 @@ const ROUTES = [
   [/^\/booster\/([0-9a-f-]{36})$/, P.booster, true],
   [/^\/paiement\/retour$/, P.retourPaiement, true],
   [/^\/contact$/, P.contact],
+  [/^\/retractation$/, P.retractation],
   [/^\/cgu$/, L.cgu],
   [/^\/regles-de-diffusion$/, L.regles],
   [/^\/mentions-legales$/, L.mentions],
@@ -84,6 +85,7 @@ function cadre() {
         <li><a href="/cgu">Conditions générales d'utilisation</a></li>
         <li><a href="/mentions-legales">Mentions légales</a></li>
         <li><a href="/confidentialite">Données personnelles</a></li>
+        <li><a href="/retractation">Renoncer au contrat ici</a></li>
         <li><a href="https://www.facebook.com/profile.php?id=61597941692498" target="_blank" rel="noopener">Notre page Facebook</a></li>
       </ul>
       <p class="freres"><strong>Du même éditeur :</strong>

@@ -33,8 +33,9 @@ export default async function handler(req, res) {
       await base(`photos?id=eq.${ph.id}&verif=eq.a_payer`, { method: 'DELETE' });
       bilan.photos++;
     }
-    // Demandes de contact de plus d'un an
-    await base(`contacts?site=eq.toutavendre&cree_le=lt.${ilYA(365)}`, { method: 'DELETE' });
+    // Demandes de contact de plus d'un an ; les rétractations servent de preuve et sont gardées 5 ans
+    await base(`contacts?site=eq.toutavendre&message=not.like.${encodeURIComponent('RÉTRACTATION')}*&cree_le=lt.${ilYA(365)}`, { method: 'DELETE' });
+    await base(`contacts?site=eq.toutavendre&cree_le=lt.${ilYA(1826)}`, { method: 'DELETE' });
     // Professionnels : un seul e-mail par vendeur quand ses annonces arrivent au bout des 60 jours
     if (mailActif()) bilan.rappels = await rappeler();
     return repondre(res, 200, { fait: true, ...bilan });

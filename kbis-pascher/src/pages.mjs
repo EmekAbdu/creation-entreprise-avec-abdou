@@ -124,6 +124,18 @@ ${barre('q-accueil')}
 <div class="champ"><label for="k-msg">Message</label><textarea id="k-msg" name="message" rows="6" maxlength="5000"></textarea></div>${piege}
 <button class="btn large" type="submit">Envoyer le message</button><p class="erreur" role="alert" hidden></p></form></div></div></section>` },
 
+{ url: '/retractation/', js: true, noindex: true, titre: 'Renoncer au contrat | kbis-pascher.fr', desc: 'Formulaire de rétractation en ligne de kbis-pascher.fr.', html: `
+<section class="page"><div class="cadre etroit"><h1>Renoncer au contrat</h1>
+<p>Vous avez souscrit l’abonnement à titre personnel, il y a 14 jours ou moins ? Vous pouvez vous rétracter ici, sans frais et sans donner de motif. L’accusé de réception arrive par e-mail.</p>
+<div data-bloc="retractation"><form class="formulaire" novalidate>
+<div class="champ"><label for="r-nom">Prénom et nom</label><input id="r-nom" name="nom" autocomplete="name" maxlength="100"></div>
+<div class="champ"><label for="r-email">E-mail de votre compte</label><input id="r-email" name="email" type="email" autocomplete="email" maxlength="254"></div>
+<div class="champ"><label for="r-achat">Date de souscription <span>(facultatif)</span></label><input id="r-achat" name="achat" type="date" min="2026-01-01"></div>
+<p class="note">Je vous notifie ma rétractation du contrat portant sur l’abonnement kbis-pascher.fr.</p>
+<p class="relire" role="status" hidden>Relisez vos informations, puis confirmez.</p>
+<div class="actions"><button class="btn large" type="submit">Continuer</button><button class="btn large" type="button" data-act="confirmer" hidden>Confirmer la rétractation</button><button class="lien" type="button" data-act="modifier" hidden>Modifier</button></div><p class="erreur" role="alert" hidden></p></form></div>
+<p class="petit" style="margin-top:18px">Vous êtes professionnel ? Vous pouvez <a href="/mon-compte/">résilier en un clic</a> à tout moment. Voir aussi nos <a href="/cgv/#retractation">conditions de vente</a>.</p></div></section>` },
+
 { url: '/commander-un-kbis-officiel/', titre: 'Commander un extrait Kbis officiel | kbis-pascher.fr', desc: "L'extrait Kbis officiel est délivré par le greffe du tribunal de commerce sur Infogreffe. Vérifiez gratuitement une entreprise avec notre fiche SIREN.", html: `
 <section class="page"><div class="cadre etroit prose"><h1>Obtenir un extrait Kbis officiel</h1>
 <p>Seuls les greffes des tribunaux de commerce délivrent l’extrait Kbis officiel. Vous le commandez directement sur Infogreffe, le site des greffes. kbis-pascher.fr n’encaisse rien pour ce document.</p>

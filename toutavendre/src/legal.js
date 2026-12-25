@@ -2,7 +2,7 @@ import { SITE } from './config.js';
 import { esc } from './outils.js';
 
 const E = SITE.editeur;
-const MAJ = '23 décembre 2026';
+const MAJ = '25 décembre 2026';
 
 function page(main, titreDoc, html, maj = MAJ) {
   document.title = `${titreDoc} — toutavendre`;
@@ -63,6 +63,7 @@ export function cgu(main) {
   </ul>
   <p><strong>Offre de lancement.</strong> Pendant le lancement du site, la publication des annonces professionnelles est offerte pour 60 jours. L'offre prend fin quand le nombre d'annonces en ligne prévu est atteint, ou plus tôt sur décision de l'éditeur ; la page Tarifs indique si elle est en cours. Les annonces déjà publiées gratuitement vont au bout de leurs 60 jours. Leur première prolongation payante à l'unité bénéficie de la remise affichée sur la page de publication. Rien n'est débité automatiquement à la fin de la période offerte.</p>
   <p>Le paiement se fait par carte bancaire via Stripe ; toutavendre n'a jamais accès à vos données bancaires. Le service commence dès la confirmation du paiement et une facture est disponible dans « Mon compte ». En commandant, vous demandez son exécution immédiate. Pour un service rendu en une fois, vous reconnaissez perdre votre droit de rétractation une fois le service rendu (article L221-28 du Code de la consommation). Aucun service payant ne garantit la vente. Si l'annonce est supprimée par son auteur ou retirée pour non-respect des règles, le service n'est pas remboursé. Si toutes les photos d'un pack sont refusées par erreur, ou en cas de problème de paiement, contactez-nous par le <a href="/contact">formulaire de contact</a>.</p>
+  <p><strong>Rétractation.</strong> Si vous achetez à titre personnel, vous avez 14 jours à compter de l'achat pour vous rétracter, sans donner de motif, tant que le service n'est pas entièrement rendu (par exemple une option de 30 jours). Le formulaire en ligne est gratuit et accessible en bas de chaque page : <a href="/retractation"><strong>Renoncer au contrat ici</strong></a>. Un accusé de réception vous est envoyé par e-mail. Nous vous remboursons dans les 14 jours ; la partie du service déjà fournie à votre demande reste due, au prorata.</p>
   <h2>7. Messagerie</h2>
   <p>La messagerie sert uniquement à échanger au sujet d'une annonce. Sont interdits : la publicité, les messages en masse, les insultes, les demandes de paiement hors de toute vente réelle et les tentatives d'arnaque.</p>
   <h2>8. Vérification des photos, signalement et modération</h2>
@@ -138,6 +139,7 @@ export function confidentialite(main) {
     <li><strong>Messages</strong> : pour permettre les échanges entre membres (exécution du contrat). Seuls les deux membres de la conversation peuvent les lire sur le site. Ils peuvent être communiqués aux autorités si la loi l'exige.</li>
     <li><strong>Téléphone</strong> : seulement si vous le donnez dans une annonce, pour être montré aux membres connectés.</li>
     <li><strong>Signalements, messages de contact et demandes des professionnels</strong> : pour la modération et pour vous répondre (intérêt légitime et obligations légales). Une demande de contact sans suite est effacée au plus tard un an après.</li>
+    <li><strong>Demandes de rétractation</strong> : nom, e-mail, service, date d'achat, date et heure de réception. Pour traiter la demande et en garder la preuve (obligation légale). Conservées 5 ans.</li>
     <li><strong>E-mails de service</strong> : pour prévenir un professionnel que ses annonces arrivent à échéance (exécution du contrat).</li>
     <li><strong>Paiements</strong> : service acheté, montant, date, identifiant du paiement Stripe, nom et adresse de facturation, SIRET pour un professionnel, pour rendre le service et pour la comptabilité (obligation légale, conservation 10 ans, même après la fermeture du compte).</li>
     <li><strong>Données techniques de connexion</strong> : pour la sécurité du site et pour répondre aux obligations légales des hébergeurs.</li>

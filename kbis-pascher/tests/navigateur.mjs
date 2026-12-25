@@ -12,7 +12,7 @@ try {
     if (x.l > 0) ok(false, `${u} ${n} déborde de ${x.l} px`); if (x.h1 !== 1) ok(false, `${u} : ${x.h1} titres principaux`); if (!x.img) ok(false, u + ' image cassée'); if (new Set(x.ids).size !== x.ids.length) ok(false, u + ' identifiant en double');
     if (n === 'pc') { titres.add(x.titre); x.liens.forEach(l => liens.add(l.split('#')[0])); if (/^\/(recherche|abonnement|mon-compte|contact|blog|cgv|auto-entrepreneur-ou-sasu-que-choisir-en-2026|commander-un-kbis-officiel)?\/?$/.test(u)) await p.screenshot({ path: `${S}/pc-${u.replace(/\//g, '') || 'accueil'}.png`, fullPage: true }); } else if (['/', '/abonnement/', '/198-2/'].includes(u)) await p.screenshot({ path: `${S}/tel-${u.replace(/\//g, '') || 'accueil'}.png`, fullPage: true });
   }
-  ok(pages.length === 20, `${pages.length} pages parcourues sur téléphone et ordinateur`); ok(titres.size === pages.length, 'un titre différent par page');
+  ok(pages.length === 21, `${pages.length} pages parcourues sur téléphone et ordinateur`); ok(titres.size === pages.length, 'un titre différent par page');
   let casses = []; for (const l of liens) if (l.startsWith(url)) { const r = await fetch(l); if (r.status !== 200) casses.push(l); } ok(!casses.length, 'aucun lien interne cassé ' + casses.join(' ')); console.log('   liens externes :', [...liens].filter(l => !l.startsWith(url) && l.startsWith('http')).join(' '));
   ok((await o.goto(url + '/nimporte-quoi/')).status() === 404 && /n’existe pas/.test(await o.innerText('h1')), 'page inconnue : message clair');
 
@@ -39,6 +39,9 @@ try {
   await t.click('[data-act=portail]'); await t.waitForURL(/portail/); ok(true, 'carte et factures'); await t.goto(url + '/mon-compte/'); await t.waitForSelector('[data-act=sortir]'); await t.click('[data-act=sortir]'); await t.waitForSelector('#c-email', { state: 'visible' }); ok(true, 'déconnexion');
   await t.fill('#c-email', 'jeanne@exemple.fr'); await t.click('[data-etape=email] [type=submit]'); await t.waitForSelector('#code-recu'); await t.waitForTimeout(300); await t.fill('#code-recu', dernierCode('jeanne@exemple.fr')); await t.keyboard.press('Enter'); await t.waitForSelector('.carte'); ok(true, 'reconnexion par code');
   await o.goto(url + '/contact/'); await o.fill('#k-nom', 'Luc'); await o.fill('#k-email', 'luc@exemple.fr'); await o.fill('#k-msg', 'Une question simple'); await o.click('[data-bloc=contact] [type=submit]'); await o.waitForSelector('.note'); ok(/envoyé/.test(await o.innerText('.note')), 'contact : message envoyé');
+  for (const [p, n] of [[t, 'tel'], [o, 'pc']]) { await p.goto(url + '/'); await p.click('footer a[href="/retractation/"]'); await p.click('[data-bloc=retractation] [type=submit]'); ok(/prénom/.test(await p.innerText('[data-bloc=retractation] .erreur')), 'rétractation vide : message clair');
+    await p.fill('#r-nom', 'Zoé Martin'); await p.fill('#r-email', n + '@exemple.fr'); await p.click('[data-bloc=retractation] [type=submit]'); await p.waitForSelector('[data-act=confirmer]:visible'); ok(!(await p.isVisible('[data-bloc=retractation] [type=submit]')), 'rétractation : relecture avant envoi'); await p.screenshot({ path: `${S}/${n}-retractation.png`, fullPage: true });
+    await p.click('[data-act=confirmer]'); await p.waitForFunction(() => /référence R-/.test(document.body.innerText)); ok(true, 'rétractation confirmée ' + n); }
   await o.goto(url + '/'); await o.keyboard.press('Tab'); ok(await o.evaluate(() => document.activeElement.className === 'saut'), 'clavier : lien « Aller au contenu »');
 } catch (e) { ok(false, 'arrêt : ' + e.message.slice(0, 400)); }
 ok(!erreurs.length, 'aucune erreur dans le navigateur ' + [...new Set(erreurs)].slice(0, 5).join(' | ')); total(); await nav.close(); fin();

@@ -29,7 +29,7 @@ ${p.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" 
 <nav aria-label="Menu principal">${menu.map(([k, t, u]) => `<a href="${u}"${p.menu === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav><a class="btn second compte" href="/mon-compte/">Mon compte</a></div></header>
 <main id="contenu">${espaces(p.html)}</main>
 <footer><div class="cadre"><p>kbis-pascher.fr est un site privé, édité par TOUTAVENDRE. Il ne délivre pas d’extrait Kbis.</p>
-<nav aria-label="Liens légaux"><a href="/mentions-legales/">Mentions légales</a><a href="/cgv/">Conditions de vente</a><a href="/confidentialite/">Confidentialité</a><a href="/mon-compte/">Résilier un abonnement</a><a href="/contact/">Contact</a></nav>
+<nav aria-label="Liens légaux"><a href="/mentions-legales/">Mentions légales</a><a href="/cgv/">Conditions de vente</a><a href="/confidentialite/">Confidentialité</a><a href="/mon-compte/">Résilier un abonnement</a><a href="/retractation/">Renoncer au contrat ici</a><a href="/contact/">Contact</a></nav>
 <p class="petit">Données publiques : Annuaire des Entreprises (INSEE, INPI), Licence Ouverte 2.0.</p></div></footer></body></html>`;
 const verifier = '<aside class="encart"><h2>Vérifiez vos futurs partenaires</h2><p>Avant de signer avec un client, un fournisseur ou un associé, regardez si son entreprise est active et qui la dirige. 5 fiches gratuites par jour, sans inscription.</p><p><a class="btn" href="/recherche/">Rechercher une entreprise</a></p></aside><p class="petit">Ce guide donne une information générale. Il ne remplace pas l’avis d’un avocat ou d’un expert-comptable sur votre situation.</p>';
 const tout = [...pages, ...legal,

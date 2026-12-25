@@ -134,7 +134,7 @@ async function monCompte(box) {
     const enCours = d.abonne && !d.resiliationPrevue;
     zone.innerHTML = `${bienvenue && d.abonne ? '<p class="note">Bienvenue ! Votre accès complet est ouvert.</p>' : ''}${bienvenue && !d.abonne ? '<p class="note">Votre paiement n’est pas encore confirmé. Rechargez cette page dans quelques minutes.</p>' : ''}
 <section class="carte"><h2>Mon abonnement</h2><dl class="lignes">${ligne('Titulaire', `${d.nom}, ${d.email}`)}${ligne('Statut', d.statutTexte + (d.resiliationPrevue ? `, résilié : accès jusqu’au ${d.finEssai || d.finPeriode}` : ''))}${d.finEssai && !d.resiliationPrevue ? ligne('Fin de l’essai gratuit', `${d.finEssai}, ensuite ${d.prix} par mois`) : ''}${!d.finEssai && enCours ? ligne('Prochain paiement', `${d.finPeriode}, ${d.prix}`) : ''}</dl>
-<div class="actions">${d.abonne ? '<a class="btn" href="/recherche/">Rechercher une entreprise</a>' : `<a class="btn" href="/abonnement/">${d.essaiPossible ? 'Commencer l’essai' : 'Reprendre l’abonnement'}</a>`}${d.aUnClientStripe ? '<button class="btn second" data-act="portail">Carte et factures</button>' : ''}${enCours ? '<button class="lien" data-act="resilier">Résilier mon abonnement</button>' : ''}</div>
+<div class="actions">${d.abonne ? '<a class="btn" href="/recherche/">Rechercher une entreprise</a>' : `<a class="btn" href="/abonnement/">${d.essaiPossible ? 'Commencer l’essai' : 'Reprendre l’abonnement'}</a>`}${d.aUnClientStripe ? '<button class="btn second" data-act="portail">Carte et factures</button>' : ''}${enCours ? '<button class="lien" data-act="resilier">Résilier mon abonnement</button>' : ''}${d.aUnClientStripe ? '<a class="lien" href="/retractation/">Renoncer au contrat ici</a>' : ''}</div>
 <div class="note confirmer" hidden><p>${d.finEssai ? 'Vous gardez l’accès jusqu’à la fin de l’essai et vous ne payez rien.' : `Vous gardez l’accès jusqu’au ${esc(d.finPeriode)}. Il n’y aura plus de paiement.`}</p><div class="actions"><button class="btn" data-act="oui">Confirmer la résiliation</button><button class="lien" data-act="non">Garder mon abonnement</button></div></div><p class="retour" role="status">${esc(message)}</p></section>
 <section class="carte"><h2>Mes alertes</h2>${!d.abonne ? '<p>Les alertes de changement sont comprises dans l’abonnement.</p>' : !d.alertes.length ? '<p>Vous ne surveillez aucune entreprise. Ouvrez une fiche, puis choisissez « Me prévenir si elle change ».</p>' : `<p>${pluriel(d.alertes.length, 'entreprise* surveillée*')} sur ${d.alertesMax}.</p><ul class="surveillees">${d.alertes.map(a => `<li><a href="/recherche/?siren=${esc(a.siren)}">${esc(a.nom || a.siren)}</a><span>depuis le ${esc(a.depuis)}</span><button class="lien" data-retirer="${esc(a.siren)}" aria-label="Retirer ${esc(a.nom)}">Retirer</button></li>`).join('')}</ul>`}</section>
 ${d.suivi ? `<section class="carte"><h2>Suivi du site</h2><p>${pluriel(d.suivi.comptes.length, 'compte*')}</p><div class="defile"><table class="chiffres"><thead><tr><th>Nom</th><th>E-mail</th><th>Statut</th><th>Fin</th></tr></thead><tbody>${d.suivi.comptes.map(c => `<tr><td>${esc(c.nom)}</td><td>${esc(c.email)}</td><td>${esc(c.statut)}</td><td>${esc(c.fin)}</td></tr>`).join('')}</tbody></table></div><h3>Journal</h3>${d.suivi.journal.map(j => `<div class="petit">${esc(j)}</div>`).join('')}</section>` : ''}
@@ -154,6 +154,19 @@ function contact(box) {
   const f = $('form', box);
   f.addEventListener('submit', async e => { e.preventDefault(); erreur(f); const d = donnees(f), b = $('[type=submit]', f); if (d.nom.length < 2 || !mailOk(d.email) || d.message.length < 5) return erreur(f, 'Merci de remplir votre nom, un e-mail valide et votre message.'); occupe(b, true, 'Envoi…'); const r = await api('contact', d); if (r.ok) { f.innerHTML = `<p class="note" role="status">${esc(r.message)}</p>`; return; } occupe(b, false); erreur(f, r.message); });
 }
-const blocs = { recherche, abonnement, compte: monCompte, contact };
+/* ─── Rétractation : remplir, relire, confirmer ─── */
+function retractation(box) {
+  const f = $('form', box), suite = $('[type=submit]', f), conf = $('[data-act=confirmer]', f), modif = $('[data-act=modifier]', f), relire = $('.relire', f), champs = $$('input', f);
+  $('[name=achat]', f).max = new Date().toISOString().slice(0, 10);
+  const relecture = oui => { champs.forEach(c => c.readOnly = oui); suite.hidden = oui; conf.hidden = modif.hidden = relire.hidden = !oui; };
+  f.addEventListener('submit', e => { e.preventDefault(); if (suite.hidden) return; erreur(f); const d = donnees(f);
+    if (!/^(?=.*\p{L} \p{L})[\p{L}\p{M}' ’-]{3,100}$/u.test(d.nom)) return erreur(f, 'Écrivez votre prénom et votre nom, en lettres.'); if (!mailOk(d.email)) return erreur(f, 'Écrivez une adresse e-mail valide.'); if (!$('[name=achat]', f).validity.valid) return erreur(f, 'Vérifiez la date de souscription.');
+    relecture(true); conf.focus(); });
+  modif.addEventListener('click', () => { relecture(false); champs[0].focus(); });
+  conf.addEventListener('click', async () => { erreur(f); occupe(conf, true, 'Envoi…'); const r = await api('retractation', donnees(f)); occupe(conf, false);
+    if (!r.ok) { relecture(false); return erreur(f, r.message); }
+    box.innerHTML = `<p class="note" role="status">Votre rétractation est enregistrée sous la référence <strong>${esc(r.reference)}</strong>. ${r.accuse ? 'L’accusé de réception vient de partir par e-mail.' : 'L’e-mail de confirmation n’est pas parti : notez cette référence.'}${r.arret ? ' Votre abonnement est arrêté : aucun nouveau paiement ne sera prélevé.' : ''}</p>`; });
+}
+const blocs = { recherche, abonnement, compte: monCompte, contact, retractation };
 $$('[data-bloc]').forEach(b => blocs[b.dataset.bloc](b));
 })();

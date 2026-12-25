@@ -1,7 +1,7 @@
 // Pages légales
 export const legal = [
 { url: '/cgv/', titre: 'Conditions générales de vente | kbis-pascher.fr', desc: 'Conditions générales de vente du service kbis-pascher.fr : accès gratuit, abonnement, essai 48 h, résiliation.', html: `<section class="page"><div class="cadre etroit prose"><h1>Conditions générales de vente</h1>
-<p><em>Version du 24 décembre 2026.</em></p>
+<p><em>Version du 25 décembre 2026.</em></p>
 
 <h2>1. Qui sommes-nous</h2>
 <p>Le site kbis-pascher.fr est édité par TOUTAVENDRE, entreprise individuelle de M. Abdurrahman CAKIR, SIREN 903 341 949, 23 square Beauregard, 77140 Nemours. Contact : <a href="mailto:info@kbis-pascher.fr">info@kbis-pascher.fr</a>. Ci-après « nous ».</p>
@@ -33,8 +33,8 @@ export const legal = [
 <h2>6. Paiement et factures</h2>
 <p>Le paiement se fait par carte bancaire, par l'intermédiaire de Stripe. Nous n'avons jamais accès à votre numéro de carte. Vos factures sont disponibles dans « Mon compte » &gt; « Carte et factures ». En cas de paiement refusé, vous êtes prévenu par e-mail ; sans régularisation, l'accès abonné est suspendu.</p>
 
-<h2>7. Droit de rétractation (consommateurs)</h2>
-<p>Si vous souscrivez en tant que consommateur, vous disposez d'un délai de 14 jours à compter de la souscription pour vous rétracter, en nous écrivant à info@kbis-pascher.fr. En demandant l'accès immédiat au service, vous acceptez que le service commence avant la fin de ce délai ; en cas de rétractation, seul le prix du service déjà fourni reste dû, au prorata. Le droit de rétractation ne s'applique pas aux professionnels.</p>
+<h2 id="retractation">7. Droit de rétractation (consommateurs)</h2>
+<p>Si vous souscrivez en tant que consommateur, vous disposez d'un délai de 14 jours à compter de la souscription pour vous rétracter, sans donner de motif. Le plus simple est le formulaire en ligne gratuit, accessible en bas de chaque page : <a href="/retractation/"><strong>Renoncer au contrat ici</strong></a>. Un accusé de réception vous est envoyé par e-mail. Vous pouvez aussi nous écrire à info@kbis-pascher.fr. Nous vous remboursons dans les 14 jours. En demandant l'accès immédiat au service, vous acceptez que le service commence avant la fin de ce délai ; en cas de rétractation, seul le prix du service déjà fourni reste dû, au prorata. Le droit de rétractation ne s'applique pas aux professionnels.</p>
 
 <h2>8. Responsabilité</h2>
 <p>Nous affichons les informations telles que publiées par les registres officiels, à la date indiquée sur chaque fiche. Nous ne pouvons pas garantir l'absence d'erreur ou de retard de mise à jour dans ces registres. Pour toute démarche officielle, utilisez un extrait Kbis délivré par le greffe. Notre responsabilité est limitée aux sommes que vous nous avez versées au cours des 12 derniers mois.</p>
@@ -70,13 +70,14 @@ Téléphone (WhatsApp) : +33 7 45 28 18 28</p>
 <p>Voir la <a href="/confidentialite/">politique de confidentialité</a>.</p>
 </div></section>` },
 { url: '/confidentialite/', titre: 'Confidentialité | kbis-pascher.fr', desc: 'Quelles données nous collectons sur kbis-pascher.fr, pourquoi, et vos droits.', html: `<section class="page"><div class="cadre etroit prose"><h1>Politique de confidentialité</h1>
-<p><em>Version du 24 décembre 2026.</em></p>
+<p><em>Version du 25 décembre 2026.</em></p>
 <p>Responsable du traitement : TOUTAVENDRE (M. Abdurrahman CAKIR), 23 square Beauregard, 77140 Nemours — <a href="mailto:info@kbis-pascher.fr">info@kbis-pascher.fr</a>.</p>
 
 <h2>Ce que nous collectons et pourquoi</h2>
 <ul>
 <li><strong>Compte abonné</strong> : nom, e-mail, entreprise et SIREN (facultatifs). Pour gérer votre compte, votre abonnement et vos alertes (exécution du contrat). Conservés tant que le compte existe, puis 3 ans.</li>
 <li><strong>Paiement</strong> : traité par Stripe. Nous ne voyons ni ne stockons votre numéro de carte. Les factures sont conservées 10 ans (obligation comptable).</li>
+<li><strong>Demandes de rétractation</strong> : nom, e-mail, date de souscription, date et heure de réception. Pour traiter la demande et en garder la preuve (obligation légale). Conservées 5 ans.</li>
 <li><strong>Messages de contact</strong> : nom, e-mail, message. Pour vous répondre. Conservés 3 ans.</li>
 <li><strong>Compteur de fiches gratuites</strong> : une empreinte chiffrée de votre adresse IP, impossible à retrouver, conservée 24 heures, pour appliquer la limite de 5 fiches par jour et éviter les abus (intérêt légitime).</li>
 <li><strong>Alertes</strong> : la liste des entreprises que vous surveillez.</li>

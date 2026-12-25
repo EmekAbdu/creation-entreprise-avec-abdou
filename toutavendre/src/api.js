@@ -326,6 +326,12 @@ export async function traiterSignalement(id) {
   ok(await sb.from('signalements').update({ traite: true }).eq('id', id));
 }
 
+export async function retracter(d) {
+  const r = await fetch('/api/retractation', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.erreur || "La demande n'a pas été enregistrée. Réessayez, ou écrivez à contact@toutavendre.fr.");
+  return j;
+}
 export async function contactsATraiter() {
   return ok(await sb.from('contacts').select('*').eq('site', SITE.code).eq('traite', false).order('cree_le', { ascending: false }));
 }
