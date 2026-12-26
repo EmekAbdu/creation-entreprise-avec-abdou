@@ -70,7 +70,7 @@ button{font:inherit;color:inherit}
 .progressbar>i{display:block;height:100%;background:var(--accent);width:0;transition:width .35s ease}
 
 .wrap{max-width:1120px;margin:0 auto;padding-block:28px 140px;padding-inline:16px;display:grid;gap:34px;grid-template-columns:230px minmax(0,1fr)}
-@media (max-width:900px){.wrap{grid-template-columns:1fr;gap:0;padding-block:20px 150px}}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:0;padding-block:20px 150px}}
 
 /* ---------- step rail ---------- */
 .rail{position:sticky;top:76px;align-self:start;display:flex;flex-direction:column;gap:1px}
@@ -332,7 +332,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;gap:9px}
 .hfoot .sp2{flex:1}
 
 /* sur l'accueil : pas de barre d'étapes ni de navigation basse */
-body.on-home .wrap{grid-template-columns:1fr;gap:0;padding-inline:0;padding-block:0 0;max-width:none}
+body.on-home .wrap{grid-template-columns:minmax(0,1fr);gap:0;padding-inline:0;padding-block:0 0;max-width:none}
 body.on-home .rail,body.on-home .mobstep,body.on-home .navbar,body.on-home .progressbar{display:none}
 .offer.ro{cursor:default}
 .offer.ro:hover{border-color:var(--line-strong)}
