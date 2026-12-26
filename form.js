@@ -89,7 +89,7 @@ var H = {
   incS:{fr:"Vous ne rédigez rien, vous ne remplissez aucun formulaire administratif et vous ne vous présentez devant aucun guichet.",
         tr:"Hiçbir metin yazmaz, hiçbir resmî form doldurmaz ve hiçbir gişeye gitmezsiniz."},
   inc:[
-    {t:{fr:"Les statuts",tr:"Ana sözleşme"},d:{fr:"Rédigés sur mesure selon la forme choisie — EURL, SARL, SASU ou SAS — et adaptés à votre activité réelle.",tr:"Seçtiğiniz biçime göre — EURL, SARL, SASU veya SAS — size özel hazırlanır ve gerçek faaliyetinize uyarlanır."}},
+    {t:{fr:"Les statuts",tr:"Ana sözleşme"},d:{fr:"Établis par un professionnel du droit habilité, ou fournis par vous. Je lui transmets vos réponses et je contrôle les noms, les adresses et les montants.",tr:"Yetkili bir hukuk uzmanı tarafından hazırlanır ya da siz sağlarsınız. Cevaplarınızı ona iletir; isimleri, adresleri ve tutarları kontrol ederim."}},
     {t:{fr:"Le prévisionnel pour la banque",tr:"Banka için öngörü tablosu"},d:{fr:"Si votre banque en demande un pour ouvrir le compte de dépôt de capital, je vous le prépare.",tr:"Bankanız sermaye hesabı açmak için isterse, sizin için hazırlarım."}},
     {t:{fr:"L’annonce légale",tr:"Resmî ilan"},d:{fr:"Rédigée et publiée dans un journal habilité de votre département, avec l’attestation de parution.",tr:"İlinizde yetkili bir gazetede yazılır, yayımlanır ve yayın belgesi alınır."}},
     {t:{fr:"Les déclarations obligatoires",tr:"Zorunlu beyanlar"},d:{fr:"Déclaration de non-condamnation, filiation, et déclaration des bénéficiaires effectifs — trois pièces où la moindre erreur fait rejeter le dossier.",tr:"Sabıkasızlık beyanı, soybağı ve gerçek faydalanıcı beyanı — en küçük hatanın dosyayı reddettirdiği üç belge."}},
@@ -115,8 +115,8 @@ var H = {
     {t:{fr:"Vous remplissez le questionnaire",tr:"Formu doldurursunuz"},
      d:{fr:"Neuf étapes : la société, vous, les associés éventuels, la fiscalité, puis les photos de vos pièces. Comptez un quart d’heure si vos documents sont à portée de main.",tr:"Dokuz adım: şirket, siz, varsa ortaklar, vergi tercihleri ve belgelerinizin fotoğrafları. Belgeleriniz elinizin altındaysa yaklaşık on beş dakika."},
      who:{fr:"Vous",tr:"Siz"}, moi:false},
-    {t:{fr:"Je rédige les statuts",tr:"Ana sözleşmeyi hazırlarım"},
-     d:{fr:"Dès réception du premier versement, je vous envoie les statuts et, si vous l’avez demandé, le prévisionnel pour la banque.",tr:"İlk ödeme alındığında ana sözleşmeyi ve talep ettiyseniz banka için öngörü tablosunu gönderirim."},
+    {t:{fr:"Vos statuts sont établis",tr:"Ana sözleşmeniz hazırlanır"},
+     d:{fr:"Dès réception du premier versement, votre dossier part chez le professionnel du droit habilité qui établit les statuts, sauf si vous fournissez les vôtres. Je vous les envoie et, si vous l’avez demandé, le prévisionnel pour la banque.",tr:"İlk ödeme alındığında dosyanız, ana sözleşmeyi hazırlayan yetkili hukuk uzmanına gider; kendi metniniz varsa onu kullanırız. Ana sözleşmeyi ve talep ettiyseniz banka için öngörü tablosunu size gönderirim."},
      who:{fr:"Moi",tr:"Ben"}, moi:true},
     {t:{fr:"Vous déposez le capital à la banque",tr:"Sermayeyi bankaya yatırırsınız"},
      d:{fr:"Avec les statuts signés, la banque ouvre le compte et vous délivre l’attestation de dépôt de capital. C’est le document qui débloque la suite.",tr:"İmzalı ana sözleşmeyle banka hesabı açar ve size sermaye yatırım belgesini verir. Devamını açan belge budur."},
@@ -919,8 +919,8 @@ var OFFERS = {
     sub:{fr:"d’honoraires, en deux versements",tr:"ücret, iki taksitte"},
     pay:[
       {n:{fr:"150 € minimum",tr:"En az 150 €"},
-       t:{fr:"<b>À la commande.</b> C’est ce versement qui déclenche mon travail : je ne rédige rien avant de l’avoir reçu. Il couvre la rédaction de vos statuts et, si vous le demandez, le prévisionnel pour la banque. Vous pouvez verser davantage, cela réduit d’autant le solde.",
-           tr:"<b>Sipariş anında.</b> İşimi başlatan ödeme budur: bu ödemeyi almadan hiçbir şey yazmam. Ana sözleşmenizin hazırlanmasını ve talep ederseniz banka öngörü tablosunu kapsar. Daha fazla ödeyebilirsiniz; bakiye o kadar azalır."}},
+       t:{fr:"<b>À la commande.</b> C’est ce versement qui déclenche mon travail : rien ne commence avant de l’avoir reçu. Il couvre la préparation de votre dossier, statuts compris, et, si vous le demandez, le prévisionnel pour la banque. Vous pouvez verser davantage, cela réduit d’autant le solde.",
+           tr:"<b>Sipariş anında.</b> İşimi başlatan ödeme budur: bu ödeme alınmadan hiçbir işlem başlamaz. Ana sözleşme dâhil dosyanızın hazırlanmasını ve talep ederseniz banka öngörü tablosunu kapsar. Daha fazla ödeyebilirsiniz; bakiye o kadar azalır."}},
       {n:{fr:"Le solde, soit 350 €",tr:"Bakiye, yani 350 €"},
        t:{fr:"<b>Au moment où vous m’enverrez votre attestation de dépôt de capital reçue de votre banque.</b> Tant que ce solde n’est pas réglé, je ne publie pas l’annonce légale et je ne dépose rien à l’INPI. Le dossier reste prêt, mais il ne part pas.",
            tr:"<b>Bankanızdan aldığınız sermaye yatırım belgesini bana gönderdiğiniz anda.</b> Bu bakiye ödenmediği sürece resmî ilanı yayımlamam ve INPI’ye hiçbir şey sunmam. Dosya hazır bekler ama gönderilmez."}}

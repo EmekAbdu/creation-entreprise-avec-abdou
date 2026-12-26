@@ -17,7 +17,9 @@ export function mentions(main) {
   Adresse : ${esc(E.adresse)}<br>
   SIREN : ${esc(E.siren)} · SIRET : ${esc(E.siret)} · ${esc(E.rcs)}<br>
   Directeur de la publication : Abdurrahman CAKIR<br>
-  Contact : par le <a href="/contact">formulaire de contact</a> ou par WhatsApp au ${esc(E.whatsapp)}.</p>
+  E-mail : <a href="mailto:contact@toutavendre.fr">contact@toutavendre.fr</a><br>
+  Téléphone (WhatsApp) : ${esc(E.whatsapp)}<br>
+  Vous pouvez aussi utiliser le <a href="/contact">formulaire de contact</a>.</p>
   <h2>Hébergement</h2>
   <p>Site : Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis.<br>
   Base de données et photos : Supabase Inc., serveurs situés à Francfort (Allemagne).<br>
@@ -25,7 +27,7 @@ export function mentions(main) {
   <h2>Contenus publiés par les utilisateurs</h2>
   <p>Les annonces, photos et messages sont publiés sous la seule responsabilité de leurs auteurs. Pour ces contenus, toutavendre agit en qualité d'hébergeur : nous retirons promptement tout contenu manifestement illicite qui nous est signalé. Pour signaler une annonce, utilisez le lien « Signaler cette annonce » présent sur chaque annonce, ou le <a href="/contact">formulaire de contact</a>.</p>
   <h2>Propriété intellectuelle</h2>
-  <p>Le nom et le logo toutavendre, ainsi que la présentation du site, sont protégés. Toute reproduction sans autorisation est interdite.</p>`);
+  <p>Le nom et le logo toutavendre, ainsi que la présentation du site, sont protégés. Toute reproduction sans autorisation est interdite.</p>`, '26 décembre 2026');
 }
 
 export function cgu(main) {

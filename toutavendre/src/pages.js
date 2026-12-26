@@ -1,3 +1,4 @@
+import { infosCategorieHtml, lireInfosCategorie } from './infos-categorie.js';
 import * as api from './api.js';
 import { esc, prix, versCentimes, depuis, moisAnnee, siretValide, $, $$, message, reduirePhoto, erreurLisible } from './outils.js';
 import { ICONES } from './icones.js';
@@ -378,6 +379,7 @@ export async function deposer(main, { params, aller }) {
         <div class="champ"><label for="categorie">Catégorie</label>
           <select id="categorie" name="categorie" required><option value="">Choisissez une catégorie</option>${cats.map(c => `<option value="${c.id}" ${a?.categorie_id === c.id ? 'selected' : ''}>${esc(c.nom)}</option>`).join('')}</select>
           ${pro ? `<span class="aide">Dans Services, vous pouvez présenter votre activité et citer l'adresse de votre site. <a href="/regles-de-diffusion" target="_blank">Voir les règles</a></span>` : ''}</div>
+        <div id="infos-categorie"></div>
         <div class="champ"><label for="description">Description</label>
           <textarea id="description" name="description" maxlength="4000" required placeholder="État, dimensions, défauts éventuels, raison de la vente, modalités de remise…">${esc(a?.description)}</textarea>
           <span class="aide"><span id="nb-car">0</span> / 4000 caractères</span></div>
@@ -448,6 +450,10 @@ export async function deposer(main, { params, aller }) {
   };
   dessinerPhotos();
   $('#categorie').addEventListener('change', dessinerPhotos);
+  const slugChoisi = () => cats.find(x => x.id === Number($('#categorie').value))?.slug;
+  // À la modification, ces lignes sont déjà dans la description : on ne les redemande pas.
+  const dessinerInfos = () => { $('#infos-categorie').innerHTML = a ? '' : infosCategorieHtml(slugChoisi()); };
+  $('#categorie').addEventListener('change', dessinerInfos); dessinerInfos();
   $('#fichiers').addEventListener('change', e => {
     const maxPhotos = droit().max, place = Math.max(0, maxPhotos - photos.length);
     const choisis = [...e.target.files];
@@ -530,6 +536,11 @@ export async function deposer(main, { params, aller }) {
     if (champs.description.length < 10) erreurs.push('La description doit contenir au moins 10 caractères.');
     if (Number.isNaN(champs.prix_centimes)) erreurs.push('Le prix doit être un nombre, par exemple 150 ou 12,50.');
     if (!champs.ville) erreurs.push('Indiquez la ville.');
+    if (!a && !cree) {
+      const infos = lireInfosCategorie(slugChoisi(), n => f.get(n));
+      if (infos.erreur) erreurs.push(infos.erreur);
+      else if (infos.texte) champs.description = `${infos.texte}\n\n${champs.description}`.slice(0, 4000);
+    }
     if (champs.code_postal && !/^\d{5}$/.test(champs.code_postal)) erreurs.push('Le code postal doit contenir 5 chiffres.');
     if (photos.length > droit().max) erreurs.push(`Cette catégorie accepte ${droit().max} photos. Retirez-en ${photos.length - droit().max}.`);
     if (erreurs.length) { message(erreurs[0], 'erreur'); return; }
