@@ -178,7 +178,8 @@
       (d.dirigeant_tel ? " · " + esc(d.dirigeant_tel) : "") +
       (d.dirigeant_email ? " · " + esc(d.dirigeant_email) : "") +
       "<br>Mentions manuscrites : <b>" + (d.autorisation ? "autorisation accordée" : "le client écrit lui-même") +
-      "</b>" + (d.autorisation ? " · conditions d'utilisation " + (d.usage_textes ? "acceptées" : "NON acceptées") : "");
+      "</b>" + (d.autorisation ? " · conditions d'utilisation " + (d.usage_textes ? "acceptées" : "NON acceptées") : "") +
+      "<br>Relu et validé par le client : <b>" + (d.reponses && d.reponses._brut && d.reponses._brut.reluLe ? "oui, le " + new Date(d.reponses._brut.reluLe).toLocaleString("fr-FR") : "non") + "</b>";
     b.appendChild(head);
 
     // suivi

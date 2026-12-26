@@ -74,10 +74,10 @@ function todayFR(){ var d=new Date(); return String(d.getDate()).padStart(2,"0")
 /* ====================== page d'accueil ====================== */
 var H = {
   kicker:{fr:"Création de société · France",tr:"Şirket kuruluşu · Fransa"},
-  h1:{fr:"Votre société créée dans les règles, sans que vous ayez à comprendre les formalités.",
-      tr:"Şirketiniz kurallara uygun biçimde kurulsun; formaliteleri anlamak zorunda kalmadan."},
-  lede:{fr:"Je m’appelle Abdou et je monte des dossiers de création d’entreprise avec COMPTARAPIDE, à distance, partout en France. Vous répondez à un questionnaire, vous photographiez vos pièces, et <b>je m’occupe du reste</b> : statuts, annonce légale, dépôt de capital, guichet unique INPI, jusqu’à votre extrait Kbis.",
-        tr:"Adım Abdou. COMPTARAPIDE’de, Fransa’nın her yeri için uzaktan şirket kuruluş dosyaları hazırlıyorum. Siz bir formu doldurur, belgelerinizi fotoğraflarsınız; <b>gerisini ben hallederim</b>: ana sözleşme, resmî ilan, sermaye yatırımı, INPI tek pencere ve Kbis belgeniz."},
+  h1:{fr:"Votre société créée pas à pas, avec quelqu’un à vos côtés pour les formalités.",
+      tr:"Şirketinizi adım adım kurun; formalitelerde yanınızda biri olsun."},
+  lede:{fr:"Je m’appelle Abdou et je monte des dossiers de création d’entreprise avec COMPTARAPIDE, à distance, partout en France. Vous répondez à un questionnaire et vous photographiez vos pièces. <b>Vous relisez vos documents, vous les validez et vous les signez.</b> Je m’occupe des formalités : annonce légale, dépôt au guichet unique INPI et suivi jusqu’à votre extrait Kbis.",
+        tr:"Adım Abdou. COMPTARAPIDE’de, Fransa’nın her yeri için uzaktan şirket kuruluş dosyaları hazırlıyorum. Siz bir formu doldurur, belgelerinizi fotoğraflarsınız. <b>Belgelerinizi okur, onaylar ve imzalarsınız.</b> Formaliteleri ben yürütürüm: resmî ilan, INPI tek pencereye başvuru ve Kbis belgenize kadar takip."},
   start:{fr:"Commencer mon dossier",tr:"Dosyamı başlatmak istiyorum"},
   resume:{fr:"Reprendre mon dossier",tr:"Dosyama devam et"},
   callme:{fr:"Appelez-moi, on le remplit ensemble",tr:"Beni arayın, birlikte dolduralım"},
@@ -86,10 +86,10 @@ var H = {
   meta3:{fr:"Vos réponses restent sur votre téléphone tant que vous n’envoyez pas",tr:"Göndermediğiniz sürece cevaplarınız telefonunuzda kalır"},
 
   incH:{fr:"Ce que je prends en charge",tr:"Neleri üstleniyorum"},
-  incS:{fr:"Vous ne rédigez rien, vous ne remplissez aucun formulaire administratif et vous ne vous présentez devant aucun guichet.",
-        tr:"Hiçbir metin yazmaz, hiçbir resmî form doldurmaz ve hiçbir gişeye gitmezsiniz."},
+  incS:{fr:"Vous décidez, vous relisez et vous signez. Je m’occupe des formalités, sans que vous ayez à vous déplacer.",
+        tr:"Siz karar verir, okur ve imzalarsınız. Formaliteleri ben yürütürüm, hiçbir gişeye gitmezsiniz."},
   inc:[
-    {t:{fr:"Les statuts",tr:"Ana sözleşme"},d:{fr:"Établis par un professionnel du droit habilité, ou fournis par vous. Je lui transmets vos réponses et je contrôle les noms, les adresses et les montants.",tr:"Yetkili bir hukuk uzmanı tarafından hazırlanır ya da siz sağlarsınız. Cevaplarınızı ona iletir; isimleri, adresleri ve tutarları kontrol ederim."}},
+    {t:{fr:"Les statuts",tr:"Ana sözleşme"},d:{fr:"Créés à partir de vos réponses, sur un modèle, ou fournis par vous. Vous les relisez et vous les validez avant de signer. Je contrôle les noms, les adresses et les montants.",tr:"Cevaplarınızdan, bir örnek metin üzerinde oluşturulur ya da siz sağlarsınız. İmzadan önce okur ve onaylarsınız. İsimleri, adresleri ve tutarları kontrol ederim."}},
     {t:{fr:"Le prévisionnel pour la banque",tr:"Banka için öngörü tablosu"},d:{fr:"Si votre banque en demande un pour ouvrir le compte de dépôt de capital, je vous le prépare.",tr:"Bankanız sermaye hesabı açmak için isterse, sizin için hazırlarım."}},
     {t:{fr:"L’annonce légale",tr:"Resmî ilan"},d:{fr:"Rédigée et publiée dans un journal habilité de votre département, avec l’attestation de parution.",tr:"İlinizde yetkili bir gazetede yazılır, yayımlanır ve yayın belgesi alınır."}},
     {t:{fr:"Les déclarations obligatoires",tr:"Zorunlu beyanlar"},d:{fr:"Déclaration de non-condamnation, filiation, et déclaration des bénéficiaires effectifs — trois pièces où la moindre erreur fait rejeter le dossier.",tr:"Sabıkasızlık beyanı, soybağı ve gerçek faydalanıcı beyanı — en küçük hatanın dosyayı reddettirdiği üç belge."}},
@@ -101,13 +101,13 @@ var H = {
   helpS:{fr:"C’est le point sur lequel je veux être clair : ce questionnaire n’est pas un mur. Il existe pour aller vite quand vous êtes à l’aise, pas pour vous laisser bloqué.",
          tr:"Net olmak istediğim nokta şu: bu form bir duvar değildir. Rahat olduğunuzda hızlı ilerlemek içindir, sizi tıkamak için değil."},
   help1t:{fr:"Pendant que vous remplissez",tr:"Siz doldururken"},
-  help1d:{fr:"Une question sur l’objet social, le capital, le régime de TVA, ou simplement sur ce qu’on attend de vous dans une case ? Écrivez-moi sur WhatsApp, je réponds et vous continuez. Vous pouvez aussi fermer la page et reprendre plus tard : votre brouillon reste enregistré sur votre appareil.",
-          tr:"Faaliyet konusu, sermaye, KDV rejimi ya da bir alanda sizden ne istendiği hakkında bir soru mu var? WhatsApp’tan yazın, cevaplayayım, siz devam edin. Sayfayı kapatıp sonra da dönebilirsiniz: taslağınız cihazınızda saklanır."},
-  help2t:{fr:"Ou je le remplis à votre place",tr:"Ya da sizin yerinize ben doldururum"},
-  help2d:{fr:"Si vous préférez ne pas le faire vous-même — parce que vous n’êtes pas à l’aise avec l’écrit, avec le français administratif, ou simplement parce que vous n’avez pas le temps — appelez-moi. On le remplit ensemble au téléphone, ou vous m’envoyez vos pièces et je m’en charge entièrement. Cela ne coûte pas plus cher.",
-          tr:"Kendiniz yapmak istemiyorsanız — yazışmakta veya resmî Fransızcada zorlanıyorsanız ya da vaktiniz yoksa — beni arayın. Telefonda birlikte doldururuz veya belgelerinizi bana gönderirsiniz, tamamını ben üstlenirim. Bu ek ücrete tabi değildir."},
+  help1d:{fr:"Vous ne savez pas ce qu’on attend de vous dans une case, ou quelle pièce fournir ? Écrivez-moi sur WhatsApp, je réponds et vous continuez. Vous pouvez aussi fermer la page et reprendre plus tard : votre brouillon reste enregistré sur votre appareil.",
+          tr:"Bir alanda sizden ne istendiğini ya da hangi belgeyi vermeniz gerektiğini bilmiyor musunuz? WhatsApp’tan yazın, cevaplayayım, siz devam edin. Sayfayı kapatıp sonra da dönebilirsiniz: taslağınız cihazınızda saklanır."},
+  help2t:{fr:"Ou on le remplit ensemble",tr:"Ya da birlikte doldururuz"},
+  help2d:{fr:"Si vous préférez ne pas le faire vous-même — parce que vous n’êtes pas à l’aise avec l’écrit, avec le français administratif, ou simplement parce que vous n’avez pas le temps — appelez-moi. Vous me donnez vos réponses au téléphone, je les note, puis vous relisez et vous validez. Cela ne coûte pas plus cher.",
+          tr:"Kendiniz yapmak istemiyorsanız — yazışmakta veya resmî Fransızcada zorlanıyorsanız ya da vaktiniz yoksa — beni arayın. Cevaplarınızı telefonda verirsiniz, ben not ederim; sonra siz okur ve onaylarsınız. Bu ek ücrete tabi değildir."},
   help1tag:{fr:"Assistance",tr:"Destek"},
-  help2tag:{fr:"Prise en charge complète",tr:"Tam hizmet"},
+  help2tag:{fr:"Au téléphone",tr:"Telefonda"},
   waBtn:{fr:"Écrire sur WhatsApp",tr:"WhatsApp’tan yazın"},
 
   flowH:{fr:"Comment ça se passe",tr:"Süreç nasıl işler"},
@@ -115,8 +115,8 @@ var H = {
     {t:{fr:"Vous remplissez le questionnaire",tr:"Formu doldurursunuz"},
      d:{fr:"Neuf étapes : la société, vous, les associés éventuels, la fiscalité, puis les photos de vos pièces. Comptez un quart d’heure si vos documents sont à portée de main.",tr:"Dokuz adım: şirket, siz, varsa ortaklar, vergi tercihleri ve belgelerinizin fotoğrafları. Belgeleriniz elinizin altındaysa yaklaşık on beş dakika."},
      who:{fr:"Vous",tr:"Siz"}, moi:false},
-    {t:{fr:"Vos statuts sont établis",tr:"Ana sözleşmeniz hazırlanır"},
-     d:{fr:"Dès réception du premier versement, votre dossier part chez le professionnel du droit habilité qui établit les statuts, sauf si vous fournissez les vôtres. Je vous les envoie et, si vous l’avez demandé, le prévisionnel pour la banque.",tr:"İlk ödeme alındığında dosyanız, ana sözleşmeyi hazırlayan yetkili hukuk uzmanına gider; kendi metniniz varsa onu kullanırız. Ana sözleşmeyi ve talep ettiyseniz banka için öngörü tablosunu size gönderirim."},
+    {t:{fr:"Vous relisez et vous validez vos statuts",tr:"Ana sözleşmenizi okur ve onaylarsınız"},
+     d:{fr:"Dès réception du premier versement, vos statuts sont créés à partir de vos réponses, sauf si vous fournissez les vôtres. Je vous les envoie pour relecture, avec le prévisionnel pour la banque si vous l’avez demandé. Vous corrigez, vous validez, puis vous signez.",tr:"İlk ödeme alındığında ana sözleşmeniz cevaplarınızdan oluşturulur; kendi metniniz varsa onu kullanırız. Okumanız için size gönderirim, talep ettiyseniz banka için öngörü tablosunu da eklerim. Düzeltir, onaylar, sonra imzalarsınız."},
      who:{fr:"Moi",tr:"Ben"}, moi:true},
     {t:{fr:"Vous déposez le capital à la banque",tr:"Sermayeyi bankaya yatırırsınız"},
      d:{fr:"Avec les statuts signés, la banque ouvre le compte et vous délivre l’attestation de dépôt de capital. C’est le document qui débloque la suite.",tr:"İmzalı ana sözleşmeyle banka hesabı açar ve size sermaye yatırım belgesini verir. Devamını açan belge budur."},
@@ -235,14 +235,14 @@ var STEPS = [
   { id:"fiscal", nm:{fr:"Fiscalité & banque",tr:"Vergi & banka"},
     eyebrow:{fr:"Étape 5",tr:"Adım 5"},
     h:{fr:"Options fiscales, TVA et banque",tr:"Vergi, KDV ve banka"},
-    lede:{fr:"Ces choix sont demandés au moment du dépôt INPI et engagent la société pour plusieurs exercices. En cas de doute, choisissez « À décider ensemble » : nous en parlerons avant le dépôt.",tr:"Bu tercihler INPI başvurusunda sorulur ve şirketi birkaç mali yıl bağlar. Emin değilseniz « Birlikte karar verilecek » seçin: başvurudan önce konuşuruz."},
+    lede:{fr:"Ces choix sont demandés au moment du dépôt INPI et engagent la société pour plusieurs exercices. C’est vous qui choisissez. En cas de doute, cochez « Je ne sais pas encore » : je vous envoie les fiches officielles, et un expert-comptable ou un avocat peut vous conseiller.",tr:"Bu tercihler INPI başvurusunda sorulur ve şirketi birkaç mali yıl bağlar. Seçim sizindir. Emin değilseniz « Henüz bilmiyorum » seçin: size resmî bilgi sayfalarını gönderirim; bir mali müşavir veya avukat size danışmanlık yapabilir."},
     fields:[
       {k:"impot", type:"radio", req:true, full:true, l:{fr:"Imposition des bénéfices",tr:"Kârın vergilendirilmesi"},
-        opts:[{v:"IS",l:{fr:"Impôt sur les sociétés (IS)",tr:"Kurumlar vergisi (IS)"}},{v:"IR",l:{fr:"Impôt sur le revenu (IR)",tr:"Gelir vergisi (IR)"}},{v:"À décider",l:{fr:"À décider ensemble",tr:"Birlikte karar verilecek"}}]},
+        opts:[{v:"IS",l:{fr:"Impôt sur les sociétés (IS)",tr:"Kurumlar vergisi (IS)"}},{v:"IR",l:{fr:"Impôt sur le revenu (IR)",tr:"Gelir vergisi (IR)"}},{v:"À décider",l:{fr:"Je ne sais pas encore",tr:"Henüz bilmiyorum"}}]},
       {k:"regimeBIC", type:"radio", req:true, full:true, l:{fr:"Régime d’imposition",tr:"Vergilendirme rejimi"},
-        opts:[{v:"Réel simplifié",l:{fr:"Réel simplifié",tr:"Basitleştirilmiş gerçek usul"}},{v:"Réel normal",l:{fr:"Réel normal",tr:"Normal gerçek usul"}},{v:"À décider",l:{fr:"À décider ensemble",tr:"Birlikte karar verilecek"}}]},
+        opts:[{v:"Réel simplifié",l:{fr:"Réel simplifié",tr:"Basitleştirilmiş gerçek usul"}},{v:"Réel normal",l:{fr:"Réel normal",tr:"Normal gerçek usul"}},{v:"À décider",l:{fr:"Je ne sais pas encore",tr:"Henüz bilmiyorum"}}]},
       {k:"tva", type:"radio", req:true, full:true, l:{fr:"Régime de TVA",tr:"KDV rejimi"},
-        opts:[{v:"Franchise en base",l:{fr:"Franchise en base (pas de TVA)",tr:"Muafiyet (KDV yok)"}},{v:"Réel normal trimestriel",l:{fr:"TVA déclarée chaque trimestre (CA3)",tr:"Üç ayda bir KDV beyanı (CA3)"}},{v:"Réel normal",l:{fr:"TVA déclarée chaque mois (CA3)",tr:"Aylık KDV beyanı (CA3)"}},{v:"À décider",l:{fr:"À décider ensemble",tr:"Birlikte karar verilecek"}}]},
+        opts:[{v:"Franchise en base",l:{fr:"Franchise en base (pas de TVA)",tr:"Muafiyet (KDV yok)"}},{v:"Réel normal trimestriel",l:{fr:"TVA déclarée chaque trimestre (CA3)",tr:"Üç ayda bir KDV beyanı (CA3)"}},{v:"Réel normal",l:{fr:"TVA déclarée chaque mois (CA3)",tr:"Aylık KDV beyanı (CA3)"}},{v:"À décider",l:{fr:"Je ne sais pas encore",tr:"Henüz bilmiyorum"}}]},
       {k:"tvaIntra", type:"radio", req:true, full:true, l:{fr:"Opérations avec l’étranger prévues ?",tr:"Yurt dışı işlemleri planlanıyor mu?"}, h:{fr:"Achats ou ventes dans l’UE ou hors UE : un n° de TVA intracommunautaire sera demandé.",tr:"AB içi veya dışı alım-satım: AB KDV numarası talep edilecektir."}, opts:[{v:"Non",l:S.no},{v:"Oui",l:S.yes}]},
       {sep:{fr:"Dépôt du capital",tr:"Sermaye yatırımı"}},
       {k:"banque", type:"text", req:true, full:true, l:{fr:"Banque ou plateforme choisie pour le dépôt de capital",tr:"Sermaye yatırımı için seçilen banka veya platform"}, h:{fr:"Le dépôt se fait avant la signature définitive des statuts. L’attestation de dépôt est indispensable au dépôt INPI.",tr:"Yatırım, ana sözleşmenin nihai imzasından önce yapılır. Yatırım belgesi INPI başvurusu için zorunludur."}},
@@ -824,8 +824,8 @@ function panelMentions(host){
   how.appendChild(h2);
   var p2 = el("div","note info");
   p2.innerHTML = LANG==="fr"
-    ? "Si vous ne voulez ni imprimer ni insérer les mentions vous-même, vous m’en donnez l’<b>autorisation expresse</b> en cochant la case ci-dessous. Vous écrivez alors chaque mention sur une feuille blanche, vous la photographiez ici, et je l’insère à la bonne place dans chaque document."
-    : "Yazdırmak veya ibareleri kendiniz eklemek istemiyorsanız, aşağıdaki kutuyu işaretleyerek bana <b>açık yetki</b> verirsiniz. Her ibareyi beyaz bir kâğıda yazar, burada fotoğraflarsınız; ben de her belgede doğru yere yerleştiririm.";
+    ? "Si vous ne voulez ni imprimer ni insérer les mentions vous-même, vous m’en donnez l’<b>autorisation expresse</b> en cochant la case ci-dessous. Vous écrivez alors chaque mention sur une feuille blanche, vous la photographiez ici, et je l’insère à la bonne place dans chaque document, après votre relecture et votre accord écrit."
+    : "Yazdırmak veya ibareleri kendiniz eklemek istemiyorsanız, aşağıdaki kutuyu işaretleyerek bana <b>açık yetki</b> verirsiniz. Her ibareyi beyaz bir kâğıda yazar, burada fotoğraflarsınız; siz belgeleri okuyup yazılı onay verdikten sonra ben de doğru yere yerleştiririm.";
   how.appendChild(p2);
   host.appendChild(how);
 
@@ -834,8 +834,8 @@ function panelMentions(host){
   var c1 = document.createElement("input"); c1.type="checkbox"; c1.id="autorisation_expresse"; c1.checked=!!D.ans.autorisation;
   var t1 = el("div","t");
   t1.innerHTML = LANG==="fr"
-    ? "<b>Autorisation expresse.</b> J’autorise expressément COMPTARAPIDE à reporter, en mon nom et pour mon compte, les mentions manuscrites et ma signature sur les documents de constitution de ma société, à partir des photographies que je fournis ci-dessous. Cette autorisation vaut mandat exprès et me dispense d’imprimer et de remplir moi-même les documents."
-    : "<b>Açık yetki.</b> Aşağıda sunduğum fotoğraflardan hareketle, şirketimin kuruluş belgelerine el yazısı ibareleri ve imzamı adıma ve hesabıma aktarması için COMPTARAPIDE’a açıkça yetki veriyorum. Bu yetki açık vekâlet niteliğindedir ve belgeleri kendim yazdırıp doldurma yükümlülüğümü ortadan kaldırır.";
+    ? "<b>Autorisation expresse.</b> J’autorise expressément COMPTARAPIDE à reporter, en mon nom et pour mon compte, les mentions manuscrites et ma signature sur les documents de constitution de ma société, à partir des photographies que je fournis ci-dessous. <b>COMPTARAPIDE ne le fait qu’après m’avoir envoyé les documents terminés et reçu mon accord écrit sur chacun d’eux.</b> Cette autorisation vaut mandat exprès et me dispense d’imprimer et de remplir moi-même les documents."
+    : "<b>Açık yetki.</b> Aşağıda sunduğum fotoğraflardan hareketle, şirketimin kuruluş belgelerine el yazısı ibareleri ve imzamı adıma ve hesabıma aktarması için COMPTARAPIDE’a açıkça yetki veriyorum. <b>COMPTARAPIDE bunu yalnızca tamamlanmış belgeleri bana gönderdikten ve her biri için yazılı onayımı aldıktan sonra yapar.</b> Bu yetki açık vekâlet niteliğindedir ve belgeleri kendim yazdırıp doldurma yükümlülüğümü ortadan kaldırır.";
   c1.addEventListener("change",function(){ D.ans.autorisation=c1.checked; if(!c1.checked) D.ans.usageTextes=false; save(); rerender(); });
   l1.appendChild(c1); l1.appendChild(t1);
   s1.appendChild(l1);
@@ -1095,7 +1095,8 @@ function panelRecap(host){
     ca.appendChild(okb);
   }
 
-  var bigrow = el("div"); bigrow.style.display="flex"; bigrow.style.flexWrap="wrap"; bigrow.style.gap="10px";
+  ca.appendChild(caseValidation());
+  var bigrow = el("div"); bigrow.style.marginTop="14px"; bigrow.style.display="flex"; bigrow.style.flexWrap="wrap"; bigrow.style.gap="10px";
 
   var bSend = el("button","btn prim", D.ans._sent && D.ans._sent.ref
     ? (LANG==="fr"?"Renvoyer le dossier mis à jour":"Güncellenen dosyayı yeniden gönder")
@@ -1224,7 +1225,31 @@ function showProgress(txt, pct){
 }
 function hideProgress(){ var p=document.getElementById("sendprog"); if(p) p.hidden=true; }
 
+/* Le client relit et valide : date et texte de la validation partent avec le dossier. */
+var VALIDATION = {
+  fr:"<b>J’ai relu et je valide.</b> Les réponses et les choix ci-dessus sont les miens. Je relirai mes statuts et mes documents avant de les signer. Je donne mandat à COMPTARAPIDE pour publier l’annonce légale et déposer mon dossier au guichet unique, une fois mes documents signés. Je sais que COMPTARAPIDE ne donne pas de conseil juridique ou fiscal.",
+  tr:"<b>Okudum ve onaylıyorum.</b> Yukarıdaki cevaplar ve seçimler bana aittir. Ana sözleşmemi ve belgelerimi imzalamadan önce okuyacağım. Belgelerim imzalandıktan sonra resmî ilanı yayımlaması ve dosyamı tek pencereye sunması için COMPTARAPIDE’a vekâlet veriyorum. COMPTARAPIDE’ın hukuki veya vergisel danışmanlık vermediğini biliyorum."
+};
+/* Une réponse changée après coup annule la validation : il faut relire et cocher de nouveau. */
+function empreinte(){ return JSON.stringify([D.ans.formule, collectSummary()]); }
+function estValide(){ return !!D.ans.relu && D.ans._reluEmpreinte===empreinte(); }
+function caseValidation(){
+  if(D.ans.relu && !estValide()){ D.ans.relu=false; D.ans.reluLe=null; D.ans.reluTexte=null; save(); }
+  var l = el("label","check"+(D.ans.relu?" lit":"")); l.style.marginTop="16px";
+  var c = document.createElement("input"); c.type="checkbox"; c.id="relu_valide"; c.checked=!!D.ans.relu;
+  var x = el("div","t"); x.innerHTML = t(VALIDATION);
+  c.addEventListener("change",function(){
+    D.ans.relu = c.checked; D.ans.reluLe = c.checked ? new Date().toISOString() : null;
+    D.ans.reluTexte = c.checked ? t(VALIDATION).replace(/<[^>]+>/g,"") : null;
+    D.ans._reluEmpreinte = c.checked ? empreinte() : null;
+    save(); rerender();
+  });
+  l.appendChild(c); l.appendChild(x);
+  return l;
+}
+
 function sendDossier(btn){
+  if(!estValide()){ toast(LANG==="fr"?"Cochez « J’ai relu et je valide » avant d’envoyer.":"Göndermeden önce « Okudum ve onaylıyorum » kutusunu işaretleyin."); var z=$("relu_valide"); if(z) z.focus(); return; }
   if(!window.CRDB || !CRDB.configured()){
     toast(LANG==="fr" ? "L’envoi n’est pas encore configuré. Utilisez la copie .zip." : "Gönderim henüz yapılandırılmadı. .zip kopyasını kullanın.");
     return;
