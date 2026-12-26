@@ -1034,8 +1034,8 @@ function panelRecap(host){
   host.appendChild(el("div","eyebrow", LANG==="fr"?"Étape 9 — dernière":"Adım 9 — son"));
   host.appendChild(el("h2","h-step", LANG==="fr"?"Vérifiez, puis envoyez-moi le dossier":"Kontrol edin, sonra dosyayı bana gönderin"));
   host.appendChild(el("p","lede", LANG==="fr"
-    ? "Relisez le récapitulatif. Le bouton ci-dessous rassemble vos réponses et toutes vos photos dans un seul fichier ZIP : enregistrez-le, puis envoyez-le-moi par WhatsApp ou par e-mail."
-    : "Özeti gözden geçirin. Aşağıdaki düğme, cevaplarınızı ve tüm fotoğraflarınızı tek bir ZIP dosyasında toplar: kaydedin, sonra bana WhatsApp veya e-posta ile gönderin."));
+    ? "Relisez le récapitulatif, cochez « J’ai relu et je valide », puis envoyez le dossier. Je le reçois directement, avec vos photos. Vous pouvez aussi en garder une copie."
+    : "Özeti okuyun, « Okudum ve onaylıyorum » kutusunu işaretleyin, sonra dosyayı gönderin. Fotoğraflarınızla birlikte doğrudan bana ulaşır. Dilerseniz bir kopyasını da saklayabilirsiniz."));
 
   // completeness
   var miss = [];
