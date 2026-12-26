@@ -28,7 +28,7 @@ h2 { font-size: 1.25rem; }
 h3 { font-size: 1.05rem; }
 .cache { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .conteneur { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
-main.conteneur { padding-top: 20px; padding-bottom: 48px; min-height: 60vh; }
+main.conteneur { padding-top: 20px; padding-bottom: 48px; min-height: 100vh; }
 .gris { color: var(--gris); }
 .petit { font-size: .875rem; }
 
@@ -46,7 +46,7 @@ main.conteneur { padding-top: 20px; padding-bottom: 48px; min-height: 60vh; }
 .nav-compte svg { width: 22px; height: 22px; }
 .pastille { position: absolute; top: 2px; right: 8px; background: var(--orange); color: #fff; font-size: .7rem; font-weight: 700; border-radius: 999px; min-width: 18px; height: 18px; display: grid; place-items: center; padding: 0 5px; }
 .bande-categories { border-top: 1px solid var(--bord); }
-.bande-categories .conteneur { display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; }
+.bande-categories .conteneur { min-height: 43px; display: flex; gap: 20px; overflow-x: auto; scrollbar-width: none; }
 .bande-categories a { white-space: nowrap; padding: 10px 0; font-size: .9rem; text-decoration: none; color: var(--gris); border-bottom: 2px solid transparent; }
 .bande-categories a:hover, .bande-categories a.actif { color: var(--texte); border-bottom-color: var(--orange); }
 
@@ -290,3 +290,6 @@ dialog::backdrop { background: rgba(0,0,0,.4); }
 @media print { .entete, .pied, .non-imprime, .cache { display: none !important; } body { background: #fff; } .facture { border: 0; box-shadow: none; max-width: none; } }
 
 #form-annonce { scroll-margin-top: 130px; }
+
+/* Avant le chargement du site, le texte d'attente occupe l'écran : rien ne bouge ensuite */
+#app > main:first-child { min-height: 100vh; }

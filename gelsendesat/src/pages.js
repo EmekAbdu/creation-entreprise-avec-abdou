@@ -76,7 +76,7 @@ export async function accueil(main, { aller }) {
   main.innerHTML = `
   <section class="acilis">
     <div class="acilis-ic">
-      <h1>Gel, sen <br>de sat.</h1>
+      <h1>Gel, sen <br>de sat.<span class="h1-suite">Ücretsiz ilan ver, ikinci el al sat</span></h1>
       <form class="etiket-form" id="form-hizli" novalidate>
         <span class="etiket-delik" aria-hidden="true"></span>
         <div class="etiket-alan etiket-urun"><label for="h-baslik">Ne satıyorsunuz?</label>

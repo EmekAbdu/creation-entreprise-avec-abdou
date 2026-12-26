@@ -177,7 +177,7 @@ button.row:hover{background:var(--pink-50);transform:translateY(-1px)}
 .closing .btn{border-color:#fff;color:#fff;background:transparent}
 .closing .btn--primary{background:#fff;color:var(--coral-d);box-shadow:0 20px 40px -18px rgba(42,27,34,.5)}
 .closing .logo{color:#fff}
-.foot{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:24px}
+.foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:24px}
 .foot h3{font:800 13px/1.4 var(--text);letter-spacing:.06em;text-transform:uppercase;color:#ffe2d6;margin-bottom:10px}
 .foot a,.foot button{display:block;color:#fff;text-decoration:none;padding:6px 0;font:600 16px/1.4 var(--text);background:none;border:0;cursor:pointer;text-align:left}
 .foot a:hover,.foot button:hover{text-decoration:underline}
@@ -343,3 +343,8 @@ html[lang=tr]{--display:"Baloo 2","Nunito",system-ui,sans-serif}
   .chat__head .back { white-space: nowrap; }
 }
 @media (max-width:380px){.nav .wrap,.nav__actions{gap:8px}.nav .logo{gap:7px;font-size:20px}.nav .logo img{width:32px;height:32px}.nav .btn{padding:0 11px}}
+
+/* Pages d'arrivée (guides) */
+.guide-page{padding:calc(var(--nav) + 56px) 0 80px;background:#fff}.guide-page article{max-width:720px;margin:0 auto}.guide-page h1{font-size:clamp(32px,5vw,50px);line-height:1.1;margin:0 0 22px;text-wrap:balance}.guide-page h2{font-size:26px;line-height:1.2;margin:42px 0 12px}
+.guide-page p,.guide-page li{font-size:18px;line-height:1.6}.guide-page p{margin:0 0 14px}.guide-page ul,.guide-page ol{padding-left:24px;margin:0 0 14px}.guide-page ul{list-style:disc}.guide-page ol{list-style:decimal}.guide-page li{margin:8px 0}.guide-page article a:not(.btn){color:#b3204d;text-decoration:underline}.guide-page .btn-row{margin-top:26px}.guide-page .guide-note{font-size:15px;color:#6b5560;margin-top:12px}
+.prose .titre{font-size:clamp(32px,4vw,48px);margin-bottom:20px}

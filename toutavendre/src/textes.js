@@ -3,7 +3,7 @@
 export const T = {
   code: 'toutavendre', nom: 'toutavendre', url: 'https://toutavendre.fr', langue: 'fr-FR', locale: 'fr_FR', devise: 'EUR', image: 'https://toutavendre.fr/partage.png',
   dossier: 'annonces', champTri: 'remontee_le', expire: true,
-  accueil: { titre: "toutavendre — Petites annonces gratuites : achat, vente d'occasion entre particuliers", desc: "Site de petites annonces gratuites : déposez votre annonce en 2 minutes et vendez d'occasion partout en France. Voitures, immobilier, meubles, téléphones, vêtements, entre particuliers et professionnels.",
+  accueil: { titre: "Petites annonces gratuites en France — toutavendre", desc: "Déposez votre annonce gratuite en 2 minutes et vendez partout en France : voitures, meubles, téléphones, vêtements, services. Particuliers et professionnels.",
     h1: 'Achetez et vendez partout en France', texte: "Petites annonces entre particuliers et professionnels. Le dépôt est gratuit pour les particuliers : quelques photos, un prix, votre ville, et l'annonce part en ligne après vérification des photos." },
   toutes: { titre: "Toutes les annonces d'occasion en France", desc: "Les dernières petites annonces déposées partout en France par des particuliers et des professionnels. Filtrez par catégorie, par ville et par prix.", h1: 'Toutes les annonces' },
   categories: {

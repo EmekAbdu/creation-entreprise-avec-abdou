@@ -12,7 +12,7 @@ const dateLongue = d => new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', {
 export { articles, dateLongue };
 
 export const pages = [
-{ url: '/', titre: 'Vérifier une entreprise : fiche SIREN gratuite et alertes | kbis-pascher.fr', desc: 'Recherchez une entreprise par nom, SIREN ou dirigeant : identité, dirigeants, adresse, activité, chiffres publiés. 5 fiches gratuites par jour, en PDF.', html: `
+{ url: '/', titre: 'Vérifier une entreprise : fiche SIREN gratuite et alertes', desc: 'Recherchez une entreprise par nom, SIREN ou dirigeant : identité, dirigeants, adresse, activité, chiffres publiés. 5 fiches gratuites par jour, en PDF.', html: `
 <section class="ouverture"><div class="cadre ouverture-in">
 <div><h1>Vérifiez une entreprise avant de vous engager</h1>
 <p class="chapo">Tapez un nom, un SIREN ou un dirigeant. Sa fiche s’affiche tout de suite.</p>
@@ -38,7 +38,7 @@ ${barre('q-accueil')}
 <figure class="exemple"><div class="papier courrier"><p class="objet">Une entreprise a changé</p>
 <p><strong>Votre fournisseur</strong> (exemple)</p>
 <dl class="lignes">${l('Dirigeant, avant', 'Mme Martin, gérante')}${l('Dirigeant, maintenant', 'M. Bernard, gérant')}${l('Siège, avant', 'Lyon')}${l('Siège, maintenant', 'Marseille')}</dl></div><figcaption>Exemple d’alerte reçue par e-mail.</figcaption></figure>
-<div><h2>Soyez prévenu quand une entreprise change</h2><p>Avec l’abonnement, choisissez jusqu’à 50 entreprises : clients, fournisseurs, sous-traitants. Nous relisons leurs données publiques chaque jour et nous vous écrivons si l’adresse, les dirigeants, l’activité ou l’état changent.</p><p><a class="btn" href="/abonnement/">Essayer les alertes</a></p></div>
+<div><h2>Vous travaillez avec des sous-traitants ?</h2><p>À partir de 5 000 € HT, la loi vous demande de vérifier votre sous-traitant à la signature, puis tous les six mois. <a href="/verifier-un-sous-traitant/">Voir la liste des documents</a>.</p><h2>Soyez prévenu quand une entreprise change</h2><p>Avec l’abonnement, choisissez jusqu’à 50 entreprises : clients, fournisseurs, sous-traitants. Nous relisons leurs données publiques chaque jour et nous vous écrivons si l’adresse, les dirigeants, l’activité ou l’état changent.</p><p><a class="btn" href="/abonnement/">Essayer les alertes</a></p></div>
 </div></section>
 
 <section class="bloc" id="tarifs"><div class="cadre">
@@ -59,8 +59,8 @@ ${barre('q-accueil')}
 </div></section>
 
 <section class="bloc"><div class="cadre deux">
-<div><h2>Besoin d’un Kbis officiel ?</h2></div>
-<div class="prose"><p>Seul le greffe du tribunal de commerce délivre un extrait Kbis. Il se commande sur Infogreffe. Nos fiches ne le remplacent pas quand une administration ou une banque vous en demande un.</p><p><a href="/commander-un-kbis-officiel/">Où commander un Kbis officiel</a></p></div>
+<div><h2>Vous cherchez un Kbis pas cher ?</h2></div>
+<div class="prose"><p>Le tarif officiel est de 3,06 € par voie électronique, sur Infogreffe. Pour votre propre société, le Kbis est gratuit sur MonIdenum. Au-dessus de ces prix, vous payez un intermédiaire.</p><p>Seul le greffe délivre un extrait Kbis. Nos fiches ne le remplacent pas quand une administration ou une banque vous en demande un.</p><p><a href="/kbis-pas-cher/">Kbis pas cher : tous les prix officiels</a></p></div>
 </div></section>
 
 <section class="bloc fond"><div class="cadre deux">
@@ -83,14 +83,14 @@ ${barre('q-accueil')}
 <ul class="services">${services.map(([u, n, t]) => `<li>${lienExt(u, n)}<span>${t}</span></li>`).join('')}</ul>
 </div></section>` },
 
-{ url: '/recherche/', menu: 'recherche', js: true, titre: 'Recherche SIREN : trouver une entreprise par nom ou dirigeant | kbis-pascher.fr', desc: 'Trouvez une entreprise française par son nom, son SIREN, son SIRET ou le nom de son dirigeant. Données publiques INSEE et INPI, fiche PDF gratuite.', html: `
+{ url: '/recherche/', menu: 'recherche', js: true, titre: 'Recherche SIREN : trouver une entreprise ou un dirigeant', desc: 'Trouvez une entreprise française par son nom, son SIREN, son SIRET ou le nom de son dirigeant. Données publiques INSEE et INPI, fiche PDF gratuite.', html: `
 <section class="page"><div class="cadre etroit"><h1>Rechercher une entreprise</h1>
 <div data-bloc="recherche">${barre('q')}
 <p class="aide">Exemples : <a href="/recherche/?siren=552081317">552 081 317</a> ou <a href="/recherche/?q=boulangerie+nemours">boulangerie nemours</a></p>
 <p class="etat" role="status" aria-live="polite"></p><div class="resultats"></div><div class="zone-fiche"></div>
 <noscript><p class="note">Activez JavaScript pour utiliser la recherche.</p></noscript></div></div></section>` },
 
-{ url: '/abonnement/', menu: 'abonnement', js: true, titre: 'Abonnement 39,90 €/mois, essai gratuit 48 h | kbis-pascher.fr', desc: "Fiches entreprises illimitées et alertes par e-mail en cas de changement. Essai gratuit 48 h, aucun débit pendant l'essai, résiliation en un clic.", html: `
+{ url: '/abonnement/', menu: 'abonnement', js: true, titre: 'Alertes entreprises : 39,90 €/mois, essai gratuit 48 h', desc: "Fiches entreprises illimitées et alertes par e-mail en cas de changement. Essai gratuit 48 h, aucun débit pendant l'essai, résiliation en un clic.", html: `
 <section class="page"><div class="cadre deux haut">
 <div><h1>Essai gratuit 48 h, puis 39,90 € par mois</h1>
 <ul class="liste"><li>Fiches d’entreprises illimitées, en PDF</li><li>Alertes par e-mail quand une entreprise change, jusqu’à 50 entreprises</li><li>Aucun débit pendant les 48 h, avec un rappel la veille de la fin</li><li>Résiliation en un clic depuis votre compte</li></ul>
@@ -141,5 +141,41 @@ ${barre('q-accueil')}
 <p>Seuls les greffes des tribunaux de commerce délivrent l’extrait Kbis officiel. Vous le commandez directement sur Infogreffe, le site des greffes. kbis-pascher.fr n’encaisse rien pour ce document.</p>
 <p>${lienExt('https://www.infogreffe.fr/', 'Commander sur Infogreffe', 'btn')}</p>
 <h2>Vous dirigez la société ?</h2><p>Le dirigeant d’une société commerciale obtient gratuitement le Kbis de sa propre société sur ${lienExt('https://www.monidenum.fr', 'MonIdenum')}, le service des greffes.</p>
-<h2>Vous voulez seulement vérifier une entreprise ?</h2><p>Notre <a href="/recherche/">recherche</a> affiche gratuitement ses informations publiques.</p></div></section>` },
+<h2>Vous voulez seulement vérifier une entreprise ?</h2><p>Notre <a href="/recherche/">recherche</a> affiche gratuitement ses informations publiques.</p><h2>Combien ça coûte ?</h2><p>2,44 € au greffe, 3,06 € en ligne, et rien du tout pour le dirigeant. <a href="/kbis-pas-cher/">Voir tous les prix officiels du Kbis</a>.</p></div></section>` },
+{ url: '/kbis-pas-cher/', titre: 'Kbis pas cher : prix officiel 3,06 €, gratuit au dirigeant', desc: 'Combien coûte vraiment un Kbis : gratuit pour le dirigeant, 2,44 € au greffe, 3,06 € en ligne. Comment éviter les abonnements cachés.', date: '2026-12-26', html: `
+<section class="page"><div class="cadre etroit prose"><h1>Kbis pas cher : le vrai prix, et quand il est gratuit</h1>
+<p class="chapo">Un extrait Kbis coûte 3,06 € en ligne. Si vous dirigez la société, il est gratuit. Personne ne peut vous en vendre un moins cher, et beaucoup de sites le vendent plus cher.</p>
+<h2>Les prix officiels</h2>
+<div class="tarifs"><table><thead><tr><th scope="col">Comment l’obtenir</th><th scope="col">Prix</th><th scope="col">Pour qui</th></tr></thead><tbody>
+<tr><td>${lienExt('https://www.monidenum.fr', 'MonIdenum')}</td><td><strong>Gratuit</strong></td><td>Le dirigeant, pour sa propre société</td></tr>
+<tr><td>Au greffe, sur place</td><td>2,44 €</td><td>Tout le monde</td></tr>
+<tr><td>En ligne, sur ${lienExt('https://www.infogreffe.fr/', 'Infogreffe')}</td><td>3,06 €</td><td>Tout le monde</td></tr>
+<tr><td>Par courrier</td><td>4 €</td><td>Tout le monde</td></tr></tbody></table></div>
+<p class="petit">Tarifs relevés sur la ${lienExt('https://entreprendre.service-public.gouv.fr/vosdroits/F21000', 'fiche officielle de Service-Public')}, vérifiée par l’administration le 3 avril 2026.</p>
+<h2>Trois pièges à éviter</h2>
+<ul><li><strong>L’abonnement caché.</strong> Certains sites affichent un petit prix, puis prélèvent chaque mois. Lisez la ligne sous le bouton de paiement.</li><li><strong>Le Kbis « gratuit » d’une autre entreprise.</strong> La gratuité ne concerne que votre propre société.</li><li><strong>Le Kbis en photo ou en PDF modifié.</strong> Un Kbis récent se contrôle avec son code de vérification.</li></ul>
+<h2>Avez-vous vraiment besoin d’un Kbis ?</h2>
+<p>Pour savoir si une entreprise existe, si elle est en activité et qui la dirige, les données publiques suffisent. Elles sont gratuites. Tapez son nom ou son SIREN :</p>
+${barre('q-kbis')}
+<p>Pour une banque, un bailleur ou un tribunal, demandez le Kbis officiel.</p>
+<h2>Et kbis-pascher.fr dans tout cela ?</h2>
+<p>Nous ne vendons pas de Kbis. Nous affichons les données publiques des entreprises, et nous proposons un abonnement clair à 39,90 € par mois pour être prévenu quand un client, un fournisseur ou un sous-traitant change. <a href="/abonnement/">Voir l’abonnement</a>.</p></div></section>` },
+
+{ url: '/verifier-un-sous-traitant/', titre: 'Vérifier un sous-traitant : les documents obligatoires', desc: 'À partir de 5 000 € HT, le donneur d’ordre doit vérifier son sous-traitant à la signature puis tous les six mois. La liste et la méthode.', date: '2026-12-26', html: `
+<section class="page"><div class="cadre etroit prose"><h1>Vérifier un sous-traitant : ce que la loi vous demande</h1>
+<p class="chapo">Vous confiez des travaux ou un service d’au moins 5 000 € HT à une entreprise ? Vous devez la vérifier à la signature, puis tous les six mois jusqu’à la fin du contrat.</p>
+<h2>Les documents à demander</h2>
+<ul class="liste"><li><strong>L’attestation de vigilance</strong> de l’Urssaf ou de la MSA, de moins de six mois. Vérifiez son code de sécurité sur le site de l’organisme.</li><li><strong>Une preuve d’immatriculation</strong> : Kbis, extrait du registre national des entreprises, ou devis portant le nom, l’adresse complète et le numéro d’immatriculation.</li></ul>
+<p>Si le sous-traitant emploie des salariés étrangers soumis à autorisation de travail, demandez aussi leur liste nominative.</p>
+<h2>Nouveau : le client final doit vérifier aussi</h2>
+<p>Depuis le 26 décembre 2026, le maître d’ouvrage professionnel, c’est-à-dire celui pour qui le chantier est fait, doit vérifier lui aussi les sous-traitants qu’il accepte, jusqu’à la fin du contrat. Les particuliers qui font construire pour eux ou leur famille ne sont pas concernés. Les documents et le montant minimal sont fixés par décret : contrôlez la liste à jour avant de signer.</p>
+<h2>Ce que vous risquez</h2>
+<p>Si le sous-traitant travaille au noir et que vous n’avez rien vérifié, on peut vous demander de payer avec lui ses cotisations, ses impôts et les salaires dus. Gardez une copie datée de chaque document.</p>
+<h2>La méthode en cinq minutes</h2>
+<ol><li>Cherchez l’entreprise : est-elle en activité, à la bonne adresse, avec le bon dirigeant ?</li><li>Comparez avec le devis et l’attestation de vigilance.</li><li>Contrôlez le code de l’attestation.</li><li>Rangez les documents avec la date du jour.</li><li>Notez la prochaine vérification, six mois plus tard.</li></ol>
+${barre('q-st')}
+<h2>Entre deux vérifications</h2>
+<p>Une entreprise peut fermer ou changer de dirigeant en quelques semaines. Avec l’abonnement, vous suivez jusqu’à 50 entreprises et vous recevez un e-mail quand leurs données publiques changent. L’alerte ne remplace pas l’attestation de vigilance : elle vous dit quand il faut regarder de plus près.</p>
+<p><a class="btn" href="/abonnement/">Essayer les alertes 48 h</a></p>
+<p class="petit">Textes : ${lienExt('https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000046078939', 'article D8222-5 du code du travail')}, ${lienExt('https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000054335512', 'article L8222-1-1')} et article R8222-1. Page relue le 26 décembre 2026. Information générale, sans valeur de conseil juridique.</p></div></section>` },
 ];

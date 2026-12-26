@@ -24,8 +24,20 @@
       "destination": "/api/page?type=info&v=:v"
     },
     {
-      "source": "/((?!assets/|api/|.*\\.(?:png|ico|svg|txt|xml|webmanifest|html|xlsx)$).*)",
+      "source": "/:v(connexion|deposer|favoris|importer|inscription|mes-annonces|messages|moderation|mot-de-passe-oublie|nouveau-mot-de-passe|profil|publier|retractation)",
       "destination": "/app.html"
+    },
+    {
+      "source": "/:v(booster|facture|messages|modifier|photos-plus|vendeur)/:id([0-9a-f-]{36})",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/paiement/retour",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/((?!assets/|api/|.*\\.(?:png|ico|svg|txt|xml|webmanifest|html|xlsx)$).*)",
+      "destination": "/api/page?type=inconnue"
     }
   ],
   "headers": [

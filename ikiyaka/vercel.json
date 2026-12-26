@@ -17,6 +17,26 @@
     {
       "source": "/de",
       "destination": "/de.html"
+    },
+    {
+      "source": "/rencontre-franco-turque",
+      "destination": "/rencontre-franco-turque.html"
+    },
+    {
+      "source": "/fransa-turk-tanisma-sitesi",
+      "destination": "/fransa-turk-tanisma-sitesi.html"
+    },
+    {
+      "source": "/rencontre-franco-allemande",
+      "destination": "/rencontre-franco-allemande.html"
+    },
+    {
+      "source": "/deutsch-franzoesische-partnersuche",
+      "destination": "/deutsch-franzoesische-partnersuche.html"
+    },
+    {
+      "source": "/conseils-rencontre-en-ligne",
+      "destination": "/conseils-rencontre-en-ligne.html"
     }
   ],
   "functions": {

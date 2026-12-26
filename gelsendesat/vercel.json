@@ -28,8 +28,16 @@
       "destination": "https://toutavendre.fr/api/:fonction?site=gelsendesat"
     },
     {
-      "source": "/((?!assets/|api/|.*\\.(?:png|ico|svg|txt|xml|webmanifest|html)$).*)",
+      "source": "/:v(connexion|deposer|favoris|inscription|mes-annonces|messages|moderation|mot-de-passe-oublie|nouveau-mot-de-passe|profil)",
       "destination": "/app.html"
+    },
+    {
+      "source": "/:v(messages|modifier|vendeur)/:id([0-9a-f-]{36})",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/((?!assets/|api/|.*\\.(?:png|ico|svg|txt|xml|webmanifest|html)$).*)",
+      "destination": "/api/page?type=inconnue"
     }
   ],
   "headers": [

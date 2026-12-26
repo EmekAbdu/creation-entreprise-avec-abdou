@@ -56,6 +56,8 @@ const R = {
     [/<h2>Auto-entrepreneur ou SASU : comment choisir/, EI + '<h2>Auto-entrepreneur ou SASU : comment choisir'],
   ],
 };
+// L'année quitte les titres : les adresses ne changent pas, et les guides ne paraissent plus périmés en janvier.
+const SANS_ANNEE = t => t.replace(/ en 2026(?= ?\?|$)/, '');
 const entites = s => s.replace(/&rsquo;|&#8217;/g, '’').replace(/&nbsp;/g, '\u00a0').replace(/&laquo;/g, '«').replace(/&raquo;/g, '»');
 export const articles = brut.map(a => {
   let h = entites(a.content.rendered);
@@ -65,5 +67,5 @@ export const articles = brut.map(a => {
   h = h.replace(/href="\/recherche"/g, 'href="/recherche/"').replace(/href="\/abonnement"/g, 'href="/abonnement/"').replace(/ — /g, ' : ').replace(/K-Bis/g, 'Kbis').replace(/<p>\s*<\/p>/g, '');
   if (/<(script|iframe|style)|on\w+=/i.test(h)) throw new Error('contenu inattendu');
   const texte = h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-  return { slug: ADRESSES[a.slug] || a.slug, titre: entites(a.title.rendered), date: a.date.slice(0, 10), html: h, resume: texte.slice(0, 150).replace(/\s\S*$/, '') + '…' };
+  return { slug: ADRESSES[a.slug] || a.slug, titre: SANS_ANNEE(entites(a.title.rendered)), date: a.date.slice(0, 10), html: h, resume: texte.slice(0, 150).replace(/\s\S*$/, '') + '…' };
 });

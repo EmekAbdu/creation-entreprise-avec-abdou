@@ -19,7 +19,7 @@ h2 { font-size: 1.45rem; }
 h3 { font-size: 1.15rem; }
 .cache { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .conteneur { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
-main.conteneur { padding-top: 32px; padding-bottom: 72px; min-height: 60vh; outline: 0; }
+main.conteneur { padding-top: 32px; padding-bottom: 72px; min-height: 100vh; outline: 0; }
 .gris { color: var(--gris); }
 .petit { font-size: .9rem; }
 
@@ -72,6 +72,7 @@ input[type=checkbox], input[type=radio] { accent-color: var(--ana); width: 18px;
 
 /* Açılış: tüm genişlikte, etiket biçimli form */
 .acilis { background: var(--ana); color: #fff; margin: -32px calc(50% - 50vw) 0; padding: 0 calc(50vw - 50%); }
+.h1-suite { display: block; font-size: clamp(1.15rem, 1rem + .9vw, 1.6rem); font-weight: 600; line-height: 1.3; letter-spacing: 0; margin: 18px 0 0 .1em; }
 .acilis-ic { padding: 56px 0 48px; }
 .acilis h1 { font-size: clamp(4rem, 1.2rem + 11.6vw, 10.5rem); font-weight: 900; line-height: .86; letter-spacing: -.035em; margin: 0 0 40px -.04em; }
 .etiket-form { position: relative; display: grid; grid-template-columns: 1.5fr .8fr auto; align-items: end; gap: 28px; background: #fff; color: var(--yazi); padding: 26px 96px 26px 84px; max-width: 1010px; border-radius: 14px 0 0 14px; clip-path: polygon(0 0, calc(100% - 70px) 0, 100% 50%, calc(100% - 70px) 100%, 0 100%); }
@@ -285,3 +286,6 @@ dialog::backdrop { background: rgba(8,30,28,.6); }
   .pied { padding: 36px 0 calc(92px + env(safe-area-inset-bottom)); } .pied .conteneur { grid-template-columns: 1fr; } .pied ul { columns: 2; } .pied li a { padding: 9px 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+/* Avant le chargement du site, le texte d'attente occupe l'écran : rien ne bouge ensuite */
+#app > main:first-child { min-height: 100vh; }

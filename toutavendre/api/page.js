@@ -3,6 +3,7 @@
 // la base ne montre donc que ce qu'un visiteur non connecté a le droit de voir.
 import { T } from '../src/textes.js';
 import { SUPABASE_URL, SUPABASE_KEY } from '../src/config.js';
+import * as L from '../src/legal.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const json = o => JSON.stringify(o).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, ' ');
@@ -52,6 +53,14 @@ const fil = etapes => ({ '@type': 'BreadcrumbList', itemListElement: etapes.map(
 const liens = cats => `<nav aria-label="${esc(T.mots.categories)}"><ul>${cats.map(c => `<li><a href="/${T.dossier}/${esc(c.slug)}">${esc(c.nom)}</a></li>`).join('')}</ul></nav>`;
 const liste = annonces => `<ul>${annonces.map(a => `<li><a href="/annonce/${esc(a.id)}">${esc(a.titre)}</a> ${esc(prix(a.prix_centimes))}, ${esc(a.ville)}</li>`).join('')}</ul>`;
 
+// Google coupe un titre après 60 caractères environ : la ville puis le nom du site ne sont ajoutés que s'ils tiennent.
+// « partout en France » n'est jamais dans le titre : c'est la même suite pour toutes les annonces.
+export function titreAnnonce(a) {
+  const t = court(a.titre, 60), ville = /^(partout|tüm|türkiye)/i.test(a.ville || '') ? '' : T.mots.a(a.ville);
+  for (const x of [`${t}${ville} — ${T.nom}`, `${t} — ${T.nom}`, `${t}${ville}`]) if (x.length <= 62) return x;
+  return t;
+}
+
 export async function pageAnnonce(id) {
   const [a] = await lire(`annonces?select=id,titre,description,prix_centimes,ville,code_postal,cree_le,categories(slug,nom),photos(chemin,ordre,verif),profils!annonces_vendeur_id_fkey(pseudo,pro)&id=eq.${id}&${visibles()}`);
   if (!a) return { statut: 404, html: gabarit({ titre: `${T.mots.introuvable} — ${T.nom}`, desc: T.toutes.desc, noindex: true, corps: `<h1>${esc(T.mots.introuvable)}</h1><p><a href="/recherche">${esc(T.mots.autres)}</a></p>` }) };
@@ -60,7 +69,7 @@ export async function pageAnnonce(id) {
   // Fiche « produit » : seulement pour un objet qui a une photo et un prix
   if (objet && p.length && a.prix_centimes > 0) graphe.push({ '@type': 'Product', name: a.titre, description: court(a.description, 500), image: p, url, offers: { '@type': 'Offer', price: (a.prix_centimes / 100).toFixed(2), priceCurrency: T.devise, availability: 'https://schema.org/InStock', url } });
   return { statut: 200, html: gabarit({
-    titre: `${court(a.titre, 60)}${T.mots.a(a.ville)} — ${T.nom}`, desc: court(`${prix(a.prix_centimes)}. ${a.description || a.titre}`), canonique: url, image: p[0], ld: { '@context': 'https://schema.org', '@graph': graphe },
+    titre: titreAnnonce(a), desc: court(`${prix(a.prix_centimes)}. ${a.description || a.titre}`), canonique: url, image: p[0], ld: { '@context': 'https://schema.org', '@graph': graphe },
     corps: `<nav><a href="/">${esc(T.mots.accueil)}</a> › <a href="/${T.dossier}/${esc(a.categories?.slug)}">${esc(a.categories?.nom)}</a></nav><h1>${esc(a.titre)}</h1><p>${esc(prix(a.prix_centimes))}, ${esc(a.ville)}${a.code_postal ? ' ' + esc(a.code_postal) : ''}</p>${p[0] ? `<img src="${esc(p[0])}" alt="${esc(a.titre)}" width="480">` : ''}<p style="white-space:pre-line">${esc(a.description)}</p><p>${esc(a.profils?.pro ? T.mots.pro : T.mots.part)}</p>`,
   }) };
 }
@@ -81,9 +90,16 @@ async function pageToutes() {
   const [cats, annonces] = await Promise.all([categories(), lire(`annonces?select=${LISTE}&${visibles()}&order=${T.champTri}.desc&limit=30`)]);
   return { statut: 200, html: gabarit({ titre: `${T.toutes.titre} — ${T.nom}`, desc: T.toutes.desc, canonique: `${T.url}/recherche`, corps: `<h1>${esc(T.toutes.h1)}</h1><p>${esc(T.toutes.desc)}</p>${liste(annonces)}${liens(cats)}` }) };
 }
+// Pages légales : le même texte que celui affiché par le site, écrit d'avance pour les moteurs de recherche
+const LEGALES = { '/cgu': L.cgu, '/regles-de-diffusion': L.regles, '/mentions-legales': L.mentions, '/confidentialite': L.confidentialite };
+function texteEntier(chemin) {
+  if (!Object.hasOwn(LEGALES, chemin)) return '';
+  globalThis.document ??= { title: '' };
+  const cadre = { innerHTML: '' }; LEGALES[chemin](cadre); return cadre.innerHTML;
+}
 function pageInfo(chemin) {
   const p = Object.hasOwn(T.pages, chemin) && T.pages[chemin];
-  return p ? { statut: 200, html: gabarit({ titre: `${p[0]} — ${T.nom}`, desc: p[1], canonique: T.url + chemin, corps: `<h1>${esc(p[0])}</h1><p>${esc(p[1])}</p>` }) } : introuvable();
+  return p ? { statut: 200, html: gabarit({ titre: `${p[0]} — ${T.nom}`, desc: p[1], canonique: T.url + chemin, corps: texteEntier(chemin) || `<h1>${esc(p[0])}</h1><p>${esc(p[1])}</p>` }) } : introuvable();
 }
 const introuvable = () => ({ statut: 404, html: gabarit({ titre: `404 — ${T.nom}`, desc: T.toutes.desc, noindex: true, corps: `<h1>404</h1><p><a href="/">${esc(T.mots.accueil)}</a></p>` }) });
 
@@ -111,7 +127,7 @@ export default async function handler(req, res) {
     if (type === 'plan') return envoyer(200, 'application/xml; charset=utf-8', await plan(), 'public, max-age=0, s-maxage=600');
     await chargerModele(req);
     const p = type === 'annonce' ? (/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(v) ? await pageAnnonce(v) : introuvable())
-      : type === 'categorie' ? await pageCategorie(v) : type === 'toutes' ? await pageToutes() : pageInfo('/' + v);
+      : type === 'categorie' ? await pageCategorie(v) : type === 'toutes' ? await pageToutes() : type === 'inconnue' ? introuvable() : pageInfo('/' + v);
     return envoyer(p.statut, 'text/html; charset=utf-8', p.html, p.statut === 200 ? 'public, max-age=0, s-maxage=120' : 'no-store');
   } catch (e) {
     console.error('page', type, e.message);

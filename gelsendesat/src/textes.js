@@ -3,8 +3,8 @@
 export const T = {
   code: 'gelsendesat', nom: 'GelSendeSat', url: 'https://gelsendesat.com', langue: 'tr-TR', locale: 'tr_TR', devise: 'TRY', image: 'https://gelsendesat.com/og-image.png',
   dossier: 'ilanlar', champTri: 'cree_le', expire: false,
-  accueil: { titre: 'GelSendeSat — Ücretsiz İlan Ver, İkinci El Al Sat | Satılık İlanlar', desc: "Ücretsiz ilan ver, ikinci el eşya, araba, emlak, elektronik ve daha fazlasını yakınında al sat. Bireysel ve kurumsal satılık ilanlar GelSendeSat'ta.",
-    h1: 'Gel, sen de sat.', texte: 'Türkiye genelinde ücretsiz ilan sitesi. Birkaç fotoğraf, bir fiyat ve bulunduğunuz il yeterli: ilanınız fotoğraf kontrolünden sonra yayına girer.' },
+  accueil: { titre: "Ücretsiz ilan ver, ikinci el al sat — GelSendeSat", desc: "Ücretsiz ilan ver: ikinci el eşya, araba, emlak ve elektroniği yakınındakilere sat. Bireysel ve kurumsal satılık ilanlar.",
+    h1: 'Ücretsiz ilan ver. Gel, sen de sat.', texte: 'Türkiye genelinde ücretsiz ilan sitesi. Birkaç fotoğraf, bir fiyat ve bulunduğunuz il yeterli: ilanınız fotoğraf kontrolünden sonra yayına girer.' },
   toutes: { titre: 'Tüm satılık ilanlar', desc: "Türkiye'nin her yerinden bireysel ve kurumsal satıcıların en yeni ilanları. Kategoriye, ile ve fiyata göre filtreleyin.", h1: 'Tüm ilanlar' },
   categories: {
     vasita: { titre: 'Vasıta ilanları', texte: 'Araç ilanları. Satın almadan önce ruhsatı ve ekspertiz raporunu isteyin, aracı görmeden kapora göndermeyin.' },
