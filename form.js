@@ -2,7 +2,9 @@
 "use strict";
 
 /* ============================ i18n ============================ */
-var LANG = (localStorage.getItem("cr_lang") || "fr");
+// L'adresse décide de la langue : « / » en français, « /tr/ » en turc. BASE ramène aux fichiers communs.
+var ICI_TR = /^\/tr(\/|$)/.test(location.pathname), BASE = ICI_TR ? "../" : "";
+var LANG = ICI_TR ? "tr" : "fr";
 function t(o){ if(o==null) return ""; if(typeof o==="string") return o; return o[LANG]!=null?o[LANG]:(o.fr||""); }
 
 var S = {
@@ -74,8 +76,8 @@ var H = {
   kicker:{fr:"Création de société · France",tr:"Şirket kuruluşu · Fransa"},
   h1:{fr:"Votre société créée dans les règles, sans que vous ayez à comprendre les formalités.",
       tr:"Şirketiniz kurallara uygun biçimde kurulsun; formaliteleri anlamak zorunda kalmadan."},
-  lede:{fr:"Je m’appelle Abdou et je monte des dossiers de création d’entreprise depuis le cabinet COMPTARAPIDE, à Nemours. Vous répondez à un questionnaire, vous photographiez vos pièces, et <b>je m’occupe du reste</b> : statuts, annonce légale, dépôt de capital, guichet unique INPI, jusqu’à votre extrait Kbis.",
-        tr:"Adım Abdou. Nemours’daki COMPTARAPIDE bürosunda şirket kuruluş dosyaları hazırlıyorum. Siz bir formu doldurur, belgelerinizi fotoğraflarsınız; <b>gerisini ben hallederim</b>: ana sözleşme, resmî ilan, sermaye yatırımı, INPI tek pencere ve Kbis belgeniz."},
+  lede:{fr:"Je m’appelle Abdou et je monte des dossiers de création d’entreprise avec COMPTARAPIDE, à distance, partout en France. Vous répondez à un questionnaire, vous photographiez vos pièces, et <b>je m’occupe du reste</b> : statuts, annonce légale, dépôt de capital, guichet unique INPI, jusqu’à votre extrait Kbis.",
+        tr:"Adım Abdou. COMPTARAPIDE’de, Fransa’nın her yeri için uzaktan şirket kuruluş dosyaları hazırlıyorum. Siz bir formu doldurur, belgelerinizi fotoğraflarsınız; <b>gerisini ben hallederim</b>: ana sözleşme, resmî ilan, sermaye yatırımı, INPI tek pencere ve Kbis belgeniz."},
   start:{fr:"Commencer mon dossier",tr:"Dosyamı başlatmak istiyorum"},
   resume:{fr:"Reprendre mon dossier",tr:"Dosyama devam et"},
   callme:{fr:"Appelez-moi, on le remplit ensemble",tr:"Beni arayın, birlikte dolduralım"},
@@ -90,7 +92,7 @@ var H = {
     {t:{fr:"Les statuts",tr:"Ana sözleşme"},d:{fr:"Rédigés sur mesure selon la forme choisie — EURL, SARL, SASU ou SAS — et adaptés à votre activité réelle.",tr:"Seçtiğiniz biçime göre — EURL, SARL, SASU veya SAS — size özel hazırlanır ve gerçek faaliyetinize uyarlanır."}},
     {t:{fr:"Le prévisionnel pour la banque",tr:"Banka için öngörü tablosu"},d:{fr:"Si votre banque en demande un pour ouvrir le compte de dépôt de capital, je vous le prépare.",tr:"Bankanız sermaye hesabı açmak için isterse, sizin için hazırlarım."}},
     {t:{fr:"L’annonce légale",tr:"Resmî ilan"},d:{fr:"Rédigée et publiée dans un journal habilité de votre département, avec l’attestation de parution.",tr:"İlinizde yetkili bir gazetede yazılır, yayımlanır ve yayın belgesi alınır."}},
-    {t:{fr:"Les déclarations obligatoires",tr:"Zorunlu beyanlar"},d:{fr:"Déclaration de non-condamnation, filiation, et déclaration des bénéficiaires effectifs — trois pièces qui font rejeter la moitié des dossiers.",tr:"Sabıkasızlık beyanı, soybağı ve gerçek faydalanıcı beyanı — dosyaların yarısını reddettiren üç belge."}},
+    {t:{fr:"Les déclarations obligatoires",tr:"Zorunlu beyanlar"},d:{fr:"Déclaration de non-condamnation, filiation, et déclaration des bénéficiaires effectifs — trois pièces où la moindre erreur fait rejeter le dossier.",tr:"Sabıkasızlık beyanı, soybağı ve gerçek faydalanıcı beyanı — en küçük hatanın dosyayı reddettirdiği üç belge."}},
     {t:{fr:"Le dépôt au guichet unique",tr:"Tek pencereye başvuru"},d:{fr:"Le dossier complet déposé à l’INPI, et le suivi jusqu’à l’obtention du SIREN et du Kbis.",tr:"Tam dosya INPI’ye sunulur; SIREN ve Kbis alınana kadar takip edilir."}},
     {t:{fr:"La cohérence de l’ensemble",tr:"Bütünün tutarlılığı"},d:{fr:"Une seule différence d’orthographe entre les statuts, l’annonce et la pièce d’identité suffit à faire rejeter le dossier. Je vérifie.",tr:"Ana sözleşme, ilan ve kimlik arasındaki tek bir yazım farkı dosyayı reddettirir. Ben kontrol ederim."}}
   ],
@@ -140,7 +142,7 @@ var H = {
 
   endH:{fr:"Prêt à créer votre société ?",tr:"Şirketinizi kurmaya hazır mısınız?"},
   endP:{fr:"Le questionnaire commence par mes conditions tarifaires. Lisez-les, choisissez votre formule, et le reste se remplit tout seul.",tr:"Form, ücret koşullarımla başlar. Okuyun, formülünüzü seçin; gerisi kendiliğinden ilerler."},
-  footNote:{fr:"COMPTARAPIDE · Nemours (77)",tr:"COMPTARAPIDE · Nemours (77)"}
+  footNote:{fr:"COMPTARAPIDE · partout en France",tr:"COMPTARAPIDE · Fransa’nın her yerinde"}
 };
 
 /* ============================ field schema ============================ */
@@ -240,7 +242,7 @@ var STEPS = [
       {k:"regimeBIC", type:"radio", req:true, full:true, l:{fr:"Régime d’imposition",tr:"Vergilendirme rejimi"},
         opts:[{v:"Réel simplifié",l:{fr:"Réel simplifié",tr:"Basitleştirilmiş gerçek usul"}},{v:"Réel normal",l:{fr:"Réel normal",tr:"Normal gerçek usul"}},{v:"À décider",l:{fr:"À décider ensemble",tr:"Birlikte karar verilecek"}}]},
       {k:"tva", type:"radio", req:true, full:true, l:{fr:"Régime de TVA",tr:"KDV rejimi"},
-        opts:[{v:"Franchise en base",l:{fr:"Franchise en base (pas de TVA)",tr:"Muafiyet (KDV yok)"}},{v:"Réel simplifié",l:{fr:"Réel simplifié (CA12)",tr:"Basitleştirilmiş (CA12)"}},{v:"Réel normal",l:{fr:"Réel normal (CA3 mensuelle)",tr:"Normal (aylık CA3)"}},{v:"À décider",l:{fr:"À décider ensemble",tr:"Birlikte karar verilecek"}}]},
+        opts:[{v:"Franchise en base",l:{fr:"Franchise en base (pas de TVA)",tr:"Muafiyet (KDV yok)"}},{v:"Réel normal trimestriel",l:{fr:"TVA déclarée chaque trimestre (CA3)",tr:"Üç ayda bir KDV beyanı (CA3)"}},{v:"Réel normal",l:{fr:"TVA déclarée chaque mois (CA3)",tr:"Aylık KDV beyanı (CA3)"}},{v:"À décider",l:{fr:"À décider ensemble",tr:"Birlikte karar verilecek"}}]},
       {k:"tvaIntra", type:"radio", req:true, full:true, l:{fr:"Opérations avec l’étranger prévues ?",tr:"Yurt dışı işlemleri planlanıyor mu?"}, h:{fr:"Achats ou ventes dans l’UE ou hors UE : un n° de TVA intracommunautaire sera demandé.",tr:"AB içi veya dışı alım-satım: AB KDV numarası talep edilecektir."}, opts:[{v:"Non",l:S.no},{v:"Oui",l:S.yes}]},
       {sep:{fr:"Dépôt du capital",tr:"Sermaye yatırımı"}},
       {k:"banque", type:"text", req:true, full:true, l:{fr:"Banque ou plateforme choisie pour le dépôt de capital",tr:"Sermaye yatırımı için seçilen banka veya platform"}, h:{fr:"Le dépôt se fait avant la signature définitive des statuts. L’attestation de dépôt est indispensable au dépôt INPI.",tr:"Yatırım, ana sözleşmenin nihai imzasından önce yapılır. Yatırım belgesi INPI başvurusu için zorunludur."}},
@@ -506,7 +508,7 @@ function panelHome(host){
     var lg = document.createElement("img");
     lg.className = "hero-logo logo logo-"+v;
     lg.alt = "COMPTARAPIDE";
-    lg.src = "logo-"+v+".png";
+    lg.src = BASE+"logo-"+v+".png";
     hero.appendChild(lg);
   });
   hero.appendChild(el("div","hero-kicker", t(H.kicker)));
@@ -635,6 +637,9 @@ function panelHome(host){
   fw.textContent = "WhatsApp +33 7 45 28 18 28"; ft.appendChild(fw);
   var fm = document.createElement("a"); fm.href = "mailto:"+(C.EMAIL||"comptarapide.com@gmail.com");
   fm.textContent = C.EMAIL||"comptarapide.com@gmail.com"; ft.appendChild(fm);
+  [["https://comptarapide.com",{fr:"Après la création : factures, compta, paie",tr:"Kuruluştan sonra: fatura, muhasebe, bordro"}],[BASE+"mentions-legales.html",{fr:"Mentions légales et données personnelles",tr:"Yasal bilgiler ve kişisel veriler"}]].forEach(function(x){
+    var l=document.createElement("a"); l.href=x[0]; l.textContent=t(x[1]); ft.appendChild(l);
+  });
   s6.appendChild(ft);
   wrapH.appendChild(s6);
 
@@ -1453,8 +1458,10 @@ function setLang(l){
   document.documentElement.lang = l;
   rerender();
 }
-$("lang-fr").addEventListener("click",function(){ setLang("fr"); });
-$("lang-tr").addEventListener("click",function(){ setLang("tr"); });
+// Sur l'accueil, la langue change d'adresse ; en cours de dossier, on reste sur la page pour ne rien interrompre.
+function choisirLangue(l, url){ if(VIEW==="home" && l!==LANG){ save(); location.href=url; } else setLang(l); }
+$("lang-fr").addEventListener("click",function(){ choisirLangue("fr", ICI_TR?"../":"./"); });
+$("lang-tr").addEventListener("click",function(){ choisirLangue("tr", ICI_TR?"./":"tr/"); });
 
 /* ============================ boot ============================ */
 load();
