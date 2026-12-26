@@ -120,8 +120,7 @@ for slug, p in PAGES.items():
 <meta property="og:url" content="{U}{slug}"><meta property="og:title" content="{e(p['t'])}"><meta property="og:description" content="{e(p['d'])}"><meta property="og:type" content="article"><meta property="og:image" content="{U}{'partage-de.png' if l == 'de' else 'partage.png'}">
 <meta name="theme-color" content="#ff4f7b">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Fredoka:wght@500;600&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/polices/polices.css">
 <link rel="stylesheet" href="/styles.css?v=25">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 </head>

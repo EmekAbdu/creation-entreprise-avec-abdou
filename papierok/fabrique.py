@@ -44,5 +44,5 @@ for slug,(titre,desc,lead,corps) in G.items():
     s=un(r'<script type="application/ld\+json">.*?</script>',f'<script type="application/ld+json">{ld}</script>',s,re.S)
     s=un(r'<main class="guide">.*?</main>',f'<main class="guide"><div class="wrap"><h1>{titre}</h1>\n<p class="lead">{lead}</p>\n{corps}{B}</div></main>',s,re.S)
     (D/f'{slug}.html').write_text(s)
-pages=['','aide-courrier-caf-impots','aide-dossier-retraite',*G,'turkce']
+pages=['','aide-courrier-caf-impots','aide-dossier-retraite',*G,'turkce','mentions-legales']
 (D/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>https://papierok.fr/{p}</loc><lastmod>2026-12-26</lastmod></url>\n' for p in pages)+'</urlset>\n')
